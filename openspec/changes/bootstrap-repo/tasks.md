@@ -8,20 +8,20 @@
 - [x] 1.4 Convert the git workflow PDF into `docs/git-workflow.md` as described in D11; verify it has no GitLab references (`!123`, merge request, merge trains), has three mermaid `gitGraph` blocks and has the "How this repo enforces it" section
 - [x] 1.5 Write `AGENTS.md` following the outline in D9 and `CLAUDE.md` containing `@AGENTS.md`; verify every relative link in both files and in `README.md` points to an existing file
 - [x] 1.6 Developer step: stage the files and show the developer the staged list and the documents; the push in 2.1 publishes them, so wait for explicit approval before continuing
-- [ ] 1.7 Commit on `main` as `docs: add project documents and openspec setup`; verify `git log` shows one commit and its header passes the pattern from D6
+- [x] 1.7 Commit on `main` as `docs: add project documents and openspec setup`; verify `git log` shows one commit and its header passes the pattern from D6
 
 ## 2. GitHub repository (design D1, D8)
 
-- [ ] 2.1 Create and push the public repository with `gh repo create petrjancar/OpenBikeClick --public --source . --remote origin --push`; verify `gh repo view petrjancar/OpenBikeClick --json visibility,defaultBranchRef` shows `PUBLIC` and `main`
-- [ ] 2.2 Apply the repository settings from D8 (merge commits only, merge commit title from PR title and message from PR body, branch update suggestions on, head branches deleted after merge); verify with `gh api repos/petrjancar/OpenBikeClick` that `allow_squash_merge` and `allow_rebase_merge` are false and `merge_commit_title` is `PR_TITLE`
+- [x] 2.1 Create and push the public repository with `gh repo create petrjancar/OpenBikeClick --public --source . --remote origin --push`; verify `gh repo view petrjancar/OpenBikeClick --json visibility,defaultBranchRef` shows `PUBLIC` and `main`
+- [x] 2.2 Apply the repository settings from D8 (merge commits only, merge commit title from PR title and message from PR body, branch update suggestions on, head branches deleted after merge); verify with `gh api repos/petrjancar/OpenBikeClick` that `allow_squash_merge` and `allow_rebase_merge` are false and `merge_commit_title` is `PR_TITLE`
 
 ## 3. Solution skeleton (design D2, D3, D4, D5)
 
-- [ ] 3.1 Create branch `ci/bootstrap-repo`; add `global.json`, `Directory.Build.props`, `Directory.Packages.props` and `.editorconfig` as described in D4; verify `dotnet --version` in the repo folder prints a 10.0 SDK
-- [ ] 3.2 Create `OpenBikeClick.slnx` with `src/OpenBikeClick.Core`, `tests/OpenBikeClick.Core.Tests` and `tests/OpenBikeClick.IntegrationTests` on `net10.0-windows10.0.26100.0` (D3), test projects with xUnit v3, `xunit.runner.visualstudio`, `Microsoft.NET.Test.Sdk` and `coverlet.collector`; verify `dotnet build -c Release` succeeds with 0 warnings and `dotnet test -c Release` exits with 0
-- [ ] 3.3 Add ReportGenerator as a local dotnet tool in `.config/dotnet-tools.json`; verify `dotnet tool restore` succeeds and `dotnet reportgenerator -help` runs
-- [ ] 3.4 Write `.github/scripts/check-coverage.ps1` as described in D5; verify by running it against hand-made `Summary.json` inputs: Core at 85 % passes, Core at 75 % fails, no coverable lines passes with a warning, missing file passes with a warning
-- [ ] 3.5 Run the full local coverage pipeline (`dotnet test` with coverage, ReportGenerator, `check-coverage.ps1`); verify it exits with 0 and prints the "no coverable lines" warning; commit as `chore: add solution skeleton and coverage gate`
+- [x] 3.1 Create branch `ci/bootstrap-repo`; add `global.json`, `Directory.Build.props`, `Directory.Packages.props` and `.editorconfig` as described in D4; verify `dotnet --version` in the repo folder prints a 10.0 SDK
+- [x] 3.2 Create `OpenBikeClick.slnx` with `src/OpenBikeClick.Core`, `tests/OpenBikeClick.Core.Tests` and `tests/OpenBikeClick.IntegrationTests` on `net10.0-windows10.0.26100.0` (D3), test projects with xUnit v3, `xunit.runner.visualstudio`, `Microsoft.NET.Test.Sdk` and `coverlet.collector`; verify `dotnet build -c Release` succeeds with 0 warnings and `dotnet test -c Release` exits with 0
+- [x] 3.3 Add ReportGenerator as a local dotnet tool in `.config/dotnet-tools.json`; verify `dotnet tool restore` succeeds and `dotnet reportgenerator -help` runs
+- [x] 3.4 Write `.github/scripts/check-coverage.ps1` as described in D5; verify by running it against hand-made `Summary.json` inputs: Core at 85 % passes, Core at 75 % fails, no coverable lines passes with a warning, missing file passes with a warning
+- [x] 3.5 Run the full local coverage pipeline (`dotnet test` with coverage, ReportGenerator, `check-coverage.ps1`); verify it exits with 0 and prints the "no coverable lines" warning; commit as `chore: add solution skeleton and coverage gate`
 
 ## 4. Commit message and PR title checks (design D6)
 
