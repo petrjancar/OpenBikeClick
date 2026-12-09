@@ -9,8 +9,8 @@
 
 ## 2. Button events (design D4; spec button-input)
 
-- [ ] 2.1 Add `Input/ButtonEdgeDetector` with unit tests for press then release, repeated identical frames (no events), a 3 s hold with repeats (one press, one release), 100 rapid press/release pairs (100 of each), two buttons changing in one frame, and the first frame after connect as a baseline; verify the tests pass
-- [ ] 2.2 Add `Input/ButtonAssignment` (Y shift up, B shift down, A, Z and + no action) with unit tests for all five right-unit buttons; verify the tests pass
+- [x] 2.1 Add `Input/ButtonEdgeDetector` with unit tests for press then release, repeated identical frames (no events), a 3 s hold with repeats (one press, one release), 100 rapid press/release pairs (100 of each), two buttons changing in one frame, and the first frame after connect as a baseline; verify the tests pass
+- [x] 2.2 Add `Input/ButtonAssignment` (Y shift up, B shift down, A, Z and + no action) with unit tests for all five right-unit buttons; verify the tests pass
 
 ## 3. Controller connection (design D2, D6, D8; spec controller-connection)
 
