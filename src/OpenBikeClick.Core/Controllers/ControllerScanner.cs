@@ -6,8 +6,13 @@ namespace OpenBikeClick.Core.Controllers;
 public sealed record DiscoveredController(ulong Address, ControllerIdentity Identity, short Rssi, string? LocalName, DateTimeOffset SeenAt);
 
 /// <summary>Reports Zwift controllers found by scanning, without pairing (FR-6, FR-7).</summary>
+/// <remarks>
+/// The local name often arrives in a separate scan response without manufacturer data, so the last
+/// name seen for each address is remembered and reported with later Zwift advertisements.
+/// </remarks>
 public sealed class ControllerScanner(IControllerTransport transport, TimeProvider timeProvider) : IDisposable
 {
+    private readonly Dictionary<ulong, string> _names = [];
     private bool _scanning;
 
     /// <summary>Raised for every advertisement of a Zwift controller; other devices are ignored.</summary>
@@ -45,6 +50,16 @@ public sealed class ControllerScanner(IControllerTransport transport, TimeProvid
     private void OnAdvertisement(object? sender, RawAdvertisement advertisement)
     {
         var now = timeProvider.GetUtcNow();
+        string? name;
+        lock (_names)
+        {
+            if (advertisement.LocalName is { } localName)
+            {
+                _names[advertisement.Address] = localName;
+            }
+
+            name = _names.GetValueOrDefault(advertisement.Address);
+        }
 
         foreach (var section in advertisement.ManufacturerData)
         {
@@ -54,7 +69,7 @@ public sealed class ControllerScanner(IControllerTransport transport, TimeProvid
             }
 
             RawTraffic?.Invoke(this, AdvertisementRecord(now, advertisement.Address, section));
-            ControllerSeen?.Invoke(this, new DiscoveredController(advertisement.Address, identity, advertisement.Rssi, advertisement.LocalName, now));
+            ControllerSeen?.Invoke(this, new DiscoveredController(advertisement.Address, identity, advertisement.Rssi, name, now));
         }
     }
 

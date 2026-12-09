@@ -29,6 +29,22 @@ public class ControllerScannerTests
     }
 
     [Fact]
+    public void Local_name_from_a_scan_response_is_kept_for_later_advertisements()
+    {
+        using var scanner = new ControllerScanner(_transport, _time);
+        var names = new List<string?>();
+        scanner.ControllerSeen += (_, c) => names.Add(c.LocalName);
+
+        scanner.Start();
+        _transport.Advertise(FakeTransport.ZwiftAdvertisement(FakeTransport.RightClick, 0x0A, name: null));
+        _transport.Advertise(new RawAdvertisement(FakeTransport.RightClick, -60, "Zwift Click", []));
+        _transport.Advertise(FakeTransport.ZwiftAdvertisement(FakeTransport.RightClick, 0x0A, name: null));
+        _transport.Advertise(FakeTransport.ZwiftAdvertisement(FakeTransport.LeftClick, 0x0B, name: null));
+
+        Assert.Equal([null, "Zwift Click", null], names);
+    }
+
+    [Fact]
     public void Left_click_v2_is_reported_as_not_supported()
     {
         using var scanner = new ControllerScanner(_transport, _time);
