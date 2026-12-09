@@ -35,11 +35,11 @@
 ## 6. CI workflows and branch protection (design D7, D8)
 
 - [x] 6.1 Add `.github/workflows/ci.yml` (jobs `build-test` and `commit-messages`) and `.github/workflows/pr-title.yml` (job `pr-title`) as described in D7; commit as `ci: add build, test and coverage workflow`
-- [ ] 6.2 Run `git rebase --exec "dotnet build -c Release && dotnet test -c Release --no-build" main`; verify every commit on the branch builds and passes
-- [ ] 6.3 Push the branch and open the PR titled `ci: bootstrap repository and ci`; verify `build-test`, `commit-messages` and `pr-title` pass, the coverage report artifact is uploaded and the job summary shows the coverage table
-- [ ] 6.4 Push a temporary commit with the header `WIP`; verify `commit-messages` fails; remove it with a rebase and `git push --force-with-lease`; verify all checks pass again
-- [ ] 6.5 Apply branch protection on `main` as described in D8; verify with `gh api repos/petrjancar/OpenBikeClick/branches/main/protection` that the three checks are required with `strict: true`, admins are included, force pushes are blocked and linear history is not required
-- [ ] 6.6 Verify in the PR page that the only merge option offered is "Create a merge commit" and that the PR shows as ready to merge
+- [x] 6.2 Run `git rebase --exec "dotnet build -c Release && dotnet test -c Release --no-build" main`; verify every commit on the branch builds and passes
+- [x] 6.3 Push the branch and open the PR titled `ci: bootstrap repository and ci`; verify `build-test`, `commit-messages` and `pr-title` pass, the coverage report artifact is uploaded and the job summary shows the coverage table
+- [x] 6.4 Push a temporary commit with the header `WIP`; verify `commit-messages` fails; remove it with a rebase and `git push --force-with-lease`; verify all checks pass again
+- [x] 6.5 Apply branch protection on `main` as described in D8; verify with `gh api repos/petrjancar/OpenBikeClick/branches/main/protection` that the three checks are required with `strict: true`, admins are included, force pushes are blocked and linear history is not required
+- [x] 6.6 Verify in the PR page that the only merge option offered is "Create a merge commit" and that the PR shows as ready to merge
 
 ## Workflow follow-up
 
