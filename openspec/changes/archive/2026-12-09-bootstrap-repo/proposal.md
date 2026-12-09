@@ -33,5 +33,5 @@ None.
 
 - New public GitHub repository `petrjancar/OpenBikeClick` with branch protection on `main`.
 - New files at the repo root, under `docs/`, `src/`, `tests/` and `.github/workflows/`; `openspec/config.yaml` gains context and rules.
-- Dependencies (all MIT or Apache-2.0): xUnit v3, xunit.runner.visualstudio, Microsoft.NET.Test.Sdk, coverlet.collector and ReportGenerator (as a local dotnet tool). Commit and coverage checks are small PowerShell scripts with no further dependencies.
+- Dependencies (all MIT or Apache-2.0): xUnit v3, coverlet.MTP and ReportGenerator (as a local dotnet tool). Tests run on the Microsoft Testing Platform. Commit and coverage checks are small PowerShell scripts with no further dependencies.
 - Every later change follows the branch, pull request, rebase and merge-commit flow set up here.

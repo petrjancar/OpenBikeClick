@@ -1,0 +1,9 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/OpenBikeClick.Core/OpenBikeClick.Core.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/OpenBikeClick.Core.Tests/OpenBikeClick.Core.Tests.csproj" />
+    <Project Path="tests/OpenBikeClick.IntegrationTests/OpenBikeClick.IntegrationTests.csproj" />
+  </Folder>
+</Solution>

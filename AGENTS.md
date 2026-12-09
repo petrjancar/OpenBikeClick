@@ -38,13 +38,23 @@ dotnet test -c Release
 Coverage, as CI measures it (gate: at least 80 % line coverage of the `OpenBikeClick.Core` assembly):
 
 ```powershell
-dotnet test -c Release --collect "XPlat Code Coverage" --results-directory TestResults
+Remove-Item TestResults, coverage -Recurse -Force -ErrorAction SilentlyContinue
+dotnet test -c Release --coverlet --coverlet-output-format cobertura --results-directory TestResults
 dotnet tool restore
-dotnet reportgenerator -reports:"TestResults/**/coverage.cobertura.xml" -targetdir:coverage -reporttypes:"Html;JsonSummary;MarkdownSummaryGithub"
+dotnet reportgenerator -reports:"TestResults/**/*.cobertura*.xml" -targetdir:coverage -reporttypes:"Html;JsonSummary;MarkdownSummaryGithub"
 pwsh .github/scripts/check-coverage.ps1 -SummaryPath coverage/Summary.json
 ```
 
-The build treats warnings as errors.
+The first line removes reports from earlier runs, which would otherwise be merged into the result. The HTML report is `coverage/index.html`.
+
+Tests run on the Microsoft Testing Platform (set in `global.json`) with xUnit v3 and coverlet. The build treats warnings as errors.
+
+Check a commit header or a pull request title before pushing:
+
+```powershell
+pwsh .github/scripts/check-commits.ps1 -Header "feat(obc-server): add tcp server"
+pwsh .github/scripts/check-commits.ps1 -Base origin/main -Head HEAD
+```
 
 ## OpenSpec workflow
 
