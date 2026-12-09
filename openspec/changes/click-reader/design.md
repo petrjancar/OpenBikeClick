@@ -87,7 +87,7 @@ The Click messages use only two or three varint fields. A minimal reader (varint
 
 ### D6. Dump line format, shared by probe and tests
 
-One line per event, tab-separated: UTC timestamp with milliseconds, direction (`A` advertisement, `N` notification, `I` indication, `W` write, `R` read, `D` disconnect), characteristic UUID (or company ID for `A`), hex bytes. Example: `2026-12-10T18:02:11.482Z	N	00000002-19ca-4651-86e5-fa29dcdd09d1	23 08 BF FF FF FF 0F`. `RawDumpFormat` formats and parses it; fixture tests replay captured files through the decoder and edge detector.
+One line per event, tab-separated: UTC timestamp with milliseconds, direction (`A` advertisement, `N` notification, `I` indication, `W` write, `R` read, `D` disconnect), source, hex bytes. The source is the characteristic UUID; for `A` it is the device address, and the bytes are the manufacturer data with its little-endian company ID first (`4A 09 0A …`); for `D` source and bytes are empty. Lines starting with `#` are comments, used for a capture header. Example: `2026-12-10T18:02:11.482Z	N	00000002-19ca-4651-86e5-fa29dcdd09d1	23 08 BF FF FF FF 0F`. `RawDumpFormat` formats and parses it; fixture tests replay captured files through the decoder and edge detector.
 
 ### D7. Captures become fixtures, without the device address
 
