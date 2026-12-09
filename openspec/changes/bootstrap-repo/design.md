@@ -85,7 +85,7 @@ Alternative: commitlint with `@commitlint/config-conventional`. Rejected: it nee
   - job `build-test` on `windows-latest`: checkout, setup-dotnet from `global.json`, restore, build `Release`, test with coverage, ReportGenerator, coverage gate, upload report artifact, write job summary;
   - job `commit-messages` on `ubuntu-latest` (PowerShell is preinstalled), PR events only: checkout with full history, run `check-commits.ps1`.
 - `.github/workflows/pr-title.yml`, on `pull_request` (opened, edited, synchronize, reopened): job `pr-title` on `ubuntu-latest` runs the title check. It is separate so that editing a PR title does not rebuild and cannot overwrite a failed build result.
-- Both workflows run with `permissions: contents: read`. Actions are pinned to major versions (`actions/checkout@v4`, `actions/setup-dotnet@v4`, `actions/upload-artifact@v4`); `windows-latest` is used as the POC spec says.
+- Both workflows run with `permissions: contents: read`. Actions are pinned to their current major versions (`actions/checkout@v7`, `actions/setup-dotnet@v6`, `actions/upload-artifact@v7`); `windows-latest` is used as the POC spec says. The PR title and commit SHAs reach the scripts through environment variables, never interpolated into the script text, so a crafted PR title cannot inject commands.
 
 ### D8. Repository settings and branch protection (GitHub, free plan, public repo)
 
