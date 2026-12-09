@@ -1,0 +1,315 @@
+using OpenBikeClick.Core.Click;
+using OpenBikeClick.Core.Controllers;
+using OpenBikeClick.Core.Controllers.WinRt;
+using OpenBikeClick.Core.Input;
+
+namespace OpenBikeClick.ClickProbe;
+
+/// <summary>
+/// <c>connect</c>: connects, lists the GATT table, performs the handshake and prints decoded events.
+/// After a disconnect it waits for the next advertisement and reconnects, so one run measures idle
+/// drops and wake-up times. This is a diagnostic loop, not the app's reconnection logic.
+/// </summary>
+internal static class ConnectCommand
+{
+    private static readonly TimeSpan IdentifyTimeout = TimeSpan.FromSeconds(30);
+    private const int MaxConsecutiveFailures = 3;
+
+    public static async Task<int> RunAsync(ProbeArguments arguments, CancellationToken cancellationToken)
+    {
+        using var limit = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+        limit.CancelAfter(TimeSpan.FromMinutes(arguments.Minutes));
+        var token = limit.Token;
+        var address = BluetoothAddress.Format(arguments.Address);
+
+        using var transport = new WinRtControllerTransport();
+
+        ProbeOutput.Line($"Waiting for {address} to advertise. Press a button on it to wake it.");
+        var controller = await IdentifyAsync(transport, arguments.Address, token).ConfigureAwait(false);
+        if (controller is null)
+        {
+            ProbeOutput.Line(ControllerSession.NotFoundMessage);
+            return 2;
+        }
+
+        var identity = controller.Identity;
+        ProbeOutput.Line($"Found {identity.DisplayName} (device type 0x{identity.DeviceType:X2}), RSSI {controller.Rssi} dBm, name: {controller.LocalName ?? "(none)"}");
+        if (!identity.IsSupported)
+        {
+            ProbeOutput.Line("This controller is not supported by OpenBikeClick; connecting for diagnostics only.");
+        }
+
+        using var file = arguments.Dump ? ProbeOutput.CreateCaptureFile(ProbeOutput.Label(identity)) : null;
+        var dump = new RawDumpLogger(arguments.Dump, file is null ? [Console.Out] : [Console.Out, file]);
+        dump.Comment($"ClickProbe connect --handshake {arguments.Handshake.ToString().ToLowerInvariant()}" +
+            (arguments.ResetAfterSeconds is { } reset ? $" --reset-after {reset}" : string.Empty) + $" --minutes {arguments.Minutes}");
+        dump.Comment($"controller: {identity.DisplayName} (device type 0x{identity.DeviceType:X2})");
+
+        var options = new ControllerSessionOptions
+        {
+            Handshake = arguments.Handshake,
+            AdvertisementTimeout = TimeSpan.FromMinutes(arguments.Minutes),
+            ResetAfterIdle = arguments.ResetAfterSeconds is { } seconds ? TimeSpan.FromSeconds(seconds) : null,
+        };
+
+        await using var session = new ControllerSession(transport, TimeProvider.System, options);
+        var monitor = new SessionMonitor(session, dump);
+
+        var failures = 0;
+        var servicesPrinted = false;
+        while (!token.IsCancellationRequested)
+        {
+            var disconnected = monitor.NextDisconnect();
+            ConnectResult result;
+            try
+            {
+                result = await session.ConnectAsync(arguments.Address, token).ConfigureAwait(false);
+            }
+            catch (OperationCanceledException)
+            {
+                break;
+            }
+
+            if (!servicesPrinted && session.Services.Count > 0)
+            {
+                PrintServices(session.Services);
+                servicesPrinted = true;
+            }
+
+            if (!result.IsConnected)
+            {
+                ProbeOutput.Line(result.Message);
+                if (result.Outcome == ConnectOutcome.ConnectFailed && ++failures >= MaxConsecutiveFailures)
+                {
+                    ProbeOutput.Line($"Giving up after {failures} failed connection attempts.");
+                    break;
+                }
+
+                continue;
+            }
+
+            failures = 0;
+            ProbeOutput.Line($"Battery: {(session.BatteryPercent is { } percent ? $"{percent} %" : "unknown")}, firmware: {session.FirmwareRevision ?? "unknown"}");
+            var reply = result.ReceivedBytes.Length > 0 ? RawDumpFormat.ToHex(result.ReceivedBytes) : "nothing";
+            if (result.Outcome == ConnectOutcome.Ready)
+            {
+                ProbeOutput.Line($"Handshake answered ({reply}). Ready: press buttons.");
+            }
+            else
+            {
+                ProbeOutput.Line($"{result.Message}; received: {reply}. Still listening: messages are decoded and dumped.");
+            }
+
+            try
+            {
+                await disconnected.WaitAsync(token).ConfigureAwait(false);
+                ProbeOutput.Line("Waiting for the controller to advertise again (press a button to wake it).");
+            }
+            catch (OperationCanceledException)
+            {
+                break;
+            }
+        }
+
+        await session.DisconnectAsync().ConfigureAwait(false);
+        monitor.PrintSummary();
+        return 0;
+    }
+
+    private static async Task<DiscoveredController?> IdentifyAsync(IControllerTransport transport, ulong address, CancellationToken cancellationToken)
+    {
+        using var scanner = new ControllerScanner(transport, TimeProvider.System);
+        var found = new TaskCompletionSource<DiscoveredController>(TaskCreationOptions.RunContinuationsAsynchronously);
+        scanner.ControllerSeen += (_, controller) =>
+        {
+            if (controller.Address == address)
+            {
+                found.TrySetResult(controller);
+            }
+        };
+
+        scanner.Start();
+        try
+        {
+            return await found.Task.WaitAsync(IdentifyTimeout, cancellationToken).ConfigureAwait(false);
+        }
+        catch (Exception exception) when (exception is TimeoutException or OperationCanceledException)
+        {
+            return null;
+        }
+        finally
+        {
+            scanner.Stop();
+        }
+    }
+
+    private static void PrintServices(IReadOnlyList<GattServiceInfo> services)
+    {
+        ProbeOutput.Line("GATT services:");
+        foreach (var service in services)
+        {
+            Console.WriteLine($"    service {service.Uuid}  {ProbeOutput.NameOf(service.Uuid)}");
+            foreach (var characteristic in service.Characteristics)
+            {
+                Console.WriteLine($"      characteristic {characteristic.Uuid}  {ProbeOutput.NameOf(characteristic.Uuid)}  [{ProbeOutput.Describe(characteristic.Properties)}]");
+            }
+        }
+    }
+
+    /// <summary>Prints session events and keeps the counts for the summary.</summary>
+    private sealed class SessionMonitor
+    {
+        private readonly Lock _gate = new();
+        private readonly Dictionary<ClickV2Buttons, int> _presses = [];
+        private TaskCompletionSource _disconnected = new(TaskCreationOptions.RunContinuationsAsynchronously);
+        private DateTimeOffset? _lastButtonMessage;
+        private DateTimeOffset? _lastDrop;
+        private TimeSpan? _sinceLastButtonMessage;
+        private int _drops;
+        private int _resets;
+
+        public SessionMonitor(ControllerSession session, RawDumpLogger dump)
+        {
+            session.RawTraffic += (_, record) => dump.Log(record);
+            session.StateChanged += OnStateChanged;
+            session.MessageReceived += OnMessage;
+            session.ButtonChanged += OnButton;
+            session.BatteryChanged += (_, percent) => ProbeOutput.Line($"Battery {percent} %");
+            session.Disconnected += OnDisconnected;
+            session.IdleResetSent += (_, at) =>
+            {
+                lock (_gate)
+                {
+                    _resets++;
+                }
+
+                ProbeOutput.Line(at, $"Sent reset after {Since(_lastButtonMessage, at)} without a button message");
+            };
+        }
+
+        public Task NextDisconnect()
+        {
+            lock (_gate)
+            {
+                _disconnected = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+                return _disconnected.Task;
+            }
+        }
+
+        public void PrintSummary()
+        {
+            Console.WriteLine();
+            Console.WriteLine("Summary:");
+            lock (_gate)
+            {
+                foreach (var (button, count) in _presses.OrderBy(p => p.Key))
+                {
+                    Console.WriteLine($"  {button,-5} pressed {count} time(s) -> {Action(ButtonAssignment.ActionFor(button))}");
+                }
+
+                Console.WriteLine($"  link drops: {_drops}, idle resets sent: {_resets}");
+            }
+        }
+
+        private static string Action(ShiftAction action) => action switch
+        {
+            ShiftAction.ShiftUp => "shift up",
+            ShiftAction.ShiftDown => "shift down",
+            _ => "no action",
+        };
+
+        private static string Since(DateTimeOffset? earlier, DateTimeOffset now) =>
+            earlier is { } time ? ProbeOutput.Seconds(now - time) : "connect";
+
+        private void OnStateChanged(object? sender, ControllerSessionState state)
+        {
+            switch (state)
+            {
+                case ControllerSessionState.Connecting:
+                    DateTimeOffset? drop;
+                    lock (_gate)
+                    {
+                        drop = _lastDrop;
+                    }
+
+                    ProbeOutput.Line(drop is { } at
+                        ? $"Controller advertising again {ProbeOutput.Seconds(DateTimeOffset.UtcNow - at)} after the drop; connecting"
+                        : "Connecting");
+                    break;
+
+                case ControllerSessionState.Handshaking:
+                    ProbeOutput.Line("Subscribed; sending handshake");
+                    break;
+            }
+        }
+
+        private void OnMessage(object? sender, ReceivedMessage received)
+        {
+            var hex = RawDumpFormat.ToHex(received.Data);
+            switch (received.Message)
+            {
+                case ButtonStateMessage:
+                    lock (_gate)
+                    {
+                        _sinceLastButtonMessage = _lastButtonMessage is { } last ? received.ReceivedAt - last : null;
+                        _lastButtonMessage = received.ReceivedAt;
+                    }
+
+                    break;
+
+                case BatteryMessage:
+                    break;
+
+                case IdleMessage:
+                    ProbeOutput.Line(received.ReceivedAt, $"Idle message ({hex})");
+                    break;
+
+                case VendorMessage vendor:
+                    ProbeOutput.Line(received.ReceivedAt, $"Vendor message 0x{vendor.SubType:X2} ({hex})");
+                    break;
+
+                case UnknownMessage unknown:
+                    ProbeOutput.Line(received.ReceivedAt, $"Unknown message 0x{unknown.Opcode:X2} ({hex})");
+                    break;
+
+                case MalformedMessage malformed:
+                    ProbeOutput.Line(received.ReceivedAt, $"Ignored malformed message, {malformed.Reason} ({hex})");
+                    break;
+            }
+        }
+
+        private void OnButton(object? sender, ControllerButtonEvent buttonEvent)
+        {
+            var (button, kind, at) = buttonEvent.Event;
+            TimeSpan? since;
+            lock (_gate)
+            {
+                since = _sinceLastButtonMessage;
+                if (kind == ButtonEventKind.Press)
+                {
+                    _presses[button] = _presses.GetValueOrDefault(button) + 1;
+                }
+            }
+
+            var gap = since is { } span ? $"  (+{ProbeOutput.Seconds(span)} since the previous button message)" : string.Empty;
+            var text = kind == ButtonEventKind.Press
+                ? $"{button} pressed -> {Action(buttonEvent.Action)}{gap}"
+                : $"{button} released{gap}";
+            ProbeOutput.Line(at, text);
+        }
+
+        private void OnDisconnected(object? sender, DateTimeOffset at)
+        {
+            DateTimeOffset? lastButton;
+            lock (_gate)
+            {
+                _drops++;
+                _lastDrop = at;
+                lastButton = _lastButtonMessage;
+                _disconnected.TrySetResult();
+            }
+
+            ProbeOutput.Line(at, $"Disconnected: link dropped {Since(lastButton, at)} after the last button message");
+        }
+    }
+}

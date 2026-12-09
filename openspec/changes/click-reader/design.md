@@ -80,7 +80,9 @@ The Click messages use only two or three varint fields. A minimal reader (varint
   - reads battery level and firmware revision;
   - performs the chosen handshake variant (`default` = `"RideOn"` + `02 03`; `plain` = `"RideOn"`; `extended` = default followed by `00 08 00` and `00 08 10`, 100 ms apart) and prints the reply;
   - prints each decoded event with a timestamp, the mapped action and the time since the last button frame;
-  - prints disconnects with a timestamp;
+  - first waits up to 30 s for an advertisement of the address and prints the model and side (a controller that is not supported is still connected, for diagnostics);
+  - prints disconnects with a timestamp and the time since the last button message, then waits for the controller to advertise again, prints how long that took and reconnects. This diagnostic loop measures idle drops and wake-up times in one run; it is not the app's reconnection logic;
+  - when the handshake is not answered, reports "Controller handshake failed" with the received bytes and keeps listening, so a wrong handshake hypothesis still yields a useful capture;
   - `--reset-after N` writes the `0x18` reset after N seconds without a button frame, for the keep-awake experiment;
   - stops after `--minutes` (default 10) or Ctrl+C.
 - With `--dump`, every advertisement, notification, indication and write is also written as a dump line to `captures/<yyyyMMdd-HHmmss>-<model>-<side>.log` (git-ignored).

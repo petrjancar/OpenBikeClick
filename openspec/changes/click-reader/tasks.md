@@ -20,14 +20,14 @@
 
 ## 4. ClickProbe (design D5, D6)
 
-- [ ] 4.1 Create `tools/OpenBikeClick.ClickProbe` (console, references Core), add it to `OpenBikeClick.slnx` and add `captures/` to `.gitignore`; implement `scan` and the usage text; verify `dotnet run --project tools/OpenBikeClick.ClickProbe -c Release -- --help` prints both commands and their options
-- [ ] 4.2 Implement `connect` with the GATT listing, battery and firmware revision, the three handshake variants, decoded events with timestamps, mapped actions and time since the last button frame, disconnect lines, `--reset-after`, `--minutes` and `--dump` writing to `captures/`; verify the build has 0 warnings and that a dump file written by the probe's formatter parses back with `RawDumpFormat` (unit test on the shared code)
+- [x] 4.1 Create `tools/OpenBikeClick.ClickProbe` (console, references Core), add it to `OpenBikeClick.slnx` and add `captures/` to `.gitignore`; implement `scan` and the usage text; verify `dotnet run --project tools/OpenBikeClick.ClickProbe -c Release -- --help` prints both commands and their options
+- [x] 4.2 Implement `connect` with the GATT listing, battery and firmware revision, the three handshake variants, decoded events with timestamps, mapped actions and time since the last button frame, disconnect lines, `--reset-after`, `--minutes` and `--dump` writing to `captures/`; verify the build has 0 warnings and that a dump file written by the probe's formatter parses back with `RawDumpFormat` (unit test on the shared code)
 - [ ] 4.3 Document how to run ClickProbe (commands, what each prints, where captures go) in `tools/OpenBikeClick.ClickProbe/README.md`; verify every command in it matches the implemented options
 
 ## 5. Hardware capture session (developer steps)
 
 - [ ] 5.1 Developer step: make sure both Click V2 units are not connected to Zwift, Zwift Companion, MyWhoosh or a trainer; wake both and run `scan --seconds 20`; send back the console output
-- [ ] 5.2 Developer step: run `connect <right-unit address> --dump --minutes 6`; press Y, B, A, Z and + once each with about 2 s between presses; hold Y for 3 s; press B 20 times as fast as possible; then leave the controller untouched until the probe reports a disconnect, wait until it advertises again (run `scan` in a second window), and press one button while it is asleep; send back the capture file and a note of what you did and when
+- [ ] 5.2 Developer step: run `connect <right-unit address> --dump --minutes 6`; press Y, B, A, Z and + once each with about 2 s between presses; hold Y for 3 s; press B 20 times as fast as possible; then leave the controller untouched until the probe reports a disconnect, press one button about 10 s later while it is asleep, and wait until the probe reports that it is advertising again and has reconnected; send back the capture file and a note of what you did and when
 - [ ] 5.3 Developer step: run `connect <right-unit address> --dump --handshake plain --minutes 1` and the same with `--handshake extended`, pressing Y once in each; then run `connect <right-unit address> --dump --reset-after 50 --minutes 5` without touching the controller except one press of B after about 3 minutes; finally run `connect <left-unit address> --dump --minutes 2` and press its buttons a few times; send back all capture files
 
 ## 6. Verify and record the protocol (design D1, D7, D9)
@@ -35,7 +35,7 @@
 - [ ] 6.1 Copy the captures into `tests/OpenBikeClick.Core.Tests/Fixtures/ClickV2/` with the Bluetooth addresses replaced by `00:00:00:00:00:00` and a note per file; add fixture replay tests: each of Y, B, A, Z and + maps to its action, the 3 s hold gives one press, the 20 fast presses give 20 presses and 20 releases, and the scan output classifies both units correctly; verify the tests pass and `git grep` finds no real device address
 - [ ] 6.2 Correct the decoder, classifier or handshake wherever the captures differ from the hypothesis, keeping the earlier unit tests in line with the verified protocol; verify all tests pass
 - [ ] 6.3 Add a "Verified protocol" section to this change's `design.md` (services, characteristics, handshake, encryption, message layout, button bits, how each unit and model is identified) and the keep-awake answer for FR-11 with measured timings and a recommendation for the reconnection change; update the spec deltas if verified behaviour differs; verify `openspec validate click-reader --strict` passes
-- [ ] 6.4 Developer step: run `connect <right-unit address> --minutes 2`, press Y and B, and confirm the probe prints "shift up" for Y and "shift down" for B and nothing for A, Z and +; reply with "confirmed" or what differed
+- [ ] 6.4 Developer step: run `connect <right-unit address> --minutes 2`, press Y and B, and confirm the probe prints "shift up" for Y, "shift down" for B and "no action" for A, Z and +; reply with "confirmed" or what differed
 
 ## 7. Pull request
 
