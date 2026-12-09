@@ -1,0 +1,130 @@
+# Design
+
+## Context
+
+`OpenBikeClick.Core` is empty; the solution, CI and the Core coverage gate exist (change `bootstrap-repo`). Tests run on the Microsoft Testing Platform; `tests/Directory.Build.props` currently ignores exit code 8 (no tests) for both test projects.
+
+The agent cannot operate hardware. Everything that needs the Click V2 is a developer step: the developer runs ClickProbe and sends back capture files.
+
+Public reverse-engineering work gives a strong starting hypothesis for the Click V2 protocol (see "Protocol hypothesis" below). It was collected as facts only, in our own words. Sources: three MIT-licensed Windows bridges (thomaschampagne/zwiftboard, AntoineGDX/zwift-click-mywhoosh, cmdl-dev/Zwift-Click-V2-Universal-PC-Controller), BikeControl (not MIT), benoitzelsmann/swift-click (GitHub now shows GPL-3.0), ajchellew/zwiftplay (no licence) and Makinolo's blog. No code from any of them is copied; MIT sources could be reused with attribution, but the decoder is small enough to write from the facts.
+
+## Goals / Non-Goals
+
+**Goals:**
+- Turn the hypothesis into a verified protocol description with as few hardware sessions as possible: one capture session with the hypothesis implemented, one follow-up only if the captures disagree.
+- Put everything that is not hardware access into pure, tested Core code, so milestone 2 can reuse it unchanged.
+- Answer FR-11 (keep-awake) with measurements, and describe what it means for reconnection.
+
+**Non-Goals:**
+- Automatic reconnection, PC sleep and resume handling, persistence of the selected device (later changes).
+- Supporting the left-hand Click V2 or other Zwift controllers beyond identifying them.
+- A logging framework; the probe writes to the console and a capture file, and Core exposes events.
+
+## Protocol hypothesis (to be verified in task group 5)
+
+Marked C (confirmed by two or more sources) or L (one source).
+
+| Topic | Hypothesis |
+|---|---|
+| Advertisement | Manufacturer data with company ID `0x094A` (Zwift). First data byte is the device type: `0x0A` Click V2 right, `0x0B` Click V2 left, `0x09` Click V1, `0x02`/`0x03` Play right/left, `0x07`/`0x08` Ride right/left (C). Local name "Zwift Click" (L). |
+| GATT | Characteristics with base UUID `0000xxxx-19ca-4651-86e5-fa29dcdd09d1`: `0x0002` async (notify, button and status frames), `0x0003` sync RX (write, commands), `0x0004` sync TX (indicate, replies) (C). Parent service UUID unclear (`0xFC82` or `00000001-19ca-…`), so characteristics are matched by UUID across all services. Battery Service `0x180F`/`0x2A19` and Device Information `0x180A` are readable (C). The right unit also exposes a firmware-update (OAD) service, which must never be written (L). |
+| Handshake | Write `"RideOn"` + `02 03` to sync RX; the controller answers `"RideOn"` on sync TX (C/L). No key exchange and no encryption on firmware 1.1 and 1.2 (C). The right unit is never locked; the left unit needs a server-signed unlock, which this project does not do (C). |
+| Messages | First byte is the opcode: `0x23` button state (protobuf, field 1 = 32-bit bitmap), `0x19` battery (protobuf field 2 = percent), `0x15` idle, `0xFF` vendor status (C). |
+| Buttons | Bitmap is active-low (bit 0 = pressed); all released is `23 08 FF FF FF FF 0F`. Right unit: A `0x10`, B `0x20`, Y `0x40`, Z `0x80`, + `0x1000` (C). Frames arrive on press and release and may repeat (C). |
+| Idle | The controller drops the link about 60–65 s after its last button frame and is unreachable for about 30–40 s (C). No tested write resets that watchdog. A single `0x18` byte on sync RX reboots the unit, which re-advertises within seconds; other bridges do this at 45–55 s of idle (C). |
+| Connection | One central at a time; no Windows pairing needed (C). |
+
+## Decisions
+
+### D1. Hypothesis first, then one capture session
+
+Core implements the hypothesis now, with unit tests built from the documented example frames. ClickProbe is written so that one developer session captures everything needed to confirm or correct it: the full advertisement, the GATT table, the handshake reply, every button, idle behaviour and the reset experiment. The captures then become test fixtures, and any difference from the hypothesis is fixed in the decoder and recorded in the "Verified protocol" section added to this document.
+
+Alternative: a purely generic probe first, decoder afterwards. Rejected: it needs a second hardware session for the decoder and gains nothing, because the hypothesis is well supported.
+
+### D2. Core layout
+
+```
+src/OpenBikeClick.Core/
+  Controllers/   ControllerModel, ControllerSide, AdvertisementInfo
+                 ZwiftAdvertisementClassifier   (pure: manufacturer data -> model, side, supported)
+                 IControllerTransport, IControllerConnection   (scan, connect, subscribe, write, read)
+                 ControllerSession              (connect -> subscribe -> handshake -> events; uses TimeProvider)
+                 RawTrafficRecord, RawDumpFormat (pure: format and parse dump lines)
+  Controllers/WinRt/  WinRtControllerTransport, WinRtControllerConnection   (thin adapters)
+  Click/         ClickUuids, ClickCommands      (handshake and reset bytes)
+                 ClickMessageDecoder            (pure: bytes -> ButtonState | Battery | Status | Unknown)
+                 ProtobufReader                 (minimal varint/field reader)
+                 ClickV2Buttons                 (bitmap -> set of buttons)
+  Input/         ButtonEdgeDetector             (state changes -> press/release events with receive time)
+                 ButtonAssignment               (button -> ShiftUp | ShiftDown | None)
+```
+
+Everything outside `Controllers/WinRt/` is pure or depends only on the interfaces and `TimeProvider`, so it is unit-tested. The WinRT adapters contain no logic and are marked `[ExcludeFromCodeCoverage]`, as the POC spec's testability rules intend; the coverage gate then measures the logic.
+
+### D3. No Google.Protobuf
+
+The Click messages use only two or three varint fields. A minimal reader (varint, field number, wire type, skip unknown fields) is about 40 lines, fully tested, and avoids a dependency plus generated code. If verified messages turn out to need nested or length-delimited fields beyond that, the reader is extended; `Google.Protobuf` (BSD-3-Clause) remains the fallback.
+
+### D4. Button events come from state changes only
+
+`ButtonEdgeDetector` keeps the last decoded state and emits press and release events for each bit that changed, in one pass per message. Repeated identical frames therefore produce nothing (FR-2), every change produces its event (FR-5), and several buttons changing in one frame each get an event. There is no debounce. The first frame after a (re)connect is treated as a baseline: buttons already held then do not produce a press.
+
+### D5. ClickProbe commands
+
+`tools/OpenBikeClick.ClickProbe` (console, references Core, no extra dependencies; arguments parsed by hand):
+
+- `scan [--seconds N]`: active scan; prints every Zwift advertisement once per address with model, side, supported flag, RSSI, local name and the full manufacturer data as hex.
+- `connect <address> [--dump] [--handshake default|plain|extended] [--reset-after N] [--minutes N]`:
+  - connects, lists every service and characteristic with properties (uncached discovery);
+  - reads battery level and firmware revision;
+  - performs the chosen handshake variant (`default` = `"RideOn"` + `02 03`; `plain` = `"RideOn"`; `extended` = default followed by `00 08 00` and `00 08 10`, 100 ms apart) and prints the reply;
+  - prints each decoded event with a timestamp, the mapped action and the time since the last button frame;
+  - prints disconnects with a timestamp;
+  - `--reset-after N` writes the `0x18` reset after N seconds without a button frame, for the keep-awake experiment;
+  - stops after `--minutes` (default 10) or Ctrl+C.
+- With `--dump`, every advertisement, notification, indication and write is also written as a dump line to `captures/<yyyyMMdd-HHmmss>-<model>-<side>.log` (git-ignored).
+
+### D6. Dump line format, shared by probe and tests
+
+One line per event, tab-separated: UTC timestamp with milliseconds, direction (`A` advertisement, `N` notification, `I` indication, `W` write, `R` read, `D` disconnect), characteristic UUID (or company ID for `A`), hex bytes. Example: `2026-12-10T18:02:11.482Z	N	00000002-19ca-4651-86e5-fa29dcdd09d1	23 08 BF FF FF FF 0F`. `RawDumpFormat` formats and parses it; fixture tests replay captured files through the decoder and edge detector.
+
+### D7. Captures become fixtures, without the device address
+
+Developer captures are copied to `tests/OpenBikeClick.Core.Tests/Fixtures/ClickV2/` with the Bluetooth address replaced by `00:00:00:00:00:00`, because the repository is public. Each fixture has a short companion note of what the developer did (for example "pressed Y, B, A, Z, + once each, then held Y for 3 s").
+
+### D8. WinRT adapter rules
+
+From the public reports of Windows implementations:
+- Discovery uses `BluetoothLEAdvertisementWatcher` in active scanning mode, filtered on company ID `0x094A`.
+- Connect only after a fresh advertisement from that address, never blindly by address to a sleeping unit (reported to leak GATT sessions and wedge the stack).
+- Service discovery uses uncached mode and is retried once when the expected characteristics are missing; characteristics are matched by UUID across all services.
+- Writes to sync RX use write-without-response when offered, otherwise write-with-response.
+- A link drop is detected by `ConnectionStatusChanged` or by a failed write, whichever comes first.
+- All objects of a connection are disposed on disconnect.
+
+### D9. Keep-awake investigation (FR-11)
+
+The capture session measures, for the right-hand unit alone and with the left unit also on: time from the last button frame to the link drop, time until the controller advertises again, and whether a press during that gap wakes it. It then repeats with `--reset-after 50` to see how long a reset takes and whether a press during the reset is lost. The result goes into the "Verified protocol" section with a recommendation for the later reconnection change; this change only measures.
+
+If the drop is confirmed, it matters for the product: a rider who does not shift for a minute loses the link, and AC-5 ("restored within 5 s of the controller waking") becomes the critical path. The recommendation must say whether a press that wakes the controller can still produce a shift.
+
+### D10. Test exit code 8
+
+`Core.Tests` gets real tests in this change, so the "ignore exit code 8" setting moves from `tests/Directory.Build.props` into the `IntegrationTests` project only; milestone 2 removes it there.
+
+## Risks / Trade-offs
+
+- [The hypothesis is wrong for the developer's firmware (for example, a newer firmware hides the service until unlocked, as reported for Zwift Ride 1.3+)] → The probe lists the whole GATT table and dumps everything, so one session shows what is different. The decoder change then follows the captures.
+- [The idle drop cannot be avoided] → Measured and documented here; reconnection speed becomes the main design goal of the later recovery change. The POC spec already names fast reconnection as the primary solution.
+- [The `0x18` reset harms the controller] → Other bridges use it routinely, and it is opt-in in the probe only. The OAD firmware-update service is never written.
+- [Captures in a public repo reveal device addresses] → Addresses are replaced in fixtures (D7); raw captures stay in the git-ignored `captures/` folder.
+- [WinRT adapters are excluded from coverage] → They contain no decisions; their behaviour is checked at the hardware stop point.
+
+## Open Questions
+
+Answered by the capture session, without changing the approach:
+- Parent service UUID and the full GATT table of each unit; whether the battery characteristic needs encryption.
+- Exact handshake reply, and whether the `extended` variant changes anything.
+- Exact idle drop and wake timings, and whether a press during sleep wakes the unit.
+- Whether the Bluetooth address of a unit stays the same across resets.
