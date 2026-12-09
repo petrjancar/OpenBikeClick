@@ -25,7 +25,7 @@
 
 ## 4. Commit message and PR title checks (design D6)
 
-- [ ] 4.1 Write `.github/scripts/check-commits.ps1` with a commit-range mode and a PR-title mode as described in D6; verify against a list of headers: accepts `feat(obc-server): add tcp server`, `fix: handle empty list`, `ci!: drop node`, `revert: feat(auth): add single sign-on`; rejects `Feat: add x`, `feat: Add x`, `feat: add x.`, `wip`, a 73-character header, a 65-character title in title mode, and a merge commit in a test range; commit as `ci: add commit message and pr title checks`
+- [x] 4.1 Write `.github/scripts/check-commits.ps1` with a commit-range mode and a PR-title mode as described in D6; verify against a list of headers: accepts `feat(obc-server): add tcp server`, `fix: handle empty list`, `ci!: drop node`, `revert: feat(auth): add single sign-on`; rejects `Feat: add x`, `feat: Add x`, `feat: add x.`, `wip`, a 73-character header, a 65-character title in title mode, and a merge commit in a test range; commit as `ci: add commit message and pr title checks`
 
 ## 5. OpenSpec configuration and agent instructions (design D9, D10)
 
