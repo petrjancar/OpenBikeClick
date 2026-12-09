@@ -29,8 +29,8 @@
 
 ## 5. OpenSpec configuration and agent instructions (design D9, D10)
 
-- [ ] 5.1 Fill `openspec/config.yaml` with `context`, `rules.specs`, `rules.tasks` and `operations.apply.guidance` as described in D10; verify `openspec status --change bootstrap-repo --json` runs without errors and `openspec instructions tasks --change bootstrap-repo --json` includes the new context and rules
-- [ ] 5.2 Run every build, test and coverage command written in `AGENTS.md` exactly as written and fix any that fail; commit as `chore(openspec): add project context and apply guidance` (plus `docs: ...` for any AGENTS.md fix)
+- [x] 5.1 Fill `openspec/config.yaml` with `context`, `rules.specs`, `rules.tasks` and `operations.apply.guidance` as described in D10; verify `openspec status --change bootstrap-repo --json` runs without errors and `openspec instructions tasks --change bootstrap-repo --json` includes the new context and rules
+- [x] 5.2 Run every build, test and coverage command written in `AGENTS.md` exactly as written and fix any that fail; commit as `chore(openspec): add project context and apply guidance` (plus `docs: ...` for any AGENTS.md fix)
 
 ## 6. CI workflows and branch protection (design D7, D8)
 

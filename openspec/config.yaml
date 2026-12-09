@@ -1,32 +1,28 @@
 schema: spec-driven
 
-# Project context (optional)
-# Add only constraints that should guide OpenSpec artifacts and workflows.
-# Include constraints an agent cannot infer by reading the code.
-# Keep general project documentation and discoverable codebase facts out.
-# Example:
-#   context: |
-#     Designs and tasks must cover Windows, macOS, and Linux
-#     Write all artifacts in Spanish
+context: |
+  OpenBikeClick: Windows 11 x64 desktop app, C# on .NET 10, WinUI 3 unpackaged and self-contained.
+  It turns Zwift Click V2 (right-hand unit) presses into shift up / shift down for MyWhoosh via OpenBikeControl.
+  docs/poc-spec.md is the requirements reference (FR-n, AC-n, test scenarios); its Deviations section overrides its text.
+  docs/git-workflow.md defines commits, branches and merging.
+  MIT licence: every dependency must be MIT, BSD or Apache-2.0.
+  BikeControl, swift-click and ajchellew/zwiftplay may be read to understand protocols, never copied or translated.
+  openspec/specs/ grows only by archiving changes; each milestone (M1-M4) and each later feature is one change.
+  The agent cannot operate the Click V2, Bluetooth hardware or MyWhoosh; the developer does those steps.
 
-# Per-artifact rules (optional)
-# Add custom rules for specific artifacts.
-# Example:
-#   rules:
-#     proposal:
-#       - Keep proposals under 500 words
-#       - Always state what is out of scope
-#     tasks:
-#       - Break tasks into chunks of max 2 hours
+rules:
+  specs:
+    - Use the acceptance criteria and test scenarios of docs/poc-spec.md as WHEN/THEN scenarios where they apply
+    - Keep the source requirement IDs (FR-n, AC-n) in the requirement text for traceability
+  tasks:
+    - Tests are tasks of the same change and land in the same task group as the code they test
+    - Mark steps that need the Click V2, Bluetooth hardware or MyWhoosh as developer steps that say exactly what to do and what to send back
+    - Keep archiving the change as a workflow follow-up; it is the last commit of the change's pull request
 
-# Per-operation guidance (optional)
-# Add advisory guidance for how apply and archive work should be conducted.
-# This is separate from artifact rules above.
-# Example:
-#   operations:
-#     apply:
-#       guidance:
-#         - Keep test summaries concise
-#     archive:
-#       guidance:
-#         - Summarize the archive outcome before finishing
+operations:
+  apply:
+    guidance:
+      - Work on the branch type/<change-name>, for example feat/click-reader; never commit to main
+      - Make one Conventional Commit per task or tightly related task group; the scope is the capability name, or ci, deps, docs or openspec
+      - Every commit builds and passes tests (dotnet build -c Release, dotnet test -c Release)
+      - Never merge the pull request; the developer merges it
