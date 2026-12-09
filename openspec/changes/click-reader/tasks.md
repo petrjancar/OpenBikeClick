@@ -2,10 +2,10 @@
 
 ## 1. Click message decoding (design D2, D3; spec button-input)
 
-- [ ] 1.1 Add `Click/ProtobufReader` (varint, field number, wire type, skip unknown fields) with unit tests for single- and multi-byte varints, unknown fields and truncated input; verify the tests pass
-- [ ] 1.2 Add `Click/ClickUuids`, `Click/ClickV2Buttons` and `Click/ClickMessageDecoder` following the protocol hypothesis, with unit tests built from the documented frames: all released (`23 08 FF FF FF FF 0F`), each right-unit button pressed, two buttons pressed, battery (`19 10 50`), idle (`15`), vendor status (`FF 05 …`), unknown opcode and truncated button frame; verify the tests pass
-- [ ] 1.3 Add `Controllers/ZwiftAdvertisementClassifier` with unit tests for every device type byte in the hypothesis, the right-hand Click V2 as the only supported one, non-Zwift company IDs and too-short manufacturer data; verify the tests pass
-- [ ] 1.4 Move the "ignore exit code 8" setting from `tests/Directory.Build.props` into `tests/OpenBikeClick.IntegrationTests` only (D10); verify `dotnet test -c Release` exits with 0 and the full coverage commands from `AGENTS.md` report `OpenBikeClick.Core` at 80 % or more
+- [x] 1.1 Add `Click/ProtobufReader` (varint, field number, wire type, skip unknown fields) with unit tests for single- and multi-byte varints, unknown fields and truncated input; verify the tests pass
+- [x] 1.2 Add `Click/ClickUuids`, `Click/ClickV2Buttons` and `Click/ClickMessageDecoder` following the protocol hypothesis, with unit tests built from the documented frames: all released (`23 08 FF FF FF FF 0F`), each right-unit button pressed, two buttons pressed, battery (`19 10 50`), idle (`15`), vendor status (`FF 05 …`), unknown opcode and truncated button frame; verify the tests pass
+- [x] 1.3 Add `Controllers/ZwiftAdvertisementClassifier` with unit tests for every device type byte in the hypothesis, the right-hand Click V2 as the only supported one, non-Zwift company IDs and too-short manufacturer data; verify the tests pass
+- [x] 1.4 Move the "ignore exit code 8" setting from `tests/Directory.Build.props` into `tests/OpenBikeClick.IntegrationTests` only (D10); verify `dotnet test -c Release` exits with 0 and the full coverage commands from `AGENTS.md` report `OpenBikeClick.Core` at 80 % or more
 
 ## 2. Button events (design D4; spec button-input)
 
