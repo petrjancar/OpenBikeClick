@@ -54,9 +54,10 @@ Core needs the WinRT Bluetooth APIs in M1, so it uses a Windows-specific target 
 
 ### D5. Tests and coverage gate
 
-- xUnit v3 for both test projects, run by `dotnet test` through the VSTest adapter (`xunit.runner.visualstudio`), which `coverlet.collector` supports.
-- The test projects start without tests; no placeholder tests are added. CI must pass in that state: zero tests is not an error, and a missing coverage report counts as zero coverable lines.
-- Coverage is collected with `coverlet.collector` (`--collect "XPlat Code Coverage"`, Cobertura format) from both test projects.
+- xUnit v3 for both test projects, run by `dotnet test` on the Microsoft Testing Platform (`"test": { "runner": "Microsoft.Testing.Platform" }` in `global.json`). The .NET 10 SDK refuses the VSTest mode for xUnit v3 4.x, so the VSTest adapter (`xunit.runner.visualstudio`, `Microsoft.NET.Test.Sdk`) is not used.
+- The test projects start without tests; no placeholder tests are added. CI must pass in that state: zero tests is not an error, and a missing coverage report counts as zero coverable lines. On the testing platform an empty test project exits with code 8; `tests/Directory.Build.props` passes `--ignore-exit-code 8` until both projects have tests, and M1 removes it.
+- Coverage is collected with `coverlet.MTP` (MIT), coverlet's extension for the testing platform: `dotnet test --coverlet --coverlet-output-format cobertura --results-directory TestResults`, one Cobertura file per test project. Microsoft's own code coverage extension was not chosen because it is not under an MIT-compatible licence.
+- `tests/Directory.Build.props` also adds `using Xunit;` globally to both test projects.
 - ReportGenerator, installed as a local dotnet tool (`.config/dotnet-tools.json`), merges the reports into an HTML report (CI artifact), a Markdown summary (job summary) and `Summary.json`.
 - `.github/scripts/check-coverage.ps1` reads `Summary.json` and fails the job if the `OpenBikeClick.Core` assembly is below 80 % line coverage. The gate is per assembly only, as decided; the POC spec's 100 % protocol gate is dropped and recorded as a deviation in `docs/poc-spec.md`.
 - If Core has no coverable lines (the state after this change), the script passes and writes a warning annotation. The gate becomes effective with the first code in M1, without anything invented to measure now.
@@ -133,7 +134,7 @@ GitHub's "Update branch" button merges `main` into the branch by default. The wo
 ## Risks / Trade-offs
 
 - [The repo is public from the first push; anything in the initial commit is published at once] → The initial commit is shown to the developer for review, and the push happens only after explicit approval.
-- [xUnit v3 with the VSTest adapter does not produce Cobertura output with the .NET 10 `dotnet test`] → Switch both projects to the Microsoft Testing Platform with its code coverage extension, and keep ReportGenerator and the gate script unchanged.
+- [Ignoring exit code 8 hides a test project whose tests all disappear] → Temporary: M1 removes the setting once both projects have tests; until then the coverage gate catches lost tests as soon as Core has code.
 - [Admin rules on `main` block the owner from a quick direct fix] → Accepted; every fix goes through a PR. The owner can lift the protection temporarily in the repo settings in an emergency.
 - [`windows-latest` moves to a new image] → `global.json` and NuGet-based projections keep the build independent of preinstalled SDKs; a broken image shows up as a red CI run, not a silent change.
 - [The required checks do not exist until they have run once] → Branch protection is applied while the bootstrap PR is open, after its first CI run, so the check names are known to GitHub.

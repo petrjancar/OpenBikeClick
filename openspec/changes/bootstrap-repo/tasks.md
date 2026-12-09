@@ -18,7 +18,7 @@
 ## 3. Solution skeleton (design D2, D3, D4, D5)
 
 - [x] 3.1 Create branch `ci/bootstrap-repo`; add `global.json`, `Directory.Build.props`, `Directory.Packages.props` and `.editorconfig` as described in D4; verify `dotnet --version` in the repo folder prints a 10.0 SDK
-- [x] 3.2 Create `OpenBikeClick.slnx` with `src/OpenBikeClick.Core`, `tests/OpenBikeClick.Core.Tests` and `tests/OpenBikeClick.IntegrationTests` on `net10.0-windows10.0.26100.0` (D3), test projects with xUnit v3, `xunit.runner.visualstudio`, `Microsoft.NET.Test.Sdk` and `coverlet.collector`; verify `dotnet build -c Release` succeeds with 0 warnings and `dotnet test -c Release` exits with 0
+- [x] 3.2 Create `OpenBikeClick.slnx` with `src/OpenBikeClick.Core`, `tests/OpenBikeClick.Core.Tests` and `tests/OpenBikeClick.IntegrationTests` on `net10.0-windows10.0.26100.0` (D3), test projects with xUnit v3 and `coverlet.MTP` on the Microsoft Testing Platform (D5); verify `dotnet build -c Release` succeeds with 0 warnings and `dotnet test -c Release` exits with 0
 - [x] 3.3 Add ReportGenerator as a local dotnet tool in `.config/dotnet-tools.json`; verify `dotnet tool restore` succeeds and `dotnet reportgenerator -help` runs
 - [x] 3.4 Write `.github/scripts/check-coverage.ps1` as described in D5; verify by running it against hand-made `Summary.json` inputs: Core at 85 % passes, Core at 75 % fails, no coverable lines passes with a warning, missing file passes with a warning
 - [x] 3.5 Run the full local coverage pipeline (`dotnet test` with coverage, ReportGenerator, `check-coverage.ps1`); verify it exits with 0 and prints the "no coverable lines" warning; commit as `chore: add solution skeleton and coverage gate`
