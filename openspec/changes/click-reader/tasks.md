@@ -22,7 +22,7 @@
 
 - [x] 4.1 Create `tools/OpenBikeClick.ClickProbe` (console, references Core), add it to `OpenBikeClick.slnx` and add `captures/` to `.gitignore`; implement `scan` and the usage text; verify `dotnet run --project tools/OpenBikeClick.ClickProbe -c Release -- --help` prints both commands and their options
 - [x] 4.2 Implement `connect` with the GATT listing, battery and firmware revision, the three handshake variants, decoded events with timestamps, mapped actions and time since the last button frame, disconnect lines, `--reset-after`, `--minutes` and `--dump` writing to `captures/`; verify the build has 0 warnings and that a dump file written by the probe's formatter parses back with `RawDumpFormat` (unit test on the shared code)
-- [ ] 4.3 Document how to run ClickProbe (commands, what each prints, where captures go) in `tools/OpenBikeClick.ClickProbe/README.md`; verify every command in it matches the implemented options
+- [x] 4.3 Document how to run ClickProbe (commands, what each prints, where captures go) in `tools/OpenBikeClick.ClickProbe/README.md`; verify every command in it matches the implemented options
 
 ## 5. Hardware capture session (developer steps)
 
