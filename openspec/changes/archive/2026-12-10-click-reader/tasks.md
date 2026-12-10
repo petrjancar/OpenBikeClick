@@ -44,7 +44,7 @@
 ## 7. Pull request
 
 - [x] 7.1 Run `git rebase --exec "dotnet build -c Release && dotnet test -c Release --no-build" origin/main`; verify every commit builds and passes
-- [ ] 7.2 Push the branch and open the PR titled `feat: add click v2 reader and probe`; verify `build-test`, `commit-messages` and `pr-title` pass and the coverage summary shows `OpenBikeClick.Core` at 80 % or more
+- [x] 7.2 Push the branch and open the PR titled `feat: add click v2 reader and probe`; verify `build-test`, `commit-messages` and `pr-title` pass and the coverage summary shows `OpenBikeClick.Core` at 80 % or more
 
 ## Workflow follow-up
 
