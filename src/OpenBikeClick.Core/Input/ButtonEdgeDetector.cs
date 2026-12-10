@@ -7,23 +7,23 @@ namespace OpenBikeClick.Core.Input;
 /// Only changes produce events: repeated identical states produce nothing, and there is no debounce.
 /// </summary>
 /// <remarks>
-/// The first state after construction or <see cref="Reset"/> is a baseline: buttons already held
-/// then produce no press, but their later release does produce a release event.
+/// It starts, and restarts after <see cref="Reset"/>, from "all released": the controller sends nothing
+/// until a button changes, so the first message after connecting is already a press (task 5.2 capture).
 /// </remarks>
 public sealed class ButtonEdgeDetector
 {
-    private ClickV2Buttons? _last;
+    private ClickV2Buttons _last = ClickV2Buttons.None;
 
-    /// <summary>Forgets the last state; call it when a connection starts.</summary>
-    public void Reset() => _last = null;
+    /// <summary>Forgets held buttons; call it when a connection starts.</summary>
+    public void Reset() => _last = ClickV2Buttons.None;
 
     /// <summary>Processes one decoded button state and returns the events it causes, releases first.</summary>
     public IReadOnlyList<ButtonEvent> Process(ClickV2Buttons pressed, DateTimeOffset receivedAt)
     {
-        var previous = _last;
+        var last = _last;
         _last = pressed;
 
-        if (previous is not { } last || last == pressed)
+        if (last == pressed)
         {
             return [];
         }

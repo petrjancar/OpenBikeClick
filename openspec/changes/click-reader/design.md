@@ -68,7 +68,7 @@ The Click messages use only two or three varint fields. A minimal reader (varint
 
 ### D4. Button events come from state changes only
 
-`ButtonEdgeDetector` keeps the last decoded state and emits press and release events for each bit that changed, in one pass per message. Repeated identical frames therefore produce nothing (FR-2), every change produces its event (FR-5), and several buttons changing in one frame each get an event. There is no debounce. The first frame after a (re)connect is treated as a baseline: buttons already held then do not produce a press.
+`ButtonEdgeDetector` keeps the last decoded state and emits press and release events for each bit that changed, in one pass per message. Repeated identical frames therefore produce nothing (FR-2), every change produces its event (FR-5), and several buttons changing in one frame each get an event. There is no debounce. Each (re)connect starts from "all released". An earlier version treated the first frame as a baseline, but the controller sends nothing until a button changes, so that frame is already a press; the task 5.2 capture showed the first press after connecting, and the first press after the reconnect, being lost.
 
 ### D5. ClickProbe commands
 

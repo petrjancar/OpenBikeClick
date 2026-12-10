@@ -501,14 +501,36 @@ public sealed class ControllerSessionTests : IAsyncDisposable
     }
 
     [Fact]
-    public async Task First_button_message_after_connect_is_a_baseline()
+    public async Task First_press_after_connect_is_not_lost()
     {
+        // Regression (task 5.2 capture): after connecting, the first message the controller sent was
+        // already "Y pressed"; it was taken as a baseline and only "Y released" was reported.
         var connection = _transport.AddConnection(FakeTransport.RightClick);
         await ConnectedSessionAsync();
 
         connection.Notify(YPressed);
+        connection.Notify(AllReleased);
 
-        Assert.Empty(_buttons);
+        Assert.Equal(
+            [(ClickV2Buttons.Y, ButtonEventKind.Press, ShiftAction.ShiftUp), (ClickV2Buttons.Y, ButtonEventKind.Release, ShiftAction.ShiftUp)],
+            _buttons.Select(b => (b.Event.Button, b.Event.Kind, b.Action)));
+    }
+
+    [Fact]
+    public async Task First_press_after_a_reconnect_is_not_lost()
+    {
+        // Regression (task 5.2 capture): the press after the controller woke from its idle drop was lost.
+        var first = _transport.AddConnection(FakeTransport.RightClick);
+        var second = _transport.AddConnection(FakeTransport.RightClick);
+        var session = await ConnectedSessionAsync();
+        first.Notify(YPressed);
+        first.Notify(AllReleased);
+        first.Drop();
+
+        await session.ConnectAsync(FakeTransport.RightClick, TestContext.Current.CancellationToken);
+        second.Notify(YPressed);
+
+        Assert.Equal(2, _buttons.Count(b => b.Event.Kind == ButtonEventKind.Press));
     }
 
     [Fact]

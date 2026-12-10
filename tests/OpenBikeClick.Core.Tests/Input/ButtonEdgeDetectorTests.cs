@@ -109,24 +109,30 @@ public class ButtonEdgeDetectorTests
     }
 
     [Fact]
-    public void First_frame_is_a_baseline_and_held_buttons_give_no_press()
+    public void First_frame_after_start_reports_a_press()
     {
-        Assert.Empty(_detector.Process(ClickV2Buttons.Y, T0));
-
-        var release = _detector.Process(ClickV2Buttons.None, T0.AddSeconds(1));
-
-        Assert.Equal([new ButtonEvent(ClickV2Buttons.Y, ButtonEventKind.Release, T0.AddSeconds(1))], release);
+        // Regression (task 5.2 capture): the controller sends nothing until a button changes, so the
+        // first message after connecting is already a press and must not be swallowed.
+        Assert.Equal([new ButtonEvent(ClickV2Buttons.Y, ButtonEventKind.Press, T0)], _detector.Process(ClickV2Buttons.Y, T0));
     }
 
     [Fact]
-    public void Reset_makes_the_next_frame_a_baseline_again()
+    public void First_released_frame_after_start_gives_no_events()
+    {
+        Assert.Empty(_detector.Process(ClickV2Buttons.None, T0));
+    }
+
+    [Fact]
+    public void Reset_forgets_held_buttons_so_the_next_press_is_reported()
     {
         var detector = Started();
         detector.Process(ClickV2Buttons.Y, T0.AddSeconds(1));
 
         detector.Reset();
 
-        Assert.Empty(detector.Process(ClickV2Buttons.B, T0.AddSeconds(2)));
+        Assert.Equal(
+            [new ButtonEvent(ClickV2Buttons.B, ButtonEventKind.Press, T0.AddSeconds(2))],
+            detector.Process(ClickV2Buttons.B, T0.AddSeconds(2)));
         Assert.Equal(
             [new ButtonEvent(ClickV2Buttons.B, ButtonEventKind.Release, T0.AddSeconds(3))],
             detector.Process(ClickV2Buttons.None, T0.AddSeconds(3)));
