@@ -563,6 +563,67 @@ public sealed class ControllerSessionTests : IAsyncDisposable
         Assert.Equal(ControllerSessionState.Disconnected, session.State);
     }
 
+    [Fact]
+    public async Task Fast_link_is_not_requested_by_default()
+    {
+        var connection = _transport.AddConnection(FakeTransport.RightClick);
+
+        var session = await ConnectedSessionAsync();
+
+        Assert.Equal(0, connection.FastLinkRequests);
+        Assert.Null(session.FastLinkGranted);
+    }
+
+    [Theory]
+    [InlineData(true, true)]
+    [InlineData(false, false)]
+    [InlineData(null, false)]
+    public async Task Fast_link_option_requests_a_faster_connection_once(bool? osAnswer, bool granted)
+    {
+        var connection = _transport.AddConnection(FakeTransport.RightClick);
+        connection.FastLinkResult = osAnswer;
+
+        var session = await ConnectedSessionAsync(new ControllerSessionOptions { FastLink = true });
+
+        Assert.Equal(1, connection.FastLinkRequests);
+        Assert.Equal(granted, session.FastLinkGranted);
+        Assert.Equal(ControllerSessionState.Ready, session.State);
+    }
+
+    [Fact]
+    public async Task Connection_interval_and_its_changes_are_reported_while_connected()
+    {
+        var connection = _transport.AddConnection(FakeTransport.RightClick);
+        var session = await ConnectedSessionAsync(new ControllerSessionOptions { FastLink = true });
+        var changes = new List<TimeSpan>();
+        session.ConnectionIntervalChanged += (_, interval) => changes.Add(interval);
+
+        Assert.Equal(TimeSpan.FromMilliseconds(45), session.ConnectionInterval);
+        connection.ChangeInterval(TimeSpan.FromMilliseconds(15));
+        Assert.Equal(TimeSpan.FromMilliseconds(15), session.ConnectionInterval);
+
+        connection.Drop();
+        connection.ChangeInterval(TimeSpan.FromMilliseconds(30));
+
+        Assert.Equal([TimeSpan.FromMilliseconds(15)], changes);
+        Assert.Null(session.ConnectionInterval);
+    }
+
+    [Fact]
+    public async Task Interval_changes_of_a_replaced_connection_are_ignored()
+    {
+        var first = _transport.AddConnection(FakeTransport.RightClick);
+        _transport.AddConnection(FakeTransport.LeftClick);
+        var session = await ConnectedSessionAsync();
+        var changes = 0;
+        session.ConnectionIntervalChanged += (_, _) => changes++;
+
+        await session.ConnectAsync(FakeTransport.LeftClick, TestContext.Current.CancellationToken);
+        first.ChangeInterval(TimeSpan.FromMilliseconds(15));
+
+        Assert.Equal(0, changes);
+    }
+
     private ControllerSession CreateSession(ControllerSessionOptions? options = null)
     {
         _session = new ControllerSession(_transport, _time, options);

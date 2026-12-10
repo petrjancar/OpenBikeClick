@@ -39,6 +39,7 @@ Options:
 |---|---|
 | `--dump` | Write raw dump lines to the console and to a capture file (see below). |
 | `--handshake default\|plain\|extended` | `default` sends `"RideOn"` + `02 03`, `plain` sends `"RideOn"` only, `extended` sends the default and then `00 08 00` and `00 08 10`, 100 ms apart. |
+| `--fast-link` | Ask Windows for a faster connection, with a shorter connection interval (design D11). |
 | `--reset-after N` | Send the reset command (`0x18`) after N seconds without a button message. The controller reboots and advertises again. |
 | `--minutes N` | Stop after N minutes (default 10). Ctrl+C stops earlier. |
 
@@ -47,7 +48,7 @@ What it prints, each line with a local timestamp:
 1. "Waiting for … to advertise": press a button to wake the controller. After 30 seconds without an advertisement it gives up with "Controller not found".
 2. The model and side found. A controller that is not supported is still connected, for diagnostics.
 3. The GATT table: every service and characteristic with its properties and, where known, its name.
-4. Battery level and firmware revision, or `unknown`.
+4. Battery level and firmware revision, or `unknown`, then the connection interval and whether a fast link was requested and granted. Later changes of the interval are printed too. Captures record the interval in `#` comment lines.
 5. The handshake result:
    - "Handshake answered (…)" means it worked;
    - "Controller handshake failed; received: …" means it didn't. The probe keeps listening anyway, so the capture is still useful.

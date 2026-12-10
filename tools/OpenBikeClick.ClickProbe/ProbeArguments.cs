@@ -20,6 +20,8 @@ internal sealed record ProbeArguments
 
     public bool Dump { get; init; }
 
+    public bool FastLink { get; init; }
+
     public int ScanSeconds { get; init; } = 15;
 
     public int Minutes { get; init; } = 10;
@@ -37,7 +39,7 @@ internal sealed record ProbeArguments
               address, model, side, supported, RSSI, local name and manufacturer data.
 
           ClickProbe connect <address> [--dump] [--handshake default|plain|extended]
-                                       [--reset-after N] [--minutes N]
+                                       [--reset-after N] [--fast-link] [--minutes N]
               Connect to the controller at <address> (for example C1:23:45:67:89:AB), list its
               services, read battery and firmware, perform the handshake and print decoded events
               with timestamps. After a disconnect it waits for the controller to advertise again
@@ -45,6 +47,7 @@ internal sealed record ProbeArguments
                 --handshake    default = "RideOn" + 02 03; plain = "RideOn";
                                extended = default, then 00 08 00 and 00 08 10, 100 ms apart
                 --reset-after  write the reset command after N seconds without a button message
+                --fast-link    ask Windows for a faster connection (shorter connection interval)
 
           --dump  also print every advertisement, notification, indication, read and write as a
                   raw dump line, and write the lines to captures\<time>-<model>-<side>.log
@@ -97,6 +100,10 @@ internal sealed record ProbeArguments
             {
                 case "--dump":
                     result = result with { Dump = true };
+                    continue;
+
+                case "--fast-link" when result.Command == ProbeCommand.Connect:
+                    result = result with { FastLink = true };
                     continue;
 
                 case "--seconds" when result.Command == ProbeCommand.Scan && TryPositive(value, out var seconds):

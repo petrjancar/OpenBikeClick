@@ -115,6 +115,17 @@ If the drop is confirmed, it matters for the product: a rider who does not shift
 
 `Core.Tests` gets real tests in this change, so the "ignore exit code 8" setting moves from `tests/Directory.Build.props` into the `IntegrationTests` project only; milestone 2 removes it there.
 
+### D11. Connection interval experiment (FR-5, AC-4)
+
+A repeated fast-press run (10 December 2026) showed the controller itself missing quick taps: about 20 fast presses gave 18 reports, and about 10 steady presses gave 5. Every reported change became exactly one press, so nothing was lost in our code. While buttons are active, the controller reports on a tick of about 90 or 135 ms (multiples of about 45 ms), and every reported press lasted one or two ticks. A tap that starts and ends between two ticks is never reported.
+
+Hypothesis: the tick follows the Bluetooth connection interval, which Windows chooses. Windows 11 lets an app request a throughput-optimized connection and read the actual interval. `IControllerConnection` therefore gets three members:
+- the current interval;
+- an interval-changed event;
+- a fast-link request.
+
+`ControllerSessionOptions.FastLink` requests the faster connection right after connecting. ClickProbe prints the interval and its changes, also as `#` comments in captures, and gets a `--fast-link` option. If the experiment shows shorter ticks and fewer lost taps, the app requests the fast link too; otherwise the limit is recorded as a known limit for AC-4.
+
 ## Risks / Trade-offs
 
 - [The hypothesis is wrong for the developer's firmware (for example, a newer firmware hides the service until unlocked, as reported for Zwift Ride 1.3+)] → The probe lists the whole GATT table and dumps everything, so one session shows what is different. The decoder change then follows the captures.

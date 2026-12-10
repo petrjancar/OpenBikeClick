@@ -48,6 +48,9 @@ public sealed class ControllerSessionOptions
 
     /// <summary>When set, the reset command is written after this long without a button message (keep-awake experiment).</summary>
     public TimeSpan? ResetAfterIdle { get; init; }
+
+    /// <summary>When set, a throughput-optimized link is requested right after connecting (design D11).</summary>
+    public bool FastLink { get; init; }
 }
 
 /// <summary>
@@ -91,6 +94,9 @@ public sealed class ControllerSession(IControllerTransport transport, TimeProvid
     /// <summary>Raised when the idle reset command has been written.</summary>
     public event EventHandler<DateTimeOffset>? IdleResetSent;
 
+    /// <summary>Raised with the new connection interval when the link's parameters change.</summary>
+    public event EventHandler<TimeSpan>? ConnectionIntervalChanged;
+
     public event EventHandler<RawTrafficRecord>? RawTraffic;
 
     public ControllerSessionState State
@@ -118,6 +124,24 @@ public sealed class ControllerSession(IControllerTransport transport, TimeProvid
 
     public string? FirmwareRevision { get; private set; }
 
+    /// <summary>Whether the fast link was granted, or <c>null</c> when it was not requested.</summary>
+    public bool? FastLinkGranted { get; private set; }
+
+    /// <summary>The current connection interval, or <c>null</c> when unknown or disconnected.</summary>
+    public TimeSpan? ConnectionInterval
+    {
+        get
+        {
+            IControllerConnection? connection;
+            lock (_gate)
+            {
+                connection = _connection;
+            }
+
+            return connection?.ConnectionInterval;
+        }
+    }
+
     /// <summary>The services found by the last discovery, also when connecting failed afterwards.</summary>
     public IReadOnlyList<GattServiceInfo> Services { get; private set; } = [];
 
@@ -143,6 +167,7 @@ public sealed class ControllerSession(IControllerTransport transport, TimeProvid
         }
 
         FirmwareRevision = null;
+        FastLinkGranted = null;
         Services = [];
 
         SetState(ControllerSessionState.WaitingForAdvertisement);
@@ -174,6 +199,12 @@ public sealed class ControllerSession(IControllerTransport transport, TimeProvid
 
         connection.ValueChanged += OnValueChanged;
         connection.Disconnected += OnConnectionDisconnected;
+        connection.ConnectionIntervalChanged += OnConnectionIntervalChanged;
+
+        if (_options.FastLink)
+        {
+            FastLinkGranted = TryRequestFastLink(connection);
+        }
 
         try
         {
@@ -210,6 +241,18 @@ public sealed class ControllerSession(IControllerTransport transport, TimeProvid
 
     private static bool HasCharacteristic(IReadOnlyList<GattServiceInfo> services, Guid uuid) =>
         services.Any(service => service.Characteristics.Any(c => c.Uuid == uuid));
+
+    private static bool TryRequestFastLink(IControllerConnection connection)
+    {
+        try
+        {
+            return connection.RequestFastLink();
+        }
+        catch (Exception exception) when (exception is not OperationCanceledException)
+        {
+            return false;
+        }
+    }
 
     private static ConnectResult ConnectFailed() => new(ConnectOutcome.ConnectFailed, ConnectFailedMessage, []);
 
@@ -458,6 +501,19 @@ public sealed class ControllerSession(IControllerTransport transport, TimeProvid
         }
     }
 
+    private void OnConnectionIntervalChanged(object? sender, TimeSpan interval)
+    {
+        lock (_gate)
+        {
+            if (sender != _connection)
+            {
+                return;
+            }
+        }
+
+        ConnectionIntervalChanged?.Invoke(this, interval);
+    }
+
     private void OnConnectionDisconnected(object? sender, EventArgs e)
     {
         if (sender is IControllerConnection connection)
@@ -520,6 +576,7 @@ public sealed class ControllerSession(IControllerTransport transport, TimeProvid
 
         connection.ValueChanged -= OnValueChanged;
         connection.Disconnected -= OnConnectionDisconnected;
+        connection.ConnectionIntervalChanged -= OnConnectionIntervalChanged;
         SetState(ControllerSessionState.Disconnected);
 
         if (linkDropped)

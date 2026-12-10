@@ -30,6 +30,16 @@ public interface IControllerConnection : IAsyncDisposable
     /// <summary>Raised once when the link drops.</summary>
     event EventHandler? Disconnected;
 
+    /// <summary>Raised with the new connection interval when the link's parameters change.</summary>
+    event EventHandler<TimeSpan>? ConnectionIntervalChanged;
+
+    /// <summary>The current connection interval, or <c>null</c> when the OS does not report it.</summary>
+    TimeSpan? ConnectionInterval { get; }
+
+    /// <summary>Asks the OS for a throughput-optimized link with a shorter connection interval (design D11).</summary>
+    /// <returns><c>false</c> when the OS refuses the request.</returns>
+    bool RequestFastLink();
+
     /// <summary>Lists all services and characteristics, bypassing the OS cache.</summary>
     Task<IReadOnlyList<GattServiceInfo>> DiscoverServicesAsync(CancellationToken cancellationToken);
 

@@ -1,4 +1,5 @@
 using System.Diagnostics.CodeAnalysis;
+using System.Runtime.InteropServices;
 using OpenBikeClick.Core.Click;
 using Windows.Devices.Bluetooth;
 using Windows.Devices.Bluetooth.GenericAttributeProfile;
@@ -18,17 +19,44 @@ internal sealed class WinRtControllerConnection : IControllerConnection
     private readonly List<GattDeviceService> _services = [];
     private readonly Dictionary<Guid, GattCharacteristic> _characteristics = [];
     private readonly Dictionary<Guid, bool> _subscriptions = [];
+    private BluetoothLEPreferredConnectionParametersRequest? _fastLink;
     private int _disconnected;
 
     public WinRtControllerConnection(BluetoothLEDevice device)
     {
         _device = device;
         _device.ConnectionStatusChanged += OnConnectionStatusChanged;
+        _device.ConnectionParametersChanged += OnConnectionParametersChanged;
     }
 
     public event EventHandler<CharacteristicValue>? ValueChanged;
 
     public event EventHandler? Disconnected;
+
+    public event EventHandler<TimeSpan>? ConnectionIntervalChanged;
+
+    public TimeSpan? ConnectionInterval
+    {
+        get
+        {
+            try
+            {
+                return Interval(_device.GetConnectionParameters());
+            }
+            catch (Exception exception) when (exception is InvalidOperationException or COMException)
+            {
+                return null;
+            }
+        }
+    }
+
+    /// <summary>Keeps a throughput-optimized request alive until the connection is disposed.</summary>
+    public bool RequestFastLink()
+    {
+        _fastLink?.Dispose();
+        _fastLink = _device.RequestPreferredConnectionParameters(BluetoothLEPreferredConnectionParameters.ThroughputOptimized);
+        return _fastLink.Status == BluetoothLEPreferredConnectionParametersRequestStatus.Success;
+    }
 
     public async Task<IReadOnlyList<GattServiceInfo>> DiscoverServicesAsync(CancellationToken cancellationToken)
     {
@@ -117,10 +145,17 @@ internal sealed class WinRtControllerConnection : IControllerConnection
     public ValueTask DisposeAsync()
     {
         _device.ConnectionStatusChanged -= OnConnectionStatusChanged;
+        _device.ConnectionParametersChanged -= OnConnectionParametersChanged;
+        _fastLink?.Dispose();
+        _fastLink = null;
         ReleaseServices();
         _device.Dispose();
         return ValueTask.CompletedTask;
     }
+
+    /// <summary>The interval is given in units of 1.25 ms.</summary>
+    private static TimeSpan Interval(BluetoothLEConnectionParameters parameters) =>
+        TimeSpan.FromMilliseconds(parameters.ConnectionInterval * 1.25);
 
     private static CharacteristicProperties Map(GattCharacteristicProperties properties)
     {
@@ -163,6 +198,14 @@ internal sealed class WinRtControllerConnection : IControllerConnection
         CryptographicBuffer.CopyToByteArray(args.CharacteristicValue, out var data);
         var isIndication = _subscriptions.TryGetValue(sender.Uuid, out var indication) && indication;
         ValueChanged?.Invoke(this, new CharacteristicValue(sender.Uuid, data ?? [], isIndication));
+    }
+
+    private void OnConnectionParametersChanged(BluetoothLEDevice sender, object args)
+    {
+        if (ConnectionInterval is { } interval)
+        {
+            ConnectionIntervalChanged?.Invoke(this, interval);
+        }
     }
 
     private void OnConnectionStatusChanged(BluetoothLEDevice sender, object args)

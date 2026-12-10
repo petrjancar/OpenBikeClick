@@ -42,7 +42,8 @@ internal static class ConnectCommand
         using var file = arguments.Dump ? ProbeOutput.CreateCaptureFile(ProbeOutput.Label(identity)) : null;
         var dump = new RawDumpLogger(arguments.Dump, file is null ? [Console.Out] : [Console.Out, file]);
         dump.Comment($"ClickProbe connect --handshake {arguments.Handshake.ToString().ToLowerInvariant()}" +
-            (arguments.ResetAfterSeconds is { } reset ? $" --reset-after {reset}" : string.Empty) + $" --minutes {arguments.Minutes}");
+            (arguments.ResetAfterSeconds is { } reset ? $" --reset-after {reset}" : string.Empty) +
+            (arguments.FastLink ? " --fast-link" : string.Empty) + $" --minutes {arguments.Minutes}");
         dump.Comment($"controller: {identity.DisplayName} (device type 0x{identity.DeviceType:X2})");
 
         var options = new ControllerSessionOptions
@@ -50,6 +51,7 @@ internal static class ConnectCommand
             Handshake = arguments.Handshake,
             AdvertisementTimeout = TimeSpan.FromMinutes(arguments.Minutes),
             ResetAfterIdle = arguments.ResetAfterSeconds is { } seconds ? TimeSpan.FromSeconds(seconds) : null,
+            FastLink = arguments.FastLink,
         };
 
         await using var session = new ControllerSession(transport, TimeProvider.System, options);
@@ -90,6 +92,15 @@ internal static class ConnectCommand
 
             failures = 0;
             ProbeOutput.Line($"Battery: {(session.BatteryPercent is { } percent ? $"{percent} %" : "unknown")}, firmware: {session.FirmwareRevision ?? "unknown"}");
+            var fastLink = session.FastLinkGranted switch
+            {
+                true => "fast link granted",
+                false => "fast link refused",
+                null => "fast link not requested",
+            };
+            var interval = $"Connection interval: {ProbeOutput.Milliseconds(session.ConnectionInterval)} ({fastLink})";
+            ProbeOutput.Line(interval);
+            dump.Comment(interval);
             var reply = result.ReceivedBytes.Length > 0 ? RawDumpFormat.ToHex(result.ReceivedBytes) : "nothing";
             if (result.Outcome == ConnectOutcome.Ready)
             {
@@ -176,6 +187,12 @@ internal static class ConnectCommand
             session.MessageReceived += OnMessage;
             session.ButtonChanged += OnButton;
             session.BatteryChanged += (_, percent) => ProbeOutput.Line($"Battery {percent} %");
+            session.ConnectionIntervalChanged += (_, interval) =>
+            {
+                var text = $"Connection interval changed to {ProbeOutput.Milliseconds(interval)}";
+                ProbeOutput.Line(text);
+                dump.Comment(text);
+            };
             session.Disconnected += OnDisconnected;
             session.IdleResetSent += (_, at) =>
             {

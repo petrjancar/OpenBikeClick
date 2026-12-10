@@ -29,6 +29,9 @@ internal static class ProbeOutput
 
     public static string NameOf(Guid uuid) => KnownUuids.GetValueOrDefault(uuid, "unknown");
 
+    public static string Milliseconds(TimeSpan? span) =>
+        span is { } value ? value.TotalMilliseconds.ToString("0.##", CultureInfo.InvariantCulture) + " ms" : "unknown";
+
     public static string Seconds(TimeSpan span) => span.TotalSeconds.ToString("0.0", CultureInfo.InvariantCulture) + " s";
 
     /// <summary>Creates <c>captures\&lt;time&gt;-&lt;model&gt;-&lt;side&gt;.log</c> in the current directory.</summary>

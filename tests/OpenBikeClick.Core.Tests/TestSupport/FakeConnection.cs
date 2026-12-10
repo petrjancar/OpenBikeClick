@@ -28,6 +28,15 @@ internal sealed class FakeConnection(ulong address, List<string> log) : IControl
 
     public event EventHandler? Disconnected;
 
+    public event EventHandler<TimeSpan>? ConnectionIntervalChanged;
+
+    public TimeSpan? ConnectionInterval { get; set; } = TimeSpan.FromMilliseconds(45);
+
+    /// <summary>What <see cref="RequestFastLink"/> returns; null makes it throw.</summary>
+    public bool? FastLinkResult { get; set; } = true;
+
+    public int FastLinkRequests { get; private set; }
+
     /// <summary>Service lists returned by successive discoveries; the last one repeats.</summary>
     public Queue<IReadOnlyList<GattServiceInfo>> Discoveries { get; } = new([ClickV2Services]);
 
@@ -93,6 +102,18 @@ internal sealed class FakeConnection(ulong address, List<string> log) : IControl
     public void Indicate(params byte[] data) => ValueChanged?.Invoke(this, new CharacteristicValue(ClickUuids.SyncTx, data, true));
 
     public void NotifyOn(Guid characteristic, params byte[] data) => ValueChanged?.Invoke(this, new CharacteristicValue(characteristic, data, false));
+
+    public bool RequestFastLink()
+    {
+        FastLinkRequests++;
+        return FastLinkResult ?? throw new InvalidOperationException("request failed");
+    }
+
+    public void ChangeInterval(TimeSpan interval)
+    {
+        ConnectionInterval = interval;
+        ConnectionIntervalChanged?.Invoke(this, interval);
+    }
 
     public void Drop() => Disconnected?.Invoke(this, EventArgs.Empty);
 
