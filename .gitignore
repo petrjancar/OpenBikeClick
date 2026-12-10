@@ -488,3 +488,5 @@ $RECYCLE.BIN/
 coverage/
 # ClickProbe captures may contain device addresses; fixtures are scrubbed copies
 captures/
+# Capture fixtures are .log files too; keep them
+!tests/**/Fixtures/**/*.log
