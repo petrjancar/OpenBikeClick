@@ -163,6 +163,7 @@ internal static class ConnectCommand
         private readonly Dictionary<ClickV2Buttons, int> _presses = [];
         private TaskCompletionSource _disconnected = new(TaskCreationOptions.RunContinuationsAsynchronously);
         private DateTimeOffset? _lastButtonMessage;
+        private DateTimeOffset? _readyAt;
         private DateTimeOffset? _lastDrop;
         private TimeSpan? _sinceLastButtonMessage;
         private int _drops;
@@ -183,7 +184,7 @@ internal static class ConnectCommand
                     _resets++;
                 }
 
-                ProbeOutput.Line(at, $"Sent reset after {Since(_lastButtonMessage, at)} without a button message");
+                ProbeOutput.Line(at, $"Sent reset after {Idle(at)}");
             };
         }
 
@@ -218,8 +219,19 @@ internal static class ConnectCommand
             _ => "no action",
         };
 
-        private static string Since(DateTimeOffset? earlier, DateTimeOffset now) =>
-            earlier is { } time ? ProbeOutput.Seconds(now - time) : "connect";
+        /// <summary>Idle time: since the last button message, or since the connect when that came later.</summary>
+        private string Idle(DateTimeOffset now)
+        {
+            lock (_gate)
+            {
+                return (_lastButtonMessage, _readyAt) switch
+                {
+                    ({ } button, { } ready) when button >= ready => $"{ProbeOutput.Seconds(now - button)} without a button message",
+                    (_, { } ready) => $"{ProbeOutput.Seconds(now - ready)} without a button message since the connect",
+                    _ => "an unknown idle time",
+                };
+            }
+        }
 
         private void OnStateChanged(object? sender, ControllerSessionState state)
         {
@@ -239,6 +251,14 @@ internal static class ConnectCommand
 
                 case ControllerSessionState.Handshaking:
                     ProbeOutput.Line("Subscribed; sending handshake");
+                    break;
+
+                case ControllerSessionState.Ready or ControllerSessionState.HandshakeFailed:
+                    lock (_gate)
+                    {
+                        _readyAt = DateTimeOffset.UtcNow;
+                    }
+
                     break;
             }
         }
@@ -300,16 +320,15 @@ internal static class ConnectCommand
 
         private void OnDisconnected(object? sender, DateTimeOffset at)
         {
-            DateTimeOffset? lastButton;
+            var idle = Idle(at);
             lock (_gate)
             {
                 _drops++;
                 _lastDrop = at;
-                lastButton = _lastButtonMessage;
                 _disconnected.TrySetResult();
             }
 
-            ProbeOutput.Line(at, $"Disconnected: link dropped {Since(lastButton, at)} after the last button message");
+            ProbeOutput.Line(at, $"Disconnected: link dropped after {idle}");
         }
     }
 }

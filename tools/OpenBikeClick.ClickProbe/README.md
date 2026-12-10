@@ -53,8 +53,8 @@ What it prints, each line with a local timestamp:
    - "Controller handshake failed; received: …" means it didn't. The probe keeps listening anyway, so the capture is still useful.
 6. Button events with the mapped action, for example `Y pressed -> shift up`, `A pressed -> no action`, `Y released`. Each event shows the time since the previous button message.
 7. Battery, idle, vendor and unknown messages. Messages it cannot decode appear as "Ignored malformed message" with their hex.
-8. "Disconnected: link dropped … after the last button message". The probe then waits for the controller to advertise again, prints "Controller advertising again … after the drop" and reconnects.
-9. With `--reset-after`, "Sent reset after … without a button message".
+8. "Disconnected: link dropped after … without a button message", counted from the last button message or from the connect, whichever came later. The probe then waits for the controller to advertise again, prints "Controller advertising again … after the drop" and reconnects.
+9. With `--reset-after`, "Sent reset after … without a button message", counted the same way.
 10. A summary: presses per button with their action, the number of link drops and the number of resets sent.
 
 The probe writes only to the controller's command characteristic (Zwift sync RX), and only the handshake and reset commands. It never writes to a firmware-update service.
