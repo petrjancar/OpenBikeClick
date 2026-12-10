@@ -35,13 +35,16 @@ internal sealed class WinRtControllerConnection : IControllerConnection
 
     public event EventHandler<TimeSpan>? ConnectionIntervalChanged;
 
+    /// <summary>The interval Windows reports in units of 1.25 ms, or <c>null</c> when unknown.</summary>
     public TimeSpan? ConnectionInterval
     {
         get
         {
             try
             {
-                return Interval(_device.GetConnectionParameters());
+                // Windows reports an interval of 0 once the link is gone.
+                var interval = _device.GetConnectionParameters().ConnectionInterval;
+                return interval == 0 ? null : TimeSpan.FromMilliseconds(interval * 1.25);
             }
             catch (Exception exception) when (exception is InvalidOperationException or COMException)
             {
@@ -152,10 +155,6 @@ internal sealed class WinRtControllerConnection : IControllerConnection
         _device.Dispose();
         return ValueTask.CompletedTask;
     }
-
-    /// <summary>The interval is given in units of 1.25 ms.</summary>
-    private static TimeSpan Interval(BluetoothLEConnectionParameters parameters) =>
-        TimeSpan.FromMilliseconds(parameters.ConnectionInterval * 1.25);
 
     private static CharacteristicProperties Map(GattCharacteristicProperties properties)
     {
