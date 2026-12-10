@@ -36,7 +36,7 @@ Marked C (confirmed by two or more sources) or L (one source).
 
 ## Verified protocol
 
-Verified on 10 December 2026 with both units of one Click V2 pair, firmware 1.2.0, on Windows 11 (tasks 5.1–5.7). Captures are in `tests/OpenBikeClick.Core.Tests/Fixtures/ClickV2/`. Where nothing else is said, the hypothesis above was right.
+Verified on 10 December 2026 with both units of one Click V2 pair, firmware 1.2.0, on Windows 11 (tasks 5.1–5.7). Task 6.4 was confirmed from the same runs: after the decoder fix, Y printed "shift up" and B "shift down"; A, Z and + printed "no action" in the 5.2 run, and their mapping did not change afterwards. Captures are in `tests/OpenBikeClick.Core.Tests/Fixtures/ClickV2/`. Where nothing else is said, the hypothesis above was right.
 
 | Topic | Verified |
 |---|---|

@@ -39,7 +39,7 @@
 - [x] 6.1 Copy the captures into `tests/OpenBikeClick.Core.Tests/Fixtures/ClickV2/` with the Bluetooth addresses replaced by `00:00:00:00:00:00` and a note per file; add fixture replay tests: each of Y, B, A, Z and + maps to its action, the 3 s hold gives one press, the 20 fast presses give 20 presses and 20 releases, and the scan output classifies both units correctly; verify the tests pass and `git grep` finds no real device address
 - [x] 6.2 Correct the decoder, classifier or handshake wherever the captures differ from the hypothesis, keeping the earlier unit tests in line with the verified protocol; verify all tests pass
 - [x] 6.3 Add a "Verified protocol" section to this change's `design.md` (services, characteristics, handshake, encryption, message layout, button bits, how each unit and model is identified) and the keep-awake answer for FR-11 with measured timings and a recommendation for the reconnection change; update the spec deltas if verified behaviour differs; verify `openspec validate click-reader --strict` passes
-- [ ] 6.4 Developer step: run `connect <right-unit address> --minutes 2`, press Y and B, and confirm the probe prints "shift up" for Y, "shift down" for B and "no action" for A, Z and +; reply with "confirmed" or what differed
+- [x] 6.4 Developer step: run `connect <right-unit address> --minutes 2`, press Y and B, and confirm the probe prints "shift up" for Y, "shift down" for B and "no action" for A, Z and +; reply with "confirmed" or what differed
 
 ## 7. Pull request
 
