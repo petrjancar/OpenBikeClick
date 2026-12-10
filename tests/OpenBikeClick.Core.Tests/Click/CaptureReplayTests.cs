@@ -13,8 +13,9 @@ public class CaptureReplayTests
     private const string RightExtended = "right-handshake-extended.log";
     private const string RightReset = "right-idle-reset.log";
     private const string LeftButtons = "left-buttons.log";
+    private const string RightFast = "right-fast-presses.log";
 
-    public static TheoryData<string> AllCaptures => [RightButtons, RightPlain, RightExtended, RightReset, LeftButtons];
+    public static TheoryData<string> AllCaptures => [RightButtons, RightPlain, RightExtended, RightReset, LeftButtons, RightFast];
 
     [Fact]
     public void Right_unit_presses_are_decoded_in_order_without_loss_or_duplicates()
@@ -182,5 +183,33 @@ public class CaptureReplayTests
             Assert.InRange((drop.Timestamp - reset.Timestamp).TotalSeconds, 0, 7);
             Assert.InRange((advertisement.Timestamp - reset.Timestamp).TotalSeconds, 0, 7);
         }
+    }
+
+    [Fact]
+    public void Every_reported_b_press_in_the_fast_series_becomes_one_shift()
+    {
+        // About 20 fast presses and about 10 steady ones were made; the controller reported 18 and 5
+        // (design D11). Every reported press must reach the events: none lost, none duplicated.
+        var events = Capture.Load(RightFast).ButtonEvents();
+        var split = DateTimeOffset.Parse("2026-12-10T22:06:37.000Z", System.Globalization.CultureInfo.InvariantCulture);
+
+        Assert.All(events, e => Assert.Equal(ClickV2Buttons.B, e.Button));
+        Assert.Equal(18, events.Count(e => e.Kind == ButtonEventKind.Press && e.ReceivedAt < split));
+        Assert.Equal(5, events.Count(e => e.Kind == ButtonEventKind.Press && e.ReceivedAt >= split));
+        Assert.Equal(23, events.Count(e => e.Kind == ButtonEventKind.Release));
+    }
+
+    [Fact]
+    public void Reported_presses_last_at_least_one_reporting_tick()
+    {
+        // Within a burst, button messages arrive on a tick of about 45 ms multiples, so every reported
+        // press except the first of a burst lasts at least about 88 ms (design D11).
+        var events = Capture.Load(RightFast).ButtonEvents();
+        var durations = events.Where(e => e.Kind == ButtonEventKind.Press)
+            .Zip(events.Where(e => e.Kind == ButtonEventKind.Release), (press, release) => release.ReceivedAt - press.ReceivedAt)
+            .ToList();
+
+        Assert.Equal(2, durations.Count(d => d < TimeSpan.FromMilliseconds(50)));
+        Assert.All(durations.Where(d => d >= TimeSpan.FromMilliseconds(50)), d => Assert.InRange(d.TotalMilliseconds, 85, 140));
     }
 }
