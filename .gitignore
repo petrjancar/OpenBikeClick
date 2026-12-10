@@ -486,3 +486,7 @@ $RECYCLE.BIN/
 .claude/settings.local.json
 # Merged coverage reports (test results are covered by [Tt]est[Rr]esult*/ above)
 coverage/
+# ClickProbe captures may contain device addresses; fixtures are scrubbed copies
+captures/
+# Capture fixtures are .log files too; keep them
+!tests/**/Fixtures/**/*.log
