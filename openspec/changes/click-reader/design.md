@@ -126,7 +126,11 @@ Hypothesis: the tick follows the Bluetooth connection interval, which Windows ch
 
 `ControllerSessionOptions.FastLink` requests the faster connection right after connecting. ClickProbe prints the interval and its changes, also as `#` comments in captures, and gets a `--fast-link` option. If the experiment shows shorter ticks and fewer lost taps, the app requests the fast link too; otherwise the limit is recorded as a known limit for AC-4.
 
-Result (task 5.5, 10 December 2026): Windows granted a 15 ms interval, but the average time between button reports stayed at 103 ms, the same as with the default interval of about 45 ms. The tick is the controller's own, at about 10 reports per second; the connection interval only rounds it. So the fast link does not prevent lost taps, and taps shorter than about 100 ms are a hardware limit for AC-4. The fast link did make service discovery about three times faster (about 1.1 s instead of 3 s), which helps AC-5. In the same run the link dropped after only 38.7 s idle instead of about 65 s; whether the fast link causes this is still open.
+Result (task 5.5, 10 December 2026): Windows granted a 15 ms interval, but the average time between button reports stayed at 103 ms, the same as with the default interval of about 45 ms. The tick is the controller's own, at about 10 reports per second; the connection interval only rounds it. So the fast link does not prevent lost taps, and taps shorter than about 100 ms are a hardware limit for AC-4. The fast link did make service discovery about three times faster (about 1.1 s instead of 3 s), which helps AC-5. In the same run the link dropped after only 38.7 s idle instead of about 65 s.
+
+Follow-up run (10 December 2026, fast link, no presses): the link dropped 60.9 s after the connect, and again 60.8 s after the reconnect. The 38.7 s drop was also 61.3 s after its connect, although B had been pressed 9–22 s after connecting. In the 5.2 run without the fast link, presses did delay the drop (121.9 s after the connect, 64.8 s after the last button message). Whether presses reset the controller's idle timer while the fast link is on is still open (task 5.6).
+
+The press that wakes a sleeping controller is not delivered. Y pressed 11.6 s after a drop made the controller advertise 3.6 s later and be ready 4.9 s after the press, with the fast link, but no button message for it arrived.
 
 ## Risks / Trade-offs
 
