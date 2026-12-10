@@ -31,7 +31,8 @@
 - [x] 5.3 Developer step: run `connect <right-unit address> --dump --handshake plain --minutes 1` and the same with `--handshake extended`, pressing Y once in each; then run `connect <right-unit address> --dump --reset-after 50 --minutes 5` without touching the controller except one press of B after about 3 minutes; finally run `connect <left-unit address> --dump --minutes 2` and press its buttons a few times; send back all capture files
 - [x] 5.4 Add the connection interval and fast-link request to `IControllerConnection`, `ControllerSession` and the WinRT adapter, and `--fast-link` with interval output to ClickProbe (design D11); unit-test the session with the fake connection; verify the tests pass and the build has 0 warnings
 - [x] 5.5 Developer step: run `connect <right-unit address> --dump --fast-link --minutes 2`; after "Ready", press B about 20 times as fast as you can, wait about 5 s, then press B exactly 10 times at about 3 per second; send back the counts and whether the printed connection interval changed
-- [ ] 5.6 Developer step: run `connect <right-unit address> --dump --fast-link --minutes 3` and press B once every 20 s; then the same without `--fast-link`; send back the press times, so the captures show whether presses delay the idle drop with and without the fast link (design D11)
+- [x] 5.6 Developer step: run `connect <right-unit address> --dump --fast-link --minutes 3` and press B once every 20 s; send back the time of the first press, so the capture shows whether presses delay the idle drop with the fast link on (design D11)
+- [ ] 5.7 Developer step: run `connect <right-unit address> --dump --fast-link --minutes 3`, press B once about 30 s after "Ready" and then nothing until the drop; send back the press time, so the capture shows how long the link stays up after a single press (design D11)
 
 ## 6. Verify and record the protocol (design D1, D7, D9)
 
