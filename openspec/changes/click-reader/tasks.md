@@ -26,7 +26,7 @@
 
 ## 5. Hardware capture session (developer steps)
 
-- [ ] 5.1 Developer step: make sure both Click V2 units are not connected to Zwift, Zwift Companion, MyWhoosh or a trainer; wake both and run `scan --seconds 20`; send back the console output
+- [x] 5.1 Developer step: make sure both Click V2 units are not connected to Zwift, Zwift Companion, MyWhoosh or a trainer; wake both and run `scan --seconds 20`; send back the console output
 - [ ] 5.2 Developer step: run `connect <right-unit address> --dump --minutes 6`; press Y, B, A, Z and + once each with about 2 s between presses; hold Y for 3 s; press B 20 times as fast as possible; then leave the controller untouched until the probe reports a disconnect, press one button about 10 s later while it is asleep, and wait until the probe reports that it is advertising again and has reconnected; send back the capture file and a note of what you did and when
 - [ ] 5.3 Developer step: run `connect <right-unit address> --dump --handshake plain --minutes 1` and the same with `--handshake extended`, pressing Y once in each; then run `connect <right-unit address> --dump --reset-after 50 --minutes 5` without touching the controller except one press of B after about 3 minutes; finally run `connect <left-unit address> --dump --minutes 2` and press its buttons a few times; send back all capture files
 
