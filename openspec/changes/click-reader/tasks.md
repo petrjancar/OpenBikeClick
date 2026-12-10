@@ -32,13 +32,13 @@
 - [x] 5.4 Add the connection interval and fast-link request to `IControllerConnection`, `ControllerSession` and the WinRT adapter, and `--fast-link` with interval output to ClickProbe (design D11); unit-test the session with the fake connection; verify the tests pass and the build has 0 warnings
 - [x] 5.5 Developer step: run `connect <right-unit address> --dump --fast-link --minutes 2`; after "Ready", press B about 20 times as fast as you can, wait about 5 s, then press B exactly 10 times at about 3 per second; send back the counts and whether the printed connection interval changed
 - [x] 5.6 Developer step: run `connect <right-unit address> --dump --fast-link --minutes 3` and press B once every 20 s; send back the time of the first press, so the capture shows whether presses delay the idle drop with the fast link on (design D11)
-- [ ] 5.7 Developer step: run `connect <right-unit address> --dump --fast-link --minutes 3`, press B once about 30 s after "Ready" and then nothing until the drop; send back the press time, so the capture shows how long the link stays up after a single press (design D11)
+- [x] 5.7 Developer step: run `connect <right-unit address> --dump --fast-link --minutes 3`, press B once about 30 s after "Ready" and then nothing until the drop; send back the press time, so the capture shows how long the link stays up after a single press (design D11)
 
 ## 6. Verify and record the protocol (design D1, D7, D9)
 
 - [x] 6.1 Copy the captures into `tests/OpenBikeClick.Core.Tests/Fixtures/ClickV2/` with the Bluetooth addresses replaced by `00:00:00:00:00:00` and a note per file; add fixture replay tests: each of Y, B, A, Z and + maps to its action, the 3 s hold gives one press, the 20 fast presses give 20 presses and 20 releases, and the scan output classifies both units correctly; verify the tests pass and `git grep` finds no real device address
 - [x] 6.2 Correct the decoder, classifier or handshake wherever the captures differ from the hypothesis, keeping the earlier unit tests in line with the verified protocol; verify all tests pass
-- [ ] 6.3 Add a "Verified protocol" section to this change's `design.md` (services, characteristics, handshake, encryption, message layout, button bits, how each unit and model is identified) and the keep-awake answer for FR-11 with measured timings and a recommendation for the reconnection change; update the spec deltas if verified behaviour differs; verify `openspec validate click-reader --strict` passes
+- [x] 6.3 Add a "Verified protocol" section to this change's `design.md` (services, characteristics, handshake, encryption, message layout, button bits, how each unit and model is identified) and the keep-awake answer for FR-11 with measured timings and a recommendation for the reconnection change; update the spec deltas if verified behaviour differs; verify `openspec validate click-reader --strict` passes
 - [ ] 6.4 Developer step: run `connect <right-unit address> --minutes 2`, press Y and B, and confirm the probe prints "shift up" for Y, "shift down" for B and "no action" for A, Z and +; reply with "confirmed" or what differed
 
 ## 7. Pull request

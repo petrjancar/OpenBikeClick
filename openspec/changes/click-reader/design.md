@@ -34,6 +34,38 @@ Marked C (confirmed by two or more sources) or L (one source).
 | Idle | The controller drops the link about 60–65 s after its last button frame and is unreachable for about 30–40 s (C). No tested write resets that watchdog. A single `0x18` byte on sync RX reboots the unit, which re-advertises within seconds; other bridges do this at 45–55 s of idle (C). |
 | Connection | One central at a time; no Windows pairing needed (C). |
 
+## Verified protocol
+
+Verified on 10 December 2026 with both units of one Click V2 pair, firmware 1.2.0, on Windows 11 (tasks 5.1–5.7). Captures are in `tests/OpenBikeClick.Core.Tests/Fixtures/ClickV2/`. Where nothing else is said, the hypothesis above was right.
+
+| Topic | Verified |
+|---|---|
+| Advertisement | Manufacturer data `4A 09 <type> <last two address bytes>`: company ID `0x094A`, then the device type (`0x0A` right, `0x0B` left), then the last two bytes of the Bluetooth address. The local name "Zwift Click" comes in the scan response, so the first advertisement often has no name; identification uses the type byte only. The address stays the same across idle drops and resets. |
+| GATT | Service `0xFC82` holds `0x0002` async (Notify), `0x0003` sync RX (WriteWithoutResponse only), `0x0004` sync TX (Read, Indicate), and `0x0100`, `0x0101`, `0x0102` (the firmware-update characteristics, never written). Battery Service `0x180F`/`0x2A19` (Read, Notify) and Device Information `0x180A` with firmware revision `0x2A26` ("1.2.0") are readable without pairing or encryption. Both units have the same table. |
+| Handshake | `"RideOn" 02 03` and plain `"RideOn"` are both echoed back unchanged on sync TX within 30–120 ms. The extended variant's `00 08 00` is answered with a device-information message (`3C 08 00 …`, containing "Zwift Click2" and the serial, which is the address as ASCII hex) and `00 08 10` with `3C 08 10`; nothing else changes, so the app uses the default handshake. No encryption. |
+| Messages | `0x23` button state and `0x19` battery as in the hypothesis. Right after connecting, the controller sends one `0x2A` message (contents unknown, ignored). The left unit also sends `0xFF 05` vendor status (with the serial) and an `0xFF 03` unlock challenge, which is not answered; it keeps sending buttons anyway. |
+| Buttons | Active-low bitmap, all released `23 08 FF FF FF FF 0F`. Right unit: A `0x10`, B `0x20`, Y `0x40`, Z `0x80`, + `0x1000`. Left unit: Left `0x01`, Up `0x02`, Right `0x04`, Down `0x08`, − `0x100`. These are bits of the decoded protobuf value, not of the raw bytes. After every change the controller repeats the state about every 90–135 ms for about 1 s. Holding Y for 3.8 s gave one press. |
+| Report tick | While buttons are active, the controller reports on its own tick of about 100 ms, whatever the connection interval (15 or 45 ms, design D11). Taps that start and end between two reports are never sent: about 20 fast presses gave 18 and 14 reports in two runs. At a normal pace, 11 of 11 presses arrived, none doubled. |
+| Idle drop | The right unit drops the link 61–65 s after its last button message (four runs; one outlier at 38.7 s after a fast burst). Any press restarts that timer: B once every 20 s kept the link for 3 minutes. It then sleeps until a button is pressed. The left unit sends a battery message every 5 s and did not drop within 98 s. |
+| Wake | The press that wakes a sleeping unit is not delivered as a button message. With the fast link, the unit advertised 3.6 s after that press and was ready after 4.9 s. |
+| Reset | `0x18` on sync RX drops the link about 0.2 s later; the unit advertises again 2.5–2.8 s later without a press. Without the fast link, it was ready again about 6 s after the reset. Whether a press during that window is lost was not measured. |
+| Connection | Windows needs no pairing. Uncached service discovery takes about 3 s at the default interval of about 45 ms and about 1.1 s with a throughput-optimized link (15 ms). |
+| Battery | The left unit's battery characteristic read 100 % while its `0x19` messages said 90 %; the right unit agreed (90 %). The app shows the `0x19` value when one has arrived. |
+
+### Keep-awake answer (FR-11)
+
+The controller cannot be kept awake by any write other than the `0x18` reset, which reboots it. Without help, the link drops after about 61 s without a press, and the next press only wakes the unit: that shift is lost, and shifting works again about 5 s later with the fast link (about 7 s without it).
+
+Recommendation for the reconnection change:
+1. Always request the fast link. It cuts every connect by about 2 s, which is what keeps recovery within AC-5's 5 s.
+2. Start reconnecting as soon as the link drops, and keep scanning until the controller advertises.
+3. Use the reset as keep-awake, at 30 s without a button message: below the shortest drop seen (38.7 s), so the unit never sleeps and no press is lost to a wake-up. The cost is an offline window of about 4 s per idle 30 s; that change must measure whether a press in that window is lost and compare it with letting the unit sleep.
+4. Show the rider when the controller is reconnecting, so a lost press is not a mystery.
+
+### Known limit for AC-4
+
+Taps shorter than one report tick (about 100 ms) are not sent by the controller and cannot be counted. AC-4 is therefore tested with presses that the controller reports; the button-input spec already says so ("the controller reports 100 alternating pressed and released states").
+
 ## Decisions
 
 ### D1. Hypothesis first, then one capture session
@@ -128,7 +160,7 @@ Hypothesis: the tick follows the Bluetooth connection interval, which Windows ch
 
 Result (task 5.5, 10 December 2026): Windows granted a 15 ms interval, but the average time between button reports stayed at 103 ms, the same as with the default interval of about 45 ms. The tick is the controller's own, at about 10 reports per second; the connection interval only rounds it. So the fast link does not prevent lost taps, and taps shorter than about 100 ms are a hardware limit for AC-4. The fast link did make service discovery about three times faster (about 1.1 s instead of 3 s), which helps AC-5. In the same run the link dropped after only 38.7 s idle instead of about 65 s.
 
-Follow-up run (10 December 2026, fast link, no presses): the link dropped 60.9 s after the connect, and again 60.8 s after the reconnect. The 38.7 s drop was also 61.3 s after its connect, although B had been pressed 9–22 s after connecting. In the 5.2 run without the fast link, presses did delay the drop (121.9 s after the connect, 64.8 s after the last button message). Task 5.6 (fast link, B once every 20 s for about 3 minutes, 9 presses from 9.5 s after the connect) had no drop at all, so presses do keep the link alive with the fast link on. The 5.2 run already showed the same without the fast link. What stays unexplained is the 5.5 drop, 38.7 s after the last button message; task 5.7 measures the idle time after a single press with the fast link.
+Follow-up run (10 December 2026, fast link, no presses): the link dropped 60.9 s after the connect, and again 60.8 s after the reconnect. The 38.7 s drop was also 61.3 s after its connect, although B had been pressed 9–22 s after connecting. In the 5.2 run without the fast link, presses did delay the drop (121.9 s after the connect, 64.8 s after the last button message). Task 5.6 (fast link, B once every 20 s for about 3 minutes, 9 presses from 9.5 s after the connect) had no drop at all, so presses do keep the link alive with the fast link on. The 5.2 run already showed the same without the fast link. Task 5.7 (fast link, one B press 31 s after the connect, then nothing) dropped 61.6 s after the last button message and 93.6 s after the connect, so a single press restarts the controller's idle timer. The 5.5 drop, 38.7 s after the last button message, stays the only short one; it followed a fast burst, and its cause is unknown.
 
 The press that wakes a sleeping controller is not delivered. Y pressed 11.6 s after a drop made the controller advertise 3.6 s later and be ready 4.9 s after the press, with the fast link, but no button message for it arrived.
 
@@ -142,8 +174,4 @@ The press that wakes a sleeping controller is not delivered. Y pressed 11.6 s af
 
 ## Open Questions
 
-Answered by the capture session, without changing the approach:
-- Parent service UUID and the full GATT table of each unit; whether the battery characteristic needs encryption.
-- Exact handshake reply, and whether the `extended` variant changes anything.
-- Exact idle drop and wake timings, and whether a press during sleep wakes the unit.
-- Whether the Bluetooth address of a unit stays the same across resets.
+All answered by the capture session (see "Verified protocol"), without changing the approach. Left for the reconnection change: whether a press during a reset is lost, and what caused the one drop at 38.7 s.
