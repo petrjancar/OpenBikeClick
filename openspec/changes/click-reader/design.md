@@ -93,7 +93,7 @@ One line per event, tab-separated: UTC timestamp with milliseconds, direction (`
 
 ### D7. Captures become fixtures, without the device address
 
-Developer captures are copied to `tests/OpenBikeClick.Core.Tests/Fixtures/ClickV2/` with the Bluetooth address replaced by `00:00:00:00:00:00`, because the repository is public. The manufacturer data repeats the last two address bytes after the device type byte (task 5.1: `4A 09 0A 09 94` for an address ending `09:94`), so those two bytes are replaced by `00 00` as well. Each fixture has a short companion note of what the developer did (for example "pressed Y, B, A, Z, + once each, then held Y for 3 s").
+Developer captures are copied to `tests/OpenBikeClick.Core.Tests/Fixtures/ClickV2/` with the Bluetooth address replaced by `00:00:00:00:00:00`, because the repository is public. The manufacturer data repeats the last two address bytes after the device type byte (task 5.1: `4A 09 0A 09 94` for an address ending `09:94`), so those two bytes are replaced by `00 00` as well. The device-info reply to the extended handshake (`3C 08 00 …`, task 5.3) carries the address as ASCII hex in its serial strings; those characters are replaced by `0`. Each fixture has a short companion note of what the developer did (for example "pressed Y, B, A, Z, + once each, then held Y for 3 s").
 
 ### D8. WinRT adapter rules
 
