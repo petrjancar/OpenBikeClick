@@ -196,3 +196,41 @@ The App project:
 There is nothing to migrate: this is the first app version. The settings file is created on first save.
 
 ClickProbe and ObcTestClient keep working unchanged. The probe still uses `ControllerSession` directly, and its options (reset, handshake variants) stay for diagnostics.
+
+## Verified
+
+Verified on 11 December 2026 by the developer, with the right-hand Click V2 (firmware 1.2.0) on Windows 11. The app ran with `dotnet run -c Release` on a PC with a wired network connection, with ObcTestClient (9.1–9.3) and with MyWhoosh 5.7.0 (9.5). One MyWhoosh ride ran with the app's published folder on a second laptop on Wi-Fi. Bugs found by hand are named below by their fix. Each fix in Core or Presentation came with a regression test written first; the two window fixes (switch label, minimum height) are XAML and window settings, which no test covers.
+
+| Criterion | Verified |
+|---|---|
+| AC-1 | In two rides with virtual shifting on, Y and B changed gear in MyWhoosh. The second ride had 118 presses (57 Y, 61 B), 236 messages sent and none dropped. |
+| AC-2 | Over the 118 presses of the second ride: p50 0.3 ms, p95 0.6 ms, max 8.7 ms. Over all 236 messages: p95 0.5 ms. The first ride gave p95 0.5 ms over 168 messages. |
+| AC-3 | Shifts with the Click felt the same as MyWhoosh's own keyboard shortcut. Both show a delay that is MyWhoosh's: the app sends within 1 ms, the Bluetooth link stayed at 15 ms, and the delay was the same on Wi-Fi and on a cable. |
+| AC-4 | Not repeated with the app. It was verified in milestone 2 (108 presses, 0 lost, 0 duplicated, obc-server change) on the same Core path; in this change no press or release was dropped in either ride. |
+| AC-5 | The controller dropped the link after 61–62 s without a press. In every wake-up, "Controller found" to "Controller connected" took 1.1–1.6 s (every wake-up in 9.2, 9.3 and both rides), and the next press shifted. |
+| AC-6 | After resume, the OBC server advertised again within 0.8 s and the test client reconnected within 6 s (its own retry is every 6 s). The controller sleeps while the PC sleeps; after the developer logged in and pressed a button, it connected in about 4 s. |
+| AC-7 | After a restart the app reconnected the saved controller with no click (9.1), on every start since. |
+
+| Scenario | Verified |
+|---|---|
+| 1 | First start with no settings showed "No controller" and "Waiting for MyWhoosh". Devices → Scan → Connect on the right-hand unit, then Y and B reached the test client. |
+| 2 | A, Z and + were logged as "No action"; nothing was sent. |
+| 3 | With both units awake, only the right-hand unit was listed. |
+| 4 | Holding Y for 3 s gave one press and one release, so one shift. |
+| 5 | Not repeated by hand; covered by unit tests (a press with no client is dropped with its reason, nothing is queued) and by milestone 2. |
+| 6 | See AC-5. |
+| 7 | See AC-6. First run: the controller's setup hung after a link drop at resume, and it never reconnected (fixed: "stop waiting on a hung controller setup"). Retest: each second 30 s scan window was dead, so a wake press could wait 30 s more (fixed: "restart the scan after the watcher stops"). Second retest passed. |
+| 8 | Restarting the test client during a session: it was accepted again and received shifts. MyWhoosh reconnected on its own after a restart too. |
+| 9 | Bluetooth off showed the red "Bluetooth is off" bar and the "Unavailable" card; 5 s after Bluetooth came back on, the controller was connected again. |
+| 10 | Both start orders worked. In either order, MyWhoosh needs the user to search for OpenBikeControl devices on its pairing screen and accept OpenBikeClick (below). |
+| 11 | A second launch brought the first window to the front, with no second window or server. |
+| 12 | Two rides in MyWhoosh with virtual shifting on (AC-1). |
+
+**MyWhoosh.** App Info: `mywhoosh`, version `5.7.0`, buttons `01 02 03 10 11 12 13 14 15 16 17 18 19 40`. MyWhoosh also sends a single `00` byte every 4 s, which the protocol document does not describe; the server now ignores it as a keep-alive (fix: "ignore the keep-alive byte mywhoosh sends"). Acceptance steps: on MyWhoosh's device pairing screen at start, press the button that searches for OpenBikeControl devices; MyWhoosh finds the OpenBikeClick instance and asks whether to connect; answer yes. This is needed in both start orders.
+
+**Window (9.4).** Status, Devices and Settings were checked in light and dark theme, at the default size and at the minimum size. Fixed during the checks:
+- the Connect button that stayed until the link was up, and an empty button on the Controller card ("hide connect and empty card buttons");
+- a default size whose cards stacked ("open the window wide enough for two columns");
+- the switch label written in the Windows display language ("label the raw dump switch in english");
+- a minimum height that cut off the log ("keep the log visible at the minimum window size").
+The app icon (concept C) was added at the developer's request.

@@ -149,12 +149,12 @@
   4. Start the app a second time.
 
   Send back the log file and a note per step on what the window showed. AC-6 passes if both links are back within 5 s of resume, once the controller advertises.
-- [ ] 9.4 Developer step, visual check against the approved design.
+- [x] 9.4 Developer step, visual check against the approved design.
   1. In light and dark theme, look at the Status page in the states you saw in 9.1–9.3, the Devices page and the Settings page, at the default size and at 640 wide.
   2. List any difference from the frames in `docs/ui-design/README.md`. Each difference is fixed or approved by you.
 
   Send back the list, or "no differences".
-- [ ] 9.5 Developer step, MyWhoosh (AC-1, AC-3, test scenarios 10 and 12).
+- [x] 9.5 Developer step, MyWhoosh (AC-1, AC-3, test scenarios 10 and 12).
   1. Start MyWhoosh after the app, and accept OpenBikeClick in MyWhoosh's controller settings; note the exact steps.
   2. Then restart in the other order (MyWhoosh first).
   3. Ride with virtual shifting on (not ERG) and shift with Y and B.
@@ -164,7 +164,7 @@
 
 ## 10. Record and close (specs all)
 
-- [ ] 10.1 Add a "Verified" section to this change's `design.md`:
+- [x] 10.1 Add a "Verified" section to this change's `design.md`:
   - results of 9.1–9.5 per acceptance criterion AC-1 to AC-7 and per test scenario 1–12;
   - MyWhoosh's App Info and its acceptance steps;
   - AC-2 measured as p95 over 100 presses from the app log.
