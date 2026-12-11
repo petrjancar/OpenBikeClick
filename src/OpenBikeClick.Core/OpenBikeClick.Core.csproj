@@ -13,4 +13,9 @@
     <PackageReference Include="Microsoft.Windows.CsWin32" PrivateAssets="all" />
   </ItemGroup>
 
+  <ItemGroup>
+    <!-- The TCP adapter is tested on real loopback sockets. -->
+    <InternalsVisibleTo Include="OpenBikeClick.IntegrationTests" />
+  </ItemGroup>
+
 </Project>
