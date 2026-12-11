@@ -41,6 +41,27 @@ public class ObcStreamReaderTests
     }
 
     [Fact]
+    public void Keep_alive_bytes_are_read_one_at_a_time()
+    {
+        var reader = new ObcStreamReader(ObcDirection.ClientToServer);
+
+        var messages = reader.Read([0x00, 0x00, .. ObcMessages.AppInfo(Zwift)]);
+
+        Assert.Equal([new ObcKeepAlive(), new ObcKeepAlive(), Zwift], messages);
+        Assert.Equal(0, reader.Pending);
+    }
+
+    [Fact]
+    public void Keep_alive_byte_is_unknown_from_the_server()
+    {
+        var reader = new ObcStreamReader(ObcDirection.ServerToClient);
+
+        var message = Assert.Single(reader.Read([0x00]));
+
+        Assert.IsType<ObcUnreadable>(message);
+    }
+
+    [Fact]
     public void Haptic_followed_by_app_info_in_one_read()
     {
         var reader = new ObcStreamReader(ObcDirection.ClientToServer);

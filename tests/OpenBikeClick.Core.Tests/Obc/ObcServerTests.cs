@@ -359,6 +359,22 @@ public sealed class ObcServerTests : IAsyncDisposable
     }
 
     [Fact]
+    public async Task Keep_alive_is_not_a_warning()
+    {
+        // Regression (9.5): MyWhoosh 5.7.0 sends a single 00 byte every 4 s, and each one was logged as a warning.
+        var client = await StartedWithClientAsync();
+        var info = new ObcAppInfo("mywhoosh", "5.7.0", [ObcButtons.ShiftUp, ObcButtons.ShiftDown]);
+
+        client.Send([0x00]);
+        client.Send([0x00]);
+        client.Send(ObcMessages.AppInfo(info));
+
+        Assert.Equal(info, await _appInfos.NextAsync());
+        Assert.False(_warnings.TryNext(out var warning), $"no warning, but got: {warning}");
+        Assert.True(_server.IsClientConnected);
+    }
+
+    [Fact]
     public async Task Status_change_is_sent_once()
     {
         var client = await StartedWithClientAsync();
