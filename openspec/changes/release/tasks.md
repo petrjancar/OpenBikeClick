@@ -17,7 +17,7 @@
   - the licence page text holds the MIT licence and the full Windows App SDK terms;
   - with an invented package added to a copy of `deps.json`, the script fails and names it.
 - [x] 2.3 Add `installer/OpenBikeClick.iss` and `installer/build-installer.ps1` (design D2, D6). Its output folder `artifacts/` is already ignored by Git. Verify `pwsh installer/build-installer.ps1 -Version 1.2.3` writes `artifacts/OpenBikeClick-1.2.3-setup.exe` with file version 1.2.3, and that the script fails with a clear message when Inno Setup is not found.
-- [ ] 2.4 Add `installer/test-installer.ps1` with the four checks of design D6 and the guard against an existing installation or data folder. Add steps to `build-test` in `ci.yml` that build the installer as version `0.0.0`, check it and upload it as the artifact `installer`. Verify:
+- [x] 2.4 Add `installer/test-installer.ps1` with the four checks of design D6 and the guard against an existing installation or data folder. Add steps to `build-test` in `ci.yml` that build the installer as version `0.0.0`, check it and upload it as the artifact `installer`. Verify:
   - on the development PC, where the data folder exists, the script refuses to run and changes nothing;
   - after the branch is pushed and a draft pull request is open, `build-test` passes and the artifact can be downloaded;
   - with the mutex name changed in the `.iss` file only, check 3 fails in a trial CI run; the trial commit is removed afterwards.
@@ -63,6 +63,7 @@
 
 - [ ] 6.1 Add a "Verified" section to this change's `design.md`: the results of 5.1 and 5.2 per requirement of the `distribution` spec, the installer's size, and what was not checked (Windows 10 and Arm64 refusal, a real upgrade between two versions, the `publish` job). Verify `openspec validate release --strict` passes.
 - [ ] 6.2 Check that every commit builds and passes: `git rebase --exec "dotnet build -c Release && dotnet test -c Release --no-build" origin/main`. Verify it exits 0.
+  The last run, after rebasing onto `fix(obc-server): close client connections without a reset`, passed for all ten commits. An earlier run found an unstable test, fixed in `test(connection-recovery): wait for the handshake timeout`. Repeat it after the developer checks if code changes.
 - [ ] 6.3 Mark the pull request `feat(distribution): add installer and releases` ready for review. Verify `build-test`, `commit-messages` and `pr-title` pass.
 
 ## Workflow follow-up
