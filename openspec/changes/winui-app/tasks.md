@@ -83,7 +83,7 @@
   - raw dump lines (only while the switch is on) and OBC hex as debug entries.
 
   Each entry goes to an `ILogger` and to sinks. Add unit tests for the event, details and latency text of each event kind, against the wording in `docs/ui-design/README.md`, and for raw dump switching on and off at run time. Verify the tests pass.
-- [ ] 6.2 Add `RollingFileLoggerProvider`:
+- [x] 6.2 Add `RollingFileLoggerProvider`:
   - one file a day, `openbikeclick-yyyyMMdd.log`;
   - a background writer through a channel;
   - files older than 7 days deleted at start and at day change;
