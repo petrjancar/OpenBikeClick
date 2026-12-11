@@ -4,14 +4,19 @@
     <OutputType>Exe</OutputType>
     <IsPackable>false</IsPackable>
     <IsTestProject>true</IsTestProject>
-    <!-- No tests yet: the Microsoft Testing Platform exits with code 8 for an empty test project.
-         Remove once milestone 2 adds integration tests. -->
-    <TestingPlatformCommandLineArguments>$(TestingPlatformCommandLineArguments) --ignore-exit-code 8</TestingPlatformCommandLineArguments>
   </PropertyGroup>
 
   <ItemGroup>
     <PackageReference Include="coverlet.MTP" />
     <PackageReference Include="xunit.v3" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- The fakes are shared with the unit tests (design D12). -->
+    <Compile Include="..\OpenBikeClick.Core.Tests\TestSupport\FakeConnection.cs" Link="TestSupport\FakeConnection.cs" />
+    <Compile Include="..\OpenBikeClick.Core.Tests\TestSupport\FakeObc.cs" Link="TestSupport\FakeObc.cs" />
+    <Compile Include="..\OpenBikeClick.Core.Tests\TestSupport\FakeTransport.cs" Link="TestSupport\FakeTransport.cs" />
+    <Compile Include="..\OpenBikeClick.Core.Tests\TestSupport\Hex.cs" Link="TestSupport\Hex.cs" />
   </ItemGroup>
 
   <ItemGroup>
