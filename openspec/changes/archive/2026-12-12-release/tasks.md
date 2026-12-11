@@ -77,7 +77,7 @@
 - [x] 6.1 Add a "Verified" section to this change's `design.md`: the results of 5.1 and 5.2 per requirement of the `distribution` spec, the installer's size, and what was not checked (Windows 10 and Arm64 refusal, a real upgrade between two versions, the `publish` job). Verify `openspec validate release --strict` passes.
 - [x] 6.2 Check that every commit builds and passes: `git rebase --exec "dotnet build -c Release && dotnet test -c Release --no-build" origin/main`. Verify it exits 0.
   The fix of an unstable test, `test(connection-recovery): wait for the handshake timeout`, is the first commit of the branch, so every later commit has it; a commit made before it failed that test again in one run. The last run, after rebasing onto `fix(obc-server): close client connections without a reset`, passed for all thirteen commits, up to `docs(openspec): record what was verified`. Repeat it if code changes.
-- [ ] 6.3 Mark the pull request `feat(distribution): add installer and releases` ready for review. Verify `build-test`, `commit-messages` and `pr-title` pass.
+- [x] 6.3 Mark the pull request `feat(distribution): add installer and releases` ready for review. Verify `build-test`, `commit-messages` and `pr-title` pass.
 
 ## Workflow follow-up
 
