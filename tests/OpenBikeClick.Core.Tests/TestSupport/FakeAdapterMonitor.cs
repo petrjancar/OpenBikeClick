@@ -17,8 +17,12 @@ internal sealed class FakeAdapterMonitor(BluetoothAdapterState initial = Bluetoo
 
     public Task<BluetoothAdapterState> StartAsync(CancellationToken cancellationToken)
     {
-        Started = true;
-        State = _initial;
+        if (!Started)
+        {
+            Started = true;
+            State = _initial;
+        }
+
         return Task.FromResult(State);
     }
 

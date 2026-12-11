@@ -55,7 +55,7 @@
 
 ## 5. Runtime and resume (design D5; spec connection-recovery)
 
-- [ ] 5.1 Add `IPowerEvents` (Suspending, Resumed) and `BridgeRuntime`:
+- [x] 5.1 Add `IPowerEvents` (Suspending, Resumed) and `BridgeRuntime`:
   - start and stop;
   - an OBC server factory, with a new listener and advertiser per start;
   - `ShiftForwarder` wiring;

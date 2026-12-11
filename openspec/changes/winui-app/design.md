@@ -109,7 +109,7 @@ On `Off`, the supervisor cancels its attempt and closes the session. On `On`, it
 - the `ShiftForwarder` between them;
 - the firewall-hint timer.
 
-It exposes one event stream for the UI and the log. On `IPowerEvents.Suspending` it stops the server and closes the session. On `Resumed` it disposes them, builds a new server, a new session and a new forwarder, and starts again (FR-20).
+It exposes one event stream (`RuntimeEvent` records) for the UI and the log. On `IPowerEvents.Suspending` it stops the supervisor, which closes the session, and stops the server. On `Resumed` it builds a new server and a new forwarder and starts the supervisor again; the session is reused, as every connect starts it afresh (FR-20).
 
 The App's power adapter uses the Windows App SDK `PowerManager.SystemSuspendStatusChanged`.
 

@@ -28,8 +28,17 @@ public sealed class WinRtBluetoothAdapterMonitor : IBluetoothAdapterMonitor
         }
     }
 
+    /// <summary>Reads the adapter once; later calls return the watched state.</summary>
     public async Task<BluetoothAdapterState> StartAsync(CancellationToken cancellationToken)
     {
+        lock (_gate)
+        {
+            if (_radio is not null)
+            {
+                return _state;
+            }
+        }
+
         var adapter = await BluetoothAdapter.GetDefaultAsync().AsTask(cancellationToken).ConfigureAwait(false);
         if (adapter is null || !adapter.IsLowEnergySupported)
         {
