@@ -64,7 +64,7 @@
 ## 7. Console tools (design D11)
 
 - [x] 7.1 Add `tools/OpenBikeClick.ObcTestClient` with the arguments in D11, mDNS discovery through `DnsServiceBrowser`, printing of every message and of connects and disconnects, and a summary of pairs and anomalies per button on exit or Ctrl+C, plus a README with usage. Add it to `OpenBikeClick.slnx` under `/tools/`. Verify that `--help` prints usage, an argument error exits with 1, and it connects to a server started by an integration-style smoke run over loopback.
-- [ ] 7.2 Add `serve` to ClickProbe: it reuses the connect command's identify step and reconnect loop, runs `ObcServer` with `TcpObcListener`, `DnsServiceAdvertiser` and `ShiftForwarder`, prints server, client and shift events with latency or drop reason, and ends with the summary in D11. Update the ClickProbe README. Verify the build has 0 warnings and `serve` without an address prints usage and exits with 1.
+- [x] 7.2 Add `serve` to ClickProbe: it reuses the connect command's identify step and reconnect loop, runs `ObcServer` with `TcpObcListener`, `DnsServiceAdvertiser` and `ShiftForwarder`, prints server, client and shift events with latency or drop reason, and ends with the summary in D11. Update the ClickProbe README. Verify the build has 0 warnings and `serve` without an address prints usage and exits with 1.
 
 ## 8. Hardware and network check (developer steps)
 

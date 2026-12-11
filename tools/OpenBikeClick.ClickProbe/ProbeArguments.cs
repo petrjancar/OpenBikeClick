@@ -1,6 +1,7 @@
 using System.Globalization;
 using OpenBikeClick.Core.Click;
 using OpenBikeClick.Core.Controllers;
+using OpenBikeClick.Core.Obc;
 
 namespace OpenBikeClick.ClickProbe;
 
@@ -9,6 +10,7 @@ internal enum ProbeCommand
     Help,
     Scan,
     Connect,
+    Serve,
 }
 
 /// <summary>Command-line arguments, parsed by hand (no extra dependencies).</summary>
@@ -30,6 +32,8 @@ internal sealed record ProbeArguments
 
     public int? ResetAfterSeconds { get; init; }
 
+    public int Port { get; init; } = ObcServiceInfo.DefaultPreferredPort;
+
     public static string Usage => """
         ClickProbe - inspect a Zwift Click V2 over Bluetooth LE (no Windows pairing needed)
 
@@ -48,6 +52,14 @@ internal sealed record ProbeArguments
                                extended = default, then 00 08 00 and 00 08 10, 100 ms apart
                 --reset-after  write the reset command after N seconds without a button message
                 --fast-link    ask Windows for a faster connection (shorter connection interval)
+
+          ClickProbe serve <address> [--port N] [--fast-link] [--dump] [--minutes N]
+              Connect as above and also run the OpenBikeControl server: it listens on --port
+              (default 47811, or a free port when that one is taken), advertises itself through
+              mDNS and forwards Y (shift up) and B (shift down) to the connected client, such
+              as MyWhoosh or ObcTestClient. Every forwarded press and release prints its latency
+              or why it was dropped; the summary adds presses sent and dropped and the latency
+              p50, p95 and max.
 
           --dump  also print every advertisement, notification, indication, read and write as a
                   raw dump line, and write the lines to captures\<time>-<model>-<side>.log
@@ -69,6 +81,7 @@ internal sealed record ProbeArguments
         {
             "scan" => new ProbeArguments { Command = ProbeCommand.Scan },
             "connect" => new ProbeArguments { Command = ProbeCommand.Connect },
+            "serve" => new ProbeArguments { Command = ProbeCommand.Serve },
             _ => null,
         };
 
@@ -79,11 +92,12 @@ internal sealed record ProbeArguments
         }
 
         var index = 1;
-        if (result.Command == ProbeCommand.Connect)
+        var connects = result.Command is ProbeCommand.Connect or ProbeCommand.Serve;
+        if (connects)
         {
             if (args.Length < 2 || !BluetoothAddress.TryParse(args[1], out var address))
             {
-                error = "connect needs a Bluetooth address such as C1:23:45:67:89:AB.";
+                error = $"{args[0]} needs a Bluetooth address such as C1:23:45:67:89:AB.";
                 return false;
             }
 
@@ -102,7 +116,7 @@ internal sealed record ProbeArguments
                     result = result with { Dump = true };
                     continue;
 
-                case "--fast-link" when result.Command == ProbeCommand.Connect:
+                case "--fast-link" when connects:
                     result = result with { FastLink = true };
                     continue;
 
@@ -110,7 +124,7 @@ internal sealed record ProbeArguments
                     result = result with { ScanSeconds = seconds };
                     break;
 
-                case "--minutes" when result.Command == ProbeCommand.Connect && TryPositive(value, out var minutes):
+                case "--minutes" when connects && TryPositive(value, out var minutes):
                     result = result with { Minutes = minutes };
                     break;
 
@@ -122,8 +136,12 @@ internal sealed record ProbeArguments
                     result = result with { Handshake = handshake };
                     break;
 
+                case "--port" when result.Command == ProbeCommand.Serve && TryPositive(value, out var port) && port <= 65535:
+                    result = result with { Port = port };
+                    break;
+
                 default:
-                    error = value is null || option is not ("--seconds" or "--minutes" or "--reset-after" or "--handshake")
+                    error = value is null || option is not ("--seconds" or "--minutes" or "--reset-after" or "--handshake" or "--port") || (option == "--port" && result.Command != ProbeCommand.Serve)
                         ? $"Unknown option '{option}' for {args[0]}."
                         : $"Invalid value '{value}' for {option}.";
                     return false;

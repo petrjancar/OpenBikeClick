@@ -9,6 +9,7 @@ namespace OpenBikeClick.ClickProbe;
 /// <c>connect</c>: connects, lists the GATT table, performs the handshake and prints decoded events.
 /// After a disconnect it waits for the next advertisement and reconnects, so one run measures idle
 /// drops and wake-up times. This is a diagnostic loop, not the app's reconnection logic.
+/// <c>serve</c> runs the same loop with the OBC server next to it (<see cref="ServeMonitor"/>).
 /// </summary>
 internal static class ConnectCommand
 {
@@ -34,16 +35,23 @@ internal static class ConnectCommand
 
         var identity = controller.Identity;
         ProbeOutput.Line($"Found {identity.DisplayName} (device type 0x{identity.DeviceType:X2}), RSSI {controller.Rssi} dBm, name: {controller.LocalName ?? "(none)"}");
+        var serve = arguments.Command == ProbeCommand.Serve;
         if (!identity.IsSupported)
         {
+            if (serve)
+            {
+                ProbeOutput.Line("This controller is not supported by OpenBikeClick; serve needs the right-hand Click V2.");
+                return 2;
+            }
+
             ProbeOutput.Line("This controller is not supported by OpenBikeClick; connecting for diagnostics only.");
         }
 
         using var file = arguments.Dump ? ProbeOutput.CreateCaptureFile(ProbeOutput.Label(identity)) : null;
         var dump = new RawDumpLogger(arguments.Dump, file is null ? [Console.Out] : [Console.Out, file]);
-        dump.Comment($"ClickProbe connect --handshake {arguments.Handshake.ToString().ToLowerInvariant()}" +
+        dump.Comment($"ClickProbe {(serve ? "serve" : "connect")} --handshake {arguments.Handshake.ToString().ToLowerInvariant()}" +
             (arguments.ResetAfterSeconds is { } reset ? $" --reset-after {reset}" : string.Empty) +
-            (arguments.FastLink ? " --fast-link" : string.Empty) + $" --minutes {arguments.Minutes}");
+            (arguments.FastLink ? " --fast-link" : string.Empty) + (serve ? $" --port {arguments.Port}" : string.Empty) + $" --minutes {arguments.Minutes}");
         dump.Comment($"controller: {identity.DisplayName} (device type 0x{identity.DeviceType:X2})");
 
         var options = new ControllerSessionOptions
@@ -56,6 +64,7 @@ internal static class ConnectCommand
 
         await using var session = new ControllerSession(transport, TimeProvider.System, options);
         var monitor = new SessionMonitor(session, dump);
+        await using var server = serve ? await ServeMonitor.StartAsync(session, arguments.Port, dump, token).ConfigureAwait(false) : null;
 
         var failures = 0;
         var servicesPrinted = false;
@@ -124,6 +133,7 @@ internal static class ConnectCommand
 
         await session.DisconnectAsync().ConfigureAwait(false);
         monitor.PrintSummary();
+        server?.PrintSummary();
         return 0;
     }
 
