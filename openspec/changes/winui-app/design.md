@@ -164,7 +164,8 @@ The App project:
   - a `NavigationView` with Status, Devices and Settings, and a Mica backdrop;
   - opens at 1100 × 720. The approved design said 960 × 640, but at that outer size the content is just under the 960 breakpoint and the cards stack; the developer asked for a larger default during 9.2;
   - minimum 640 × 720. At 640 wide the pane is compact and the cards stack (visual states); the minimum height was 480 until the developer found the log cut off below the stacked cards during 9.4;
-  - the theme follows Windows.
+  - the theme follows Windows;
+  - the app icon is concept C, "Click and signal", which the developer chose during 9.4 from three concepts on the design's App icon page. `tools/make-app-icon.cs`, a .NET file-based app using WPF, draws it on a 256 grid and writes `Assets/AppIcon.svg` and `Assets/AppIcon.ico` (16, 20, 24, 32, 40, 48, 64 and 256 px, each drawn at its own size). The exe takes the `.ico` as `ApplicationIcon`, `AppWindow.SetIcon` gives it to the taskbar and Alt+Tab, and the title bar shows the SVG.
 - **Controls:** stock only, as approved: InfoBar, ListView, ToggleSwitch, ProgressRing, HyperlinkButton. "Open Bluetooth settings" launches `ms-settings:bluetooth`.
 - **Version:** read from the assembly's informational version.
 

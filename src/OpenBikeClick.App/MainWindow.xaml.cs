@@ -2,6 +2,7 @@ using Microsoft.UI;
 using Microsoft.UI.Windowing;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Media.Imaging;
 using Windows.Graphics;
 using Windows.Win32;
 using Windows.Win32.Foundation;
@@ -22,6 +23,11 @@ public sealed partial class MainWindow : Window
         InitializeComponent();
         ExtendsContentIntoTitleBar = true;
         SetTitleBar(AppTitleBar);
+
+        // The taskbar and Alt+Tab take the .ico; the title bar draws the SVG so it stays sharp at any scale.
+        var assets = Path.Combine(AppContext.BaseDirectory, "Assets");
+        AppWindow.SetIcon(Path.Combine(assets, "AppIcon.ico"));
+        TitleBarIcon.Source = new SvgImageSource(new Uri(Path.Combine(assets, "AppIcon.svg")));
 
         // AppWindow sizes are physical pixels; the design sizes are effective pixels. The default is wide enough
         // for the two-column Status page, whose breakpoint (960) applies to the content, not the outer frame.

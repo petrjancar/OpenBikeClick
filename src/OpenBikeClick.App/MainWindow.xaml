@@ -13,7 +13,15 @@
             <RowDefinition Height="*" />
         </Grid.RowDefinitions>
         <Grid x:Name="AppTitleBar" Padding="16,0,0,0">
-            <TextBlock VerticalAlignment="Center" Style="{StaticResource CaptionTextBlockStyle}" Text="OpenBikeClick" />
+            <StackPanel Orientation="Horizontal" Spacing="12">
+                <Image
+                    x:Name="TitleBarIcon"
+                    Width="16"
+                    Height="16"
+                    VerticalAlignment="Center"
+                    AutomationProperties.AccessibilityView="Raw" />
+                <TextBlock VerticalAlignment="Center" Style="{StaticResource CaptionTextBlockStyle}" Text="OpenBikeClick" />
+            </StackPanel>
         </Grid>
         <NavigationView
             x:Name="Navigation"

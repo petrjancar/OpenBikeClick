@@ -125,6 +125,8 @@
   - the log folder gets today's file.
 - [x] 8.3 Update `README.md`: how to build and run the app with `dotnet run --project src/OpenBikeClick.App -c Release`, and where settings and logs live. Run `dotnet publish src/OpenBikeClick.App -c Release` and start the published exe on this PC. Verify the commands run as written and the published app starts.
 
+- [x] 8.4 Add the app icon the developer chose during 9.4 (concept C, "Click and signal", on the design's App icon page): `tools/make-app-icon.cs` draws `src/OpenBikeClick.App/Assets/AppIcon.svg` and `AppIcon.ico` (16–256 px); the exe, the taskbar and the title bar use it. Verify the built exe carries the icon and the title bar shows it.
+
 ## 9. Hardware checks (developer steps; specs connection-recovery, status-ui)
 
 - [x] 9.1 Developer step, first run and device list (test scenarios 1–3, AC-7).

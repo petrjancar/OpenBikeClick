@@ -13,6 +13,8 @@ The approval covers the layout, content, states, wording and theme. It does not 
 
 Layout A: one window with a navigation pane on the left, holding Status, Devices and Settings. The window opens at 960 × 640. At the minimum width of 640 the pane shows icons only and the status cards stack.
 
+App icon: concept C, "Click and signal" (a button sending a wireless press), on the canvas's App icon page. Concepts A and B were not chosen.
+
 WinUI controls: Mica backdrop, NavigationView, cards as Borders, InfoBar for every error and warning, ListView, Button, ToggleSwitch, ProgressRing, HyperlinkButton. Segoe UI Variable, Windows accent colour. The theme follows Windows.
 
 The status page shows:

@@ -5,6 +5,8 @@
     <RootNamespace>OpenBikeClick.App</RootNamespace>
     <AssemblyName>OpenBikeClick</AssemblyName>
     <ApplicationManifest>app.manifest</ApplicationManifest>
+    <!-- Made by tools/make-app-icon.cs (design D9, concept C). -->
+    <ApplicationIcon>Assets\AppIcon.ico</ApplicationIcon>
     <!-- Windows 11 x64 only, unpackaged and self-contained (design D1, D9). -->
     <Platforms>x64</Platforms>
     <PlatformTarget>x64</PlatformTarget>
@@ -25,6 +27,11 @@
     <PackageReference Include="Microsoft.Extensions.Hosting" />
     <PackageReference Include="Microsoft.Windows.CsWin32" PrivateAssets="all" />
     <PackageReference Include="Microsoft.WindowsAppSDK.WinUI" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Content Include="Assets\AppIcon.ico" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="Assets\AppIcon.svg" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
   <ItemGroup>
