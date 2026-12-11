@@ -1,0 +1,63 @@
+<#
+.SYNOPSIS
+    Prints the app's version, X.Y.Z, from OpenBikeClick.App.csproj and checks it.
+
+.DESCRIPTION
+    Without -Tag: fails when the tag vX.Y.Z already exists on origin, because that version is
+    released and the next one has to be set first.
+
+    With -Tag: fails unless the tag has the form vX.Y.Z and equals the project's version.
+
+    See docs/git-workflow.md, Releasing. Exit code 1 on failure.
+
+.EXAMPLE
+    pwsh .github/scripts/get-version.ps1
+
+.EXAMPLE
+    pwsh .github/scripts/get-version.ps1 -Tag v1.2.3
+#>
+[CmdletBinding()]
+param(
+    [AllowEmptyString()]
+    [string] $Tag,
+
+    # For tests: another project file.
+    [string] $Project = (Join-Path (Split-Path (Split-Path $PSScriptRoot -Parent) -Parent) 'src/OpenBikeClick.App/OpenBikeClick.App.csproj')
+)
+
+$ErrorActionPreference = 'Stop'
+
+function Stop-WithError([string] $Message) {
+    Write-Host ($env:GITHUB_ACTIONS -eq 'true' ? "::error::$Message" : "ERROR: $Message")
+    exit 1
+}
+
+# \z instead of $, which would also accept a line break at the end.
+$number = '(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)'
+
+$version = ([xml](Get-Content -LiteralPath $Project -Raw)).Project.PropertyGroup.VersionPrefix | Where-Object { $_ } | Select-Object -First 1
+if ($version -cnotmatch "^$number\z") {
+    Stop-WithError "The version '$version' in $(Split-Path $Project -Leaf) is not of the form X.Y.Z."
+}
+
+if ($PSBoundParameters.ContainsKey('Tag')) {
+    if ($Tag -cnotmatch "^v$number\z") {
+        Stop-WithError "The tag '$Tag' is not a release version. Use the form vX.Y.Z, for example v1.2.3."
+    }
+    if ($Tag -cne "v$version") {
+        Stop-WithError "The tag '$Tag' differs from the version $version in OpenBikeClick.App.csproj. Tag v$version, or change the version in a pull request first."
+    }
+}
+else {
+    git ls-remote --exit-code --tags origin "refs/tags/v$version" > $null
+    switch ($LASTEXITCODE) {
+        0 { Stop-WithError "Version $version is already released. Raise <VersionPrefix> in OpenBikeClick.App.csproj (docs/git-workflow.md, Releasing)." }
+        2 { }
+        default { Stop-WithError "Could not read the tags of origin (git exit code $LASTEXITCODE)." }
+    }
+}
+
+
+$version
+# Otherwise the caller sees git's exit code 2 (no such tag) in $LASTEXITCODE, and a workflow step fails.
+exit 0

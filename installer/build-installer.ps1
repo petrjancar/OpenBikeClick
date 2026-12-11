@@ -1,23 +1,30 @@
 <#
 .SYNOPSIS
-    Builds the installer, artifacts/OpenBikeClick-X.Y.Z-setup.exe.
+    Builds the installer, artifacts/OpenBikeClick-<version>-setup.exe.
 
 .DESCRIPTION
-    Publishes the app with the given version, collects the licence texts and compiles
+    Publishes the app with the given version, X.Y.Z for a release or a Semantic Versioning
+    pre-release such as X.Y.Z-dev.57 for any other build, collects the licence texts and compiles
     OpenBikeClick.iss. Needs Inno Setup 6.3 or newer:
     winget install JRSoftware.InnoSetup
 
 .EXAMPLE
     pwsh installer/build-installer.ps1 -Version 1.2.3
+
+.EXAMPLE
+    pwsh installer/build-installer.ps1 -Version 1.2.3-dev.57
 #>
 [CmdletBinding()]
 param(
     [Parameter(Mandatory)]
-    [ValidatePattern('^\d+\.\d+\.\d+$')]
+    [ValidatePattern('^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)(-[0-9A-Za-z-]+(\.[0-9A-Za-z-]+)*)?\z', ErrorMessage = "'{0}' is not a version. Use X.Y.Z, or a pre-release such as X.Y.Z-dev.57.")]
     [string] $Version
 )
 
 $ErrorActionPreference = 'Stop'
+
+# Windows version fields take only numbers: X.Y.Z without the pre-release label.
+$prefix, $suffix = $Version -split '-', 2
 
 $root = Split-Path $PSScriptRoot -Parent
 $artifacts = Join-Path $root 'artifacts'
@@ -42,7 +49,7 @@ foreach ($old in $publish, $setup) {
     }
 }
 
-dotnet publish (Join-Path $root 'src/OpenBikeClick.App') -c Release "-p:Version=$Version" -o $publish
+dotnet publish (Join-Path $root 'src/OpenBikeClick.App') -c Release "-p:VersionPrefix=$prefix" "-p:VersionSuffix=$suffix" -o $publish
 if ($LASTEXITCODE -ne 0) {
     throw "dotnet publish failed with exit code $LASTEXITCODE."
 }
@@ -50,7 +57,7 @@ if ($LASTEXITCODE -ne 0) {
 & (Join-Path $PSScriptRoot 'collect-licences.ps1') -PublishDir $publish -LicencePage $licencePage
 
 Write-Host "Compiling with $compiler"
-& $compiler /Qp "/DAppVersion=$Version" "/DPublishDir=$publish" "/DLicencePage=$licencePage" "/O$artifacts" (Join-Path $PSScriptRoot 'OpenBikeClick.iss')
+& $compiler /Qp "/DAppVersion=$Version" "/DFileVersion=$prefix" "/DPublishDir=$publish" "/DLicencePage=$licencePage" "/O$artifacts" (Join-Path $PSScriptRoot 'OpenBikeClick.iss')
 if ($LASTEXITCODE -ne 0) {
     throw "Inno Setup failed with exit code $LASTEXITCODE."
 }

@@ -27,13 +27,13 @@ jobs:
           # The whole history, to check that main contains the tagged commit.
           fetch-depth: 0
 
-      - name: Read the version from the tag
+      - name: Check the tag against the project's version
         id: version
         env:
           # Passed through the environment, never interpolated into the script.
           TAG: ${{ github.ref_name }}
         run: |
-          $version = ./.github/scripts/get-release-version.ps1 -Tag $env:TAG
+          $version = ./.github/scripts/get-version.ps1 -Tag $env:TAG
           if (-not $version) { exit 1 }
           "version=$version" | Add-Content $env:GITHUB_OUTPUT
 

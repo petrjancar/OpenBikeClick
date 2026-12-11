@@ -1,5 +1,6 @@
 ; Inno Setup script of the OpenBikeClick installer. Build it with build-installer.ps1, which passes:
-;   AppVersion   the version, X.Y.Z
+;   AppVersion   the version, X.Y.Z or a pre-release such as X.Y.Z-dev.57
+;   FileVersion  X.Y.Z, because Windows version fields take only numbers
 ;   PublishDir   the published app, with its licence texts
 ;   LicencePage  the text the user has to accept
 
@@ -16,7 +17,7 @@ AppPublisher=petrjancar
 AppPublisherURL={#AppUrl}
 AppSupportURL={#AppUrl}/issues
 AppUpdatesURL={#AppUrl}/releases
-VersionInfoVersion={#AppVersion}
+VersionInfoVersion={#FileVersion}
 OutputBaseFilename={#AppName}-{#AppVersion}-setup
 
 ; For the current user only, without admin rights, on Windows 11 x64.
