@@ -66,6 +66,9 @@ public sealed class ObcStreamReader(ObcDirection direction)
             case (ObcDirection.ServerToClient, ObcMessageType.DeviceStatus):
                 return Fixed(3);
 
+            case (ObcDirection.ClientToServer, ObcMessageType.KeepAlive):
+                return Fixed(1);
+
             case (ObcDirection.ClientToServer, ObcMessageType.Haptic):
                 return Fixed(4);
 
@@ -111,6 +114,7 @@ public sealed class ObcStreamReader(ObcDirection direction)
 
     private static ObcMessage Decode(byte[] bytes) => bytes[0] switch
     {
+        ObcMessageType.KeepAlive => new ObcKeepAlive(),
         ObcMessageType.ButtonState => new ObcButtonState(bytes[1], bytes[2]),
         ObcMessageType.DeviceStatus => new ObcDeviceStatus(bytes[1] == ObcMessages.UnknownBattery ? null : bytes[1], bytes[2] == 0x01),
         ObcMessageType.Haptic => new ObcHaptic(bytes[1], bytes[2], bytes[3]),

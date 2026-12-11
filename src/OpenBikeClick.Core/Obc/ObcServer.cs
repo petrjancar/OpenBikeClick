@@ -281,6 +281,9 @@ public sealed class ObcServer : IAsyncDisposable
                 case ObcHaptic:
                     // Haptic feedback is out of scope (docs/poc-spec.md) and ignored.
                     break;
+                case ObcKeepAlive:
+                    // Only keeps the connection alive; it is logged with the rest of the traffic.
+                    break;
             }
         }
     }

@@ -59,9 +59,21 @@ internal sealed class FakeConnection(ulong address, List<string> log) : IControl
 
     public bool Disposed { get; private set; }
 
+    /// <summary>When set, discovery waits for it and ignores cancellation, as a WinRT call can on a closed link.</summary>
+    public TaskCompletionSource<IReadOnlyList<GattServiceInfo>>? DiscoveryGate { get; set; }
+
+    /// <summary>Completes when discovery starts.</summary>
+    public TaskCompletionSource DiscoveryStarted { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
+
     public Task<IReadOnlyList<GattServiceInfo>> DiscoverServicesAsync(CancellationToken cancellationToken)
     {
         log.Add($"discover {address:X}");
+        DiscoveryStarted.TrySetResult();
+        if (DiscoveryGate is { } gate)
+        {
+            return gate.Task;
+        }
+
         return Task.FromResult(Discoveries.Count > 1 ? Discoveries.Dequeue() : Discoveries.Peek());
     }
 

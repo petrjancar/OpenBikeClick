@@ -1,0 +1,92 @@
+using Microsoft.UI;
+using Microsoft.UI.Windowing;
+using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Media.Imaging;
+using Windows.Graphics;
+using Windows.Win32;
+using Windows.Win32.Foundation;
+
+namespace OpenBikeClick.App;
+
+/// <summary>The window: a navigation pane with Status, Devices and Settings (layout A, design D9).</summary>
+public sealed partial class MainWindow : Window
+{
+    public const string StatusTag = "status";
+    public const string DevicesTag = "devices";
+    public const string SettingsTag = "settings";
+
+    private readonly Dictionary<string, FrameworkElement> _pages = [];
+
+    public MainWindow()
+    {
+        InitializeComponent();
+        ExtendsContentIntoTitleBar = true;
+        SetTitleBar(AppTitleBar);
+
+        // The taskbar and Alt+Tab take the .ico; the title bar draws the SVG so it stays sharp at any scale.
+        var assets = Path.Combine(AppContext.BaseDirectory, "Assets");
+        AppWindow.SetIcon(Path.Combine(assets, "AppIcon.ico"));
+        TitleBarIcon.Source = new SvgImageSource(new Uri(Path.Combine(assets, "AppIcon.svg")));
+
+        // AppWindow sizes are physical pixels; the design sizes are effective pixels. The default is wide enough
+        // for the two-column Status page, whose breakpoint (960) applies to the content, not the outer frame.
+        var scale = PInvoke.GetDpiForWindow(new HWND(Win32Interop.GetWindowFromWindowId(AppWindow.Id))) / 96.0;
+        AppWindow.Resize(new SizeInt32((int)(1100 * scale), (int)(720 * scale)));
+        if (AppWindow.Presenter is OverlappedPresenter presenter)
+        {
+            // At 640 wide the cards stack; 720 high leaves the log a few rows below them.
+            presenter.PreferredMinimumWidth = (int)(640 * scale);
+            presenter.PreferredMinimumHeight = (int)(720 * scale);
+        }
+    }
+
+    internal void Attach(AppServices services)
+    {
+        _pages[StatusTag] = new StatusPage(services.Status);
+        _pages[DevicesTag] = new DevicesPage(services.Devices);
+        _pages[SettingsTag] = new SettingsPage(services.Settings);
+        foreach (var page in _pages.Values)
+        {
+            page.Visibility = Visibility.Collapsed;
+            Pages.Children.Add(page);
+        }
+
+        ShowPage(StatusTag);
+    }
+
+    /// <summary>Selects a page in the pane and shows it.</summary>
+    public void ShowPage(string tag)
+    {
+        var item = Navigation.MenuItems.Concat(Navigation.FooterMenuItems).OfType<NavigationViewItem>().First(i => (string)i.Tag == tag);
+        if (!ReferenceEquals(Navigation.SelectedItem, item))
+        {
+            Navigation.SelectedItem = item;
+        }
+
+        foreach (var (key, page) in _pages)
+        {
+            page.Visibility = key == tag ? Visibility.Visible : Visibility.Collapsed;
+        }
+    }
+
+    /// <summary>Shows the window again when a second launch was redirected here (FR-21).</summary>
+    public void BringToFront()
+    {
+        if (AppWindow.Presenter is OverlappedPresenter { State: OverlappedPresenterState.Minimized } presenter)
+        {
+            presenter.Restore();
+        }
+
+        Activate();
+        PInvoke.SetForegroundWindow(new HWND(Win32Interop.GetWindowFromWindowId(AppWindow.Id)));
+    }
+
+    private void OnSelectionChanged(NavigationView sender, NavigationViewSelectionChangedEventArgs args)
+    {
+        if (args.SelectedItem is NavigationViewItem { Tag: string tag })
+        {
+            ShowPage(tag);
+        }
+    }
+}

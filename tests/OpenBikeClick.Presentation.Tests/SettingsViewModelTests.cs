@@ -1,0 +1,83 @@
+using Microsoft.Extensions.Time.Testing;
+using OpenBikeClick.Core.Logging;
+using OpenBikeClick.Core.Runtime;
+using OpenBikeClick.Core.Settings;
+using OpenBikeClick.Core.Tests.TestSupport;
+
+namespace OpenBikeClick.Presentation.Tests;
+
+public sealed class SettingsViewModelTests
+{
+    private const string Folder = @"C:\Users\rider\AppData\Local\OpenBikeClick\logs";
+
+    private readonly FakeSettingsStore _store = new();
+    private readonly FakeTimeProvider _time = new();
+    private readonly RecordingActions _actions = new();
+    private readonly ActivityLog _log = new(new RecordingLogger());
+    private readonly List<ActivityEntry> _entries = [];
+
+    public SettingsViewModelTests()
+    {
+        _log.EntryAdded += (_, e) => _entries.Add(e);
+    }
+
+    [Fact]
+    public void Page_shows_the_saved_switch_the_log_folder_and_the_version()
+    {
+        var settings = Create(rawDump: true);
+
+        Assert.True(settings.RawDump);
+        Assert.True(_log.RawDump);
+        Assert.Equal(Folder, settings.LogFolder);
+        Assert.Equal("1.0.0", settings.Version);
+    }
+
+    [Fact]
+    public void Turning_the_raw_dump_on_saves_it_and_logs_the_next_notification()
+    {
+        var settings = Create(rawDump: false);
+        var changed = new List<string?>();
+        settings.PropertyChanged += (_, e) => changed.Add(e.PropertyName);
+
+        settings.RawDump = true;
+        _log.Handle(new RawTrafficEvent(DateTimeOffset.UnixEpoch, new Core.Controllers.RawTrafficRecord(DateTimeOffset.UnixEpoch, Core.Controllers.RawDirection.Notification, "00000002-19ca-4651-86e5-fa29dcdd09d1", [0x23])));
+
+        Assert.Equal(new AppSettings(null, RawDump: true), Assert.Single(_store.Saved));
+        Assert.Equal([nameof(SettingsViewModel.RawDump)], changed);
+        Assert.Contains(_entries, e => e.Event == "Raw");
+    }
+
+    [Fact]
+    public void Setting_the_same_value_saves_nothing()
+    {
+        var settings = Create(rawDump: false);
+
+        settings.RawDump = false;
+
+        Assert.Empty(_store.Saved);
+    }
+
+    [Fact]
+    public void Failed_save_is_logged_and_the_switch_still_applies()
+    {
+        var settings = Create(rawDump: false);
+        _store.SaveFailure = new IOException("disk full");
+
+        settings.RawDump = true;
+
+        Assert.True(settings.RawDump);
+        Assert.True(_log.RawDump);
+        Assert.Contains(_entries, e => e is { Kind: ActivityKind.Warning, Event: "Settings could not be saved", Details: "disk full" });
+    }
+
+    [Fact]
+    public void Open_log_folder_asks_the_shell()
+    {
+        Create(rawDump: false).OpenLogFolderCommand.Execute(null);
+
+        Assert.Equal([$"folder {Folder}"], _actions.Calls);
+    }
+
+    private SettingsViewModel Create(bool rawDump) =>
+        new(new SettingsService(_store, new AppSettings(null, rawDump), _log, _time), _log, Folder, "1.0.0", _actions);
+}

@@ -14,6 +14,9 @@ public sealed record ObcButtonState(byte Button, byte Value) : ObcMessage
 /// <summary>Device Status (<c>0x02</c>); a battery of <c>null</c> was sent as <c>0xFF</c> (unknown).</summary>
 public sealed record ObcDeviceStatus(int? BatteryPercent, bool Connected) : ObcMessage;
 
+/// <summary>Keep-alive (<c>0x00</c>), one byte from the client; this app reads and ignores it.</summary>
+public sealed record ObcKeepAlive : ObcMessage;
+
 /// <summary>Haptic feedback request (<c>0x03</c>); this app reads and ignores it.</summary>
 public sealed record ObcHaptic(byte Pattern, byte Duration, byte Intensity) : ObcMessage;
 

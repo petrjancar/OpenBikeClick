@@ -1,0 +1,50 @@
+# settings Specification
+
+## Purpose
+
+Stores the few things the app must remember between runs (the chosen controller and the raw dump switch) in a JSON file in the user's local app data, with safe defaults when the file is missing or damaged.
+
+## Requirements
+
+### Requirement: Settings file location
+The system SHALL store its settings as JSON in `%LocalAppData%\OpenBikeClick\settings.json` and SHALL NOT use package-only storage (FR-25). It SHALL create the folder when it does not exist.
+
+#### Scenario: First run
+- **WHEN** the app starts and `%LocalAppData%\OpenBikeClick` does not exist
+- **THEN** the folder is created when the settings are first saved
+
+### Requirement: Remembered controller
+The settings SHALL hold the chosen controller's Bluetooth address, model and display name (FR-9). Choosing a controller SHALL save it; forgetting it SHALL remove it.
+
+#### Scenario: Controller chosen
+- **WHEN** the user connects to a right-hand Click V2 from the device list
+- **THEN** its address, model and name are saved, and the next start reconnects to it
+
+#### Scenario: Controller forgotten
+- **WHEN** the user forgets the remembered controller
+- **THEN** no controller is saved, and the next start connects to none
+
+### Requirement: Raw dump switch
+The settings SHALL hold the raw BLE dump switch, off by default. A change SHALL be saved at once and SHALL take effect without restarting the app.
+
+#### Scenario: Switch turned on
+- **WHEN** the user turns the raw BLE dump on
+- **THEN** the setting is saved and the next notification from the controller is logged as hex
+
+### Requirement: Missing or damaged settings file
+When the settings file is missing, empty or not valid JSON, the system SHALL start with defaults (no controller, raw dump off), log a warning for a damaged file, and SHALL NOT crash. Unknown fields SHALL be ignored.
+
+#### Scenario: Damaged file
+- **WHEN** the app starts and `settings.json` holds text that is not valid JSON
+- **THEN** the app starts with no remembered controller and the raw dump off, and the log records that the settings file could not be read
+
+#### Scenario: Remembered controller is not supported
+- **WHEN** the settings name a controller that is not a right-hand Click V2
+- **THEN** the system treats it as no remembered controller
+
+### Requirement: Safe writes
+Saving the settings SHALL replace the file as a whole, so that a crash or power loss while saving leaves either the old or the new settings, never a partial file.
+
+#### Scenario: Save interrupted
+- **WHEN** saving is interrupted before it completes
+- **THEN** the next start reads the previous settings

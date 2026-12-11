@@ -13,6 +13,8 @@ The approval covers the layout, content, states, wording and theme. It does not 
 
 Layout A: one window with a navigation pane on the left, holding Status, Devices and Settings. The window opens at 960 × 640. At the minimum width of 640 the pane shows icons only and the status cards stack.
 
+App icon: concept C, "Click and signal" (a button sending a wireless press), on the canvas's App icon page. Concepts A and B were not chosen.
+
 WinUI controls: Mica backdrop, NavigationView, cards as Borders, InfoBar for every error and warning, ListView, Button, ToggleSwitch, ProgressRing, HyperlinkButton. Segoe UI Variable, Windows accent colour. The theme follows Windows.
 
 The status page shows:
@@ -56,9 +58,14 @@ Error and warning texts are the spec's error table word for word. These texts we
 - **S3 Controller asleep:** "Asleep", "Press any button on it to wake it."
 - **S7 No saved device:** "Choose your Zwift Click V2 (right unit) to start." with a "Choose controller" button.
 - **S8 Press without MyWhoosh:** log rows read "Dropped: MyWhoosh not connected".
-- **S11 Firewall hint:** "MyWhoosh has not connected yet. If MyWhoosh is open, check that Windows Firewall allows OpenBikeClick on private networks." When the hint appears is decided in milestone 4.
+- **S11 Firewall hint:** "MyWhoosh has not connected yet. If MyWhoosh's search for OpenBikeControl devices doesn't find OpenBikeClick, check that Windows Firewall allows OpenBikeClick on private networks." When the hint appears is decided in milestone 4.
 - **L3 Device list, empty:** "No controllers found yet", "Press any button on your Zwift Click V2 to wake it. It shows up here within a few seconds."
 - **Device list:** "Only the right-hand Zwift Click V2 is listed. Connect it here only: do not pair it in Windows, MyWhoosh, Zwift or Zwift Companion."
+
+Changed after approval, with the developer's approval on 11 December 2026, once the MyWhoosh check (winui-app task 9.5) showed that MyWhoosh does not connect by itself: the user has to search for OpenBikeControl devices on its pairing screen and accept OpenBikeClick.
+
+- **MyWhoosh card, waiting:** "On MyWhoosh's pairing screen, search for OpenBikeControl devices and accept OpenBikeClick." It said "Open MyWhoosh on this PC. It finds OpenBikeClick by itself."
+- **S11 Firewall hint:** the second sentence began "If MyWhoosh is open, check…".
 
 The following are placeholders, filled in by the app:
 

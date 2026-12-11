@@ -13,29 +13,20 @@ namespace OpenBikeClick.Core.Controllers.WinRt;
 public sealed class WinRtControllerTransport : IControllerTransport, IDisposable
 {
     private readonly BluetoothLEAdvertisementWatcher _watcher = new() { ScanningMode = BluetoothLEScanningMode.Active };
+    private readonly ScanSwitch _scans;
 
     public WinRtControllerTransport()
     {
+        _scans = new ScanSwitch(new Watcher(_watcher));
         _watcher.Received += OnReceived;
+        _watcher.Stopped += OnStopped;
     }
 
     public event EventHandler<RawAdvertisement>? AdvertisementReceived;
 
-    public void StartScanning()
-    {
-        if (_watcher.Status != BluetoothLEAdvertisementWatcherStatus.Started)
-        {
-            _watcher.Start();
-        }
-    }
+    public void StartScanning() => _scans.Start();
 
-    public void StopScanning()
-    {
-        if (_watcher.Status == BluetoothLEAdvertisementWatcherStatus.Started)
-        {
-            _watcher.Stop();
-        }
-    }
+    public void StopScanning() => _scans.Stop();
 
     public async Task<IControllerConnection> ConnectAsync(ulong address, CancellationToken cancellationToken)
     {
@@ -48,8 +39,12 @@ public sealed class WinRtControllerTransport : IControllerTransport, IDisposable
     public void Dispose()
     {
         _watcher.Received -= OnReceived;
-        StopScanning();
+        _watcher.Stopped -= OnStopped;
+        _scans.Clear();
     }
+
+    private void OnStopped(BluetoothLEAdvertisementWatcher sender, BluetoothLEAdvertisementWatcherStoppedEventArgs args) =>
+        _scans.OnWatcherStopped(args.Error != BluetoothError.Success);
 
     private void OnReceived(BluetoothLEAdvertisementWatcher sender, BluetoothLEAdvertisementReceivedEventArgs args)
     {
@@ -63,5 +58,19 @@ public sealed class WinRtControllerTransport : IControllerTransport, IDisposable
 
         var name = string.IsNullOrEmpty(args.Advertisement.LocalName) ? null : args.Advertisement.LocalName;
         AdvertisementReceived?.Invoke(this, new RawAdvertisement(args.BluetoothAddress, args.RawSignalStrengthInDBm, name, sections));
+    }
+
+    private sealed class Watcher(BluetoothLEAdvertisementWatcher watcher) : IScanWatcher
+    {
+        public WatcherState State => watcher.Status switch
+        {
+            BluetoothLEAdvertisementWatcherStatus.Started => WatcherState.Started,
+            BluetoothLEAdvertisementWatcherStatus.Stopping => WatcherState.Stopping,
+            _ => WatcherState.Stopped,
+        };
+
+        public void Start() => watcher.Start();
+
+        public void Stop() => watcher.Stop();
     }
 }

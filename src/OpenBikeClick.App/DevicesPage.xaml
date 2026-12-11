@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="utf-8"?>
+<UserControl
+    x:Class="OpenBikeClick.App.DevicesPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:local="using:OpenBikeClick.App"
+    xmlns:vm="using:OpenBikeClick.Presentation">
+    <ScrollViewer>
+        <StackPanel Padding="24,16,24,24" Spacing="12">
+            <TextBlock Style="{StaticResource TitleTextBlockStyle}" Text="Devices" />
+            <StackPanel Orientation="Horizontal" Spacing="12">
+                <Button Command="{x:Bind ViewModel.ScanCommand}" Content="Scan" Style="{StaticResource AccentButtonStyle}" />
+                <ProgressRing Width="20" Height="20" IsActive="{x:Bind ViewModel.IsScanning, Mode=OneWay}" />
+                <TextBlock VerticalAlignment="Center" Text="Scanning for controllers…" Visibility="{x:Bind local:Ui.Visible(ViewModel.IsScanning), Mode=OneWay}" />
+            </StackPanel>
+
+            <ItemsControl ItemsSource="{x:Bind ViewModel.Items}">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="vm:DeviceItem">
+                        <Grid
+                            Margin="0,0,0,8"
+                            Padding="16,12"
+                            Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+                            BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                            BorderThickness="1"
+                            ColumnSpacing="16"
+                            CornerRadius="8">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Spacing="2">
+                                <StackPanel Orientation="Horizontal" Spacing="8">
+                                    <TextBlock Style="{StaticResource BodyStrongTextBlockStyle}" Text="{x:Bind Title}" />
+                                    <TextBlock Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}" Text="Saved" Visibility="{x:Bind local:Ui.Visible(IsSaved), Mode=OneWay}" />
+                                    <TextBlock Foreground="{ThemeResource TextFillColorSecondaryBrush}" Text="Connecting…" Visibility="{x:Bind local:Ui.Visible(IsConnecting), Mode=OneWay}" />
+                                    <TextBlock Foreground="{ThemeResource SystemFillColorSuccessBrush}" Text="Connected" Visibility="{x:Bind local:Ui.Visible(IsConnected), Mode=OneWay}" />
+                                </StackPanel>
+                                <StackPanel Orientation="Horizontal" Spacing="12">
+                                    <TextBlock Foreground="{ThemeResource TextFillColorSecondaryBrush}" IsTextSelectionEnabled="True" Text="{x:Bind AddressText}" />
+                                    <TextBlock Foreground="{ThemeResource TextFillColorSecondaryBrush}" Text="{x:Bind RssiText, Mode=OneWay}" />
+                                </StackPanel>
+                            </StackPanel>
+                            <StackPanel Grid.Column="1" VerticalAlignment="Center" Orientation="Horizontal" Spacing="8">
+                                <Button Click="OnConnect" Content="Connect" Tag="{x:Bind}" Visibility="{x:Bind local:Ui.Visible(CanConnect), Mode=OneWay}" />
+                                <Button Click="OnForget" Content="Forget" Tag="{x:Bind}" Visibility="{x:Bind local:Ui.Visible(IsSaved), Mode=OneWay}" />
+                            </StackPanel>
+                        </Grid>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+
+            <Border
+                Padding="24"
+                Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+                BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                BorderThickness="1"
+                CornerRadius="8"
+                Visibility="{x:Bind local:Ui.Visible(ViewModel.IsEmpty), Mode=OneWay}">
+                <StackPanel Spacing="6">
+                    <TextBlock Style="{StaticResource BodyStrongTextBlockStyle}" Text="{x:Bind EmptyTitle}" />
+                    <TextBlock Text="{x:Bind EmptyMessage}" TextWrapping="Wrap" />
+                </StackPanel>
+            </Border>
+
+            <TextBlock Foreground="{ThemeResource TextFillColorSecondaryBrush}" Text="{x:Bind PairingHint}" TextWrapping="Wrap" />
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

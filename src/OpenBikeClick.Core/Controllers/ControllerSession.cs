@@ -44,6 +44,12 @@ public sealed class ControllerSessionOptions
 
     public TimeSpan HandshakeTimeout { get; init; } = TimeSpan.FromSeconds(5);
 
+    /// <summary>
+    /// How long discovery, subscribing, reading and the handshake may take together. A Bluetooth call on a link that
+    /// dropped may never return, so the setup is abandoned after this long, or at once when the link drops.
+    /// </summary>
+    public TimeSpan SetupTimeout { get; init; } = TimeSpan.FromSeconds(15);
+
     /// <summary>How long to wait for a fresh advertisement before connecting.</summary>
     public TimeSpan AdvertisementTimeout { get; init; } = TimeSpan.FromSeconds(30);
 
@@ -57,7 +63,7 @@ public sealed class ControllerSessionOptions
 /// <summary>
 /// One controller connection at a time (FR-8): waits for a fresh advertisement, connects, discovers
 /// services, subscribes, reads battery and firmware revision, performs the handshake and turns
-/// messages into button events. It does not reconnect; a dropped link is reported.
+/// messages into button events. A dropped link is reported; <see cref="ControllerSupervisor"/> reconnects.
 /// </summary>
 /// <remarks>Events may be raised on background threads.</remarks>
 public sealed class ControllerSession(IControllerTransport transport, TimeProvider timeProvider, ControllerSessionOptions? options = null)
@@ -76,6 +82,7 @@ public sealed class ControllerSession(IControllerTransport transport, TimeProvid
 
     private IControllerConnection? _connection;
     private TaskCompletionSource<bool> _handshakeReply = NewCompletionSource();
+    private TaskCompletionSource<bool> _closed = NewCompletionSource();
     private ITimer? _idleTimer;
     private ControllerSessionState _state;
     private int? _batteryPercent;
@@ -196,6 +203,7 @@ public sealed class ControllerSession(IControllerTransport transport, TimeProvid
             _detector.Reset();
             _handshakeBytes.Clear();
             _handshakeReply = NewCompletionSource();
+            _closed = NewCompletionSource();
         }
 
         connection.ValueChanged += OnValueChanged;
@@ -207,15 +215,7 @@ public sealed class ControllerSession(IControllerTransport transport, TimeProvid
             FastLinkGranted = TryRequestFastLink(connection);
         }
 
-        try
-        {
-            return await SetUpAsync(connection, cancellationToken).ConfigureAwait(false);
-        }
-        catch (OperationCanceledException)
-        {
-            await CloseAsync(connection, linkDropped: false).ConfigureAwait(false);
-            throw;
-        }
+        return await SetUpBoundedAsync(connection, cancellationToken).ConfigureAwait(false);
     }
 
     /// <summary>Closes the current connection, if any, without reporting a link drop.</summary>
@@ -257,6 +257,56 @@ public sealed class ControllerSession(IControllerTransport transport, TimeProvid
 
     private static ConnectResult ConnectFailed() => new(ConnectOutcome.ConnectFailed, ConnectFailedMessage, []);
 
+    /// <summary>
+    /// Runs the setup, but stops waiting for it when the link drops, the setup timeout passes or the caller cancels:
+    /// a WinRT call on a closed link may never return (found after Windows resumed, task 9.3).
+    /// </summary>
+    private async Task<ConnectResult> SetUpBoundedAsync(IControllerConnection connection, CancellationToken cancellationToken)
+    {
+        Task<bool> closed;
+        lock (_gate)
+        {
+            closed = _closed.Task;
+        }
+
+        var abandon = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+        using var limitCancel = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+        var setup = SetUpAsync(connection, abandon.Token);
+        var limit = Task.Delay(_options.SetupTimeout, timeProvider, limitCancel.Token);
+        var first = await Task.WhenAny(setup, closed, limit).ConfigureAwait(false);
+        await limitCancel.CancelAsync().ConfigureAwait(false);
+
+        if (first == setup)
+        {
+            abandon.Dispose();
+            try
+            {
+                return await setup.ConfigureAwait(false);
+            }
+            catch (OperationCanceledException)
+            {
+                await CloseAsync(connection, linkDropped: false).ConfigureAwait(false);
+                throw;
+            }
+        }
+
+        // Leave the hanging call behind; it ends on its own, if ever, and changes nothing then.
+        await abandon.CancelAsync().ConfigureAwait(false);
+        _ = setup.ContinueWith(
+            task =>
+            {
+                _ = task.Exception;
+                abandon.Dispose();
+            },
+            CancellationToken.None,
+            TaskContinuationOptions.ExecuteSynchronously,
+            TaskScheduler.Default);
+
+        await CloseAsync(connection, linkDropped: false).ConfigureAwait(false);
+        cancellationToken.ThrowIfCancellationRequested();
+        return ConnectFailed();
+    }
+
     private async Task<ConnectResult> SetUpAsync(IControllerConnection connection, CancellationToken cancellationToken)
     {
         try
@@ -278,6 +328,8 @@ public sealed class ControllerSession(IControllerTransport transport, TimeProvid
 
         await ReadDeviceInformationAsync(connection, cancellationToken).ConfigureAwait(false);
 
+        // An abandoned setup stops here rather than change the state of the next connect.
+        cancellationToken.ThrowIfCancellationRequested();
         SetState(ControllerSessionState.Handshaking);
         var answered = await HandshakeAsync(connection, cancellationToken).ConfigureAwait(false);
 
@@ -574,6 +626,7 @@ public sealed class ControllerSession(IControllerTransport transport, TimeProvid
             _idleTimer?.Dispose();
             _idleTimer = null;
             _handshakeReply.TrySetResult(false);
+            _closed.TrySetResult(true);
         }
 
         connection.ValueChanged -= OnValueChanged;

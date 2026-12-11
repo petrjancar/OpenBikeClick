@@ -1,0 +1,125 @@
+# Spec Delta
+
+## Purpose
+
+The app's single window: it shows the controller and MyWhoosh state, the live log, every error and warning in plain words with the next step, the device list and the settings, following the design approved in milestone 3.
+
+## ADDED Requirements
+
+### Requirement: One window following the approved design
+The app SHALL show one WinUI 3 window in native Fluent design with a Mica backdrop and English text, laid out as the design approved in milestone 3 (`docs/ui-design/README.md`): a navigation pane with Status, Devices and Settings (FR-22). Any deviation from that design SHALL need the developer's approval.
+
+#### Scenario: App starts
+- **WHEN** the app starts
+- **THEN** one window opens on the Status page, with Status, Devices and Settings in the navigation pane
+
+#### Scenario: Narrow window
+- **WHEN** the user makes the window 640 pixels wide
+- **THEN** the navigation pane shows icons only and the Controller and MyWhoosh cards stack
+
+### Requirement: Closing the window exits the app
+Closing the window SHALL stop the controller link, withdraw the advertisement, stop the OBC server and end the process (FR-22).
+
+#### Scenario: Window closed
+- **WHEN** the user closes the window while the controller and MyWhoosh are connected
+- **THEN** the process ends, and MyWhoosh sees the connection closed
+
+### Requirement: Single instance
+Only one instance of the app SHALL run. A second launch SHALL bring the first window to the front and exit without starting a second server (FR-21).
+
+#### Scenario: Second launch
+- **WHEN** the app is running and the user starts it again
+- **THEN** the first window is activated and no second process keeps running (test scenario 11)
+
+### Requirement: Controller card
+The Status page SHALL show the controller's state: connected, connecting, asleep, not connected, no controller chosen, or unavailable. It SHALL also show its name and model, battery level and address when known (FR-23).
+
+#### Scenario: Riding
+- **WHEN** the controller is connected with 80 % battery
+- **THEN** the card shows "Connected", "Zwift Click V2 · right unit", "Battery 80 %" and the address
+
+#### Scenario: Controller asleep
+- **WHEN** the controller dropped the link after being idle
+- **THEN** the card shows "Asleep" and "Press any button on it to wake it."
+
+#### Scenario: No controller chosen
+- **WHEN** no controller is remembered
+- **THEN** the card shows "No controller", "Choose your Zwift Click V2 (right unit) to start." and a "Choose controller" button that opens the Devices page
+
+### Requirement: MyWhoosh card
+The Status page SHALL show whether a client is connected or the app is waiting for MyWhoosh, the client's app ID and version once its App Info arrives, and the advertised name and the actual port (FR-23).
+
+#### Scenario: MyWhoosh connected
+- **WHEN** a client is connected and has sent App Info
+- **THEN** the card shows "Connected", its app ID and version, and "Advertised as OpenBikeClick · port" with the actual port
+
+#### Scenario: Waiting for MyWhoosh
+- **WHEN** no client is connected
+- **THEN** the card shows "Waiting for MyWhoosh" and the advertised name and port
+
+### Requirement: Live log on the Status page
+The Status page SHALL show the live log, newest first, with time, event, details and, for each button message sent, its latency (FR-23). A press dropped because no client is connected SHALL read "Dropped: MyWhoosh not connected".
+
+#### Scenario: Shift shown with latency
+- **WHEN** the rider presses Y with MyWhoosh connected
+- **THEN** the log shows "Y pressed → shift up", "Sent" and the latency in milliseconds
+
+#### Scenario: Press without MyWhoosh
+- **WHEN** the rider presses B with no client connected
+- **THEN** the log shows the press with "Dropped: MyWhoosh not connected" (test scenario 5)
+
+### Requirement: Error and warning messages
+Each error and warning SHALL be shown as a message bar at the top of the Status page, in the spec's exact words, until its cause is gone. Errors come before warnings. The messages are "No Bluetooth adapter found", "Bluetooth is off", the connect failure, "Controller handshake failed", "Port X is in use" and "MyWhoosh did not report shift support".
+
+#### Scenario: Bluetooth off
+- **WHEN** Bluetooth is turned off
+- **THEN** the message bar shows "Bluetooth is off" with a link that opens the Bluetooth page of Windows Settings
+
+#### Scenario: Connect failed
+- **WHEN** connecting to the controller fails
+- **THEN** the message bar shows "Could not connect; make sure the controller is not paired in another app" with a "Try again" action
+
+#### Scenario: Two messages at once
+- **WHEN** Bluetooth is off and the preferred port was in use
+- **THEN** both message bars are shown, "Bluetooth is off" first
+
+#### Scenario: Cause gone
+- **WHEN** Bluetooth is turned on again
+- **THEN** the "Bluetooth is off" message bar disappears
+
+### Requirement: Firewall hint
+When the server has been advertising for 2 minutes without any client connecting, the Status page SHALL show the hint to check that Windows Firewall allows OpenBikeClick on private networks. The hint SHALL disappear when a client connects.
+
+#### Scenario: No client after 2 minutes
+- **WHEN** the server has advertised for 2 minutes and no client has connected
+- **THEN** the hint "MyWhoosh has not connected yet. If MyWhoosh's search for OpenBikeControl devices doesn't find OpenBikeClick, check that Windows Firewall allows OpenBikeClick on private networks." is shown
+
+#### Scenario: Client connects
+- **WHEN** a client connects while the hint is shown
+- **THEN** the hint disappears
+
+### Requirement: Device list
+The Devices page SHALL list the right-hand Click V2 units found by a scan, mark the remembered one, and offer Scan, Connect and Forget (FR-24). It SHALL never list a left-hand Click V2 or another controller. It SHALL say that the controller must not be paired in another app (FR-13).
+
+#### Scenario: Scan finds controllers
+- **WHEN** the user scans and two right-hand Click V2 units advertise
+- **THEN** both are listed with their addresses, the remembered one marked "Saved", each with a Connect action (test scenario 1)
+
+#### Scenario: Left-hand unit present
+- **WHEN** a left-hand Click V2 advertises during a scan
+- **THEN** it is not listed (test scenario 3)
+
+#### Scenario: Connect another controller
+- **WHEN** the user connects a listed controller while another is connected
+- **THEN** the first is disconnected, the new one is connected and remembered (FR-8)
+
+#### Scenario: Nothing found
+- **WHEN** a scan has found no right-hand Click V2
+- **THEN** the page shows "No controllers found yet" and "Press any button on your Zwift Click V2 to wake it. It shows up here within a few seconds."
+
+### Requirement: Settings page
+The Settings page SHALL offer the raw BLE dump switch, show the log folder path as text, and show the app version.
+
+#### Scenario: Settings page opened
+- **WHEN** the user opens the Settings page
+- **THEN** it shows the raw BLE dump switch in its saved state, the log folder path and the app version

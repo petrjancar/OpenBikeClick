@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- View models and UI-side state, without any WinUI reference, so they can be unit-tested (design D1, D8). -->
+  <PropertyGroup>
+    <RootNamespace>OpenBikeClick.Presentation</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="CommunityToolkit.Mvvm" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\OpenBikeClick.Core\OpenBikeClick.Core.csproj" />
+  </ItemGroup>
+
+</Project>

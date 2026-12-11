@@ -352,6 +352,82 @@ public sealed class ControllerSessionTests : IAsyncDisposable
     }
 
     [Fact]
+    public async Task Link_drop_while_a_setup_call_hangs_fails_the_connect()
+    {
+        // Regression (9.3): after Windows resumed, the link dropped during service discovery, the WinRT call never
+        // returned, and the connect never finished, so the controller was never reconnected.
+        var connection = _transport.AddConnection(FakeTransport.RightClick);
+        connection.DiscoveryGate = new TaskCompletionSource<IReadOnlyList<GattServiceInfo>>();
+        var session = CreateSession();
+
+        var connecting = session.ConnectAsync(FakeTransport.RightClick, TestContext.Current.CancellationToken);
+        await connection.DiscoveryStarted.Task.WaitAsync(TimeSpan.FromSeconds(10), TestContext.Current.CancellationToken);
+        connection.Drop();
+        var result = await connecting.WaitAsync(TimeSpan.FromSeconds(10), TestContext.Current.CancellationToken);
+
+        Assert.Equal(ConnectOutcome.ConnectFailed, result.Outcome);
+        Assert.Equal(ControllerSessionState.Disconnected, session.State);
+        Assert.Single(_disconnects);
+        Assert.True(connection.Disposed);
+    }
+
+    [Fact]
+    public async Task Setup_that_never_finishes_fails_after_the_setup_timeout()
+    {
+        var connection = _transport.AddConnection(FakeTransport.RightClick);
+        connection.DiscoveryGate = new TaskCompletionSource<IReadOnlyList<GattServiceInfo>>();
+        var session = CreateSession();
+
+        var connecting = session.ConnectAsync(FakeTransport.RightClick, TestContext.Current.CancellationToken);
+        await connection.DiscoveryStarted.Task.WaitAsync(TimeSpan.FromSeconds(10), TestContext.Current.CancellationToken);
+        _time.Advance(TimeSpan.FromSeconds(14));
+        Assert.False(connecting.IsCompleted);
+        _time.Advance(TimeSpan.FromSeconds(1));
+        var result = await connecting.WaitAsync(TimeSpan.FromSeconds(10), TestContext.Current.CancellationToken);
+
+        Assert.Equal(ConnectOutcome.ConnectFailed, result.Outcome);
+        Assert.Empty(_disconnects);
+        Assert.True(connection.Disposed);
+    }
+
+    [Fact]
+    public async Task Cancel_while_a_setup_call_hangs_ends_the_connect()
+    {
+        var connection = _transport.AddConnection(FakeTransport.RightClick);
+        connection.DiscoveryGate = new TaskCompletionSource<IReadOnlyList<GattServiceInfo>>();
+        var session = CreateSession();
+        using var cancel = new CancellationTokenSource();
+
+        var connecting = session.ConnectAsync(FakeTransport.RightClick, cancel.Token);
+        await connection.DiscoveryStarted.Task.WaitAsync(TimeSpan.FromSeconds(10), TestContext.Current.CancellationToken);
+        await cancel.CancelAsync();
+
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => connecting.WaitAsync(TimeSpan.FromSeconds(10), TestContext.Current.CancellationToken));
+        Assert.True(connection.Disposed);
+    }
+
+    [Fact]
+    public async Task Late_end_of_an_abandoned_setup_does_not_change_the_state()
+    {
+        var connection = _transport.AddConnection(FakeTransport.RightClick);
+        var gate = new TaskCompletionSource<IReadOnlyList<GattServiceInfo>>();
+        connection.DiscoveryGate = gate;
+        var session = CreateSession();
+        var connecting = session.ConnectAsync(FakeTransport.RightClick, TestContext.Current.CancellationToken);
+        await connection.DiscoveryStarted.Task.WaitAsync(TimeSpan.FromSeconds(10), TestContext.Current.CancellationToken);
+        connection.Drop();
+        await connecting.WaitAsync(TimeSpan.FromSeconds(10), TestContext.Current.CancellationToken);
+        var states = new List<ControllerSessionState>();
+        session.StateChanged += (_, s) => states.Add(s);
+
+        gate.SetResult(FakeConnection.ClickV2Services);
+        await Task.Delay(100, TestContext.Current.CancellationToken);
+
+        Assert.Empty(states);
+        Assert.Equal(ControllerSessionState.Disconnected, session.State);
+    }
+
+    [Fact]
     public async Task Connecting_another_controller_disconnects_the_first_one_first()
     {
         var first = _transport.AddConnection(FakeTransport.RightClick);
