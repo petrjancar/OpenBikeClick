@@ -99,7 +99,7 @@
   - message bars in order (errors, then warnings, then the firewall hint), each with the approved wording and actions (Open Bluetooth settings, Try again, Choose controller).
 
   Add tests with a fake runtime for every scenario of the status-ui requirements "Controller card", "MyWhoosh card", "Live log on the Status page", "Error and warning messages" and "Firewall hint", and for the bounded list. Verify the tests pass.
-- [ ] 7.2 Add `DevicesViewModel` and `SettingsViewModel`.
+- [x] 7.2 Add `DevicesViewModel` and `SettingsViewModel`.
   - `DevicesViewModel`: a 30 s Scan, the list of supported controllers only, the Saved mark, Connect (saves and retargets) and Forget (clears and stops).
   - `SettingsViewModel`: the raw dump switch (saved at once and applied live), the log folder path and the version.
 
