@@ -48,7 +48,7 @@
 
 ## 6. OBC client and integration tests (design D10, D12; spec obc-server)
 
-- [ ] 6.1 Add `Obc/ObcClient` (endpoint from host and port or from `IServiceBrowser`; App Info on connect; server-to-client reader; message events with timestamps; 1 s retry after a drop or refusal, using `TimeProvider`) and `Obc/PressPairCounter`. Add unit tests for the counter (complete pairs, press while pressed, release without press) and for the client against the in-memory listener (App Info sent first, messages reported, retry after a drop). Verify the tests pass.
+- [x] 6.1 Add `Obc/ObcClient` (endpoint from host and port or from `IServiceBrowser`; App Info on connect; server-to-client reader; message events with timestamps; 1 s retry after a drop or refusal, using `TimeProvider`) and `Obc/PressPairCounter`. Add unit tests for the counter (complete pairs, press while pressed, release without press) and for the client against the in-memory listener (App Info sent first, messages reported, retry after a drop). Verify the tests pass.
 - [ ] 6.2 Add the first integration tests over loopback, with the real `TcpObcListener`, the recording advertiser, the fake controller transport and `ObcClient`, covering:
   - Y and B messages;
   - A, Z and + sending nothing;

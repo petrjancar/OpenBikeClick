@@ -173,3 +173,37 @@ internal sealed class EventRecorder<T>
 
     public bool TryNext(out T value) => _events.Reader.TryRead(out value!);
 }
+
+/// <summary>Hands the client in-memory connections, or refuses; the test plays the server on each connection.</summary>
+internal sealed class FakeObcConnector : IObcConnector
+{
+    private readonly Channel<(string Host, int Port)> _attempts = Channel.CreateUnbounded<(string Host, int Port)>();
+
+    /// <summary>Outcomes for the next attempts, in order; when empty, attempts are refused.</summary>
+    public Queue<FakeObcConnection?> Outcomes { get; } = new();
+
+    public async Task<(string Host, int Port)> NextAttemptAsync() =>
+        await _attempts.Reader.ReadAsync(TestContext.Current.CancellationToken).AsTask().WaitAsync(TimeSpan.FromSeconds(5), TestContext.Current.CancellationToken);
+
+    public ValueTask<IObcConnection> ConnectAsync(string host, int port, CancellationToken cancellationToken)
+    {
+        _attempts.Writer.TryWrite((host, port));
+        return Outcomes.TryDequeue(out var connection) && connection is not null
+            ? ValueTask.FromResult<IObcConnection>(connection)
+            : ValueTask.FromException<IObcConnection>(new IOException("connection refused"));
+    }
+}
+
+/// <summary>Returns a fixed list of services.</summary>
+internal sealed class FakeServiceBrowser : IServiceBrowser
+{
+    public List<DiscoveredService> Services { get; } = [];
+
+    public List<(string ServiceType, TimeSpan Duration)> Browses { get; } = [];
+
+    public Task<IReadOnlyList<DiscoveredService>> BrowseAsync(string serviceType, TimeSpan duration, CancellationToken cancellationToken)
+    {
+        Browses.Add((serviceType, duration));
+        return Task.FromResult<IReadOnlyList<DiscoveredService>>([.. Services]);
+    }
+}
