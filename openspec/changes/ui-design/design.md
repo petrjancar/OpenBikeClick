@@ -78,7 +78,9 @@ Only what the spec names: the raw BLE dump switch (Logging section). The log fol
 
 ### D6. Recording the approved design
 
-After approval, every frame is exported as a PNG to `docs/ui-design/`, named by id and theme (`S1-riding-light.png`, `S1-riding-dark.png`). `docs/ui-design/README.md` holds the artifact link, the approved version id, the approval date, and an index of frames. `docs/poc-spec.md` gets one line under milestone 3 pointing there. Milestone 4's proposal cites the README.
+After approval, every frame is to be exported as a PNG to `docs/ui-design/`, one file per frame named after its artboard (`S01-riding.png`), each showing the light theme on the left and the dark theme on the right, as the frames are drawn (D1). `docs/ui-design/README.md` holds the artifact link, the approved version id, the approval date, and an index of frames. `docs/poc-spec.md` gets one line under milestone 3 pointing there. Milestone 4's proposal cites the README.
+
+Done on 11 December 2026 without the PNG exports: the developer skipped them, so the README and the artifact link are the record.
 
 ## Risks / Trade-offs
 

@@ -1,0 +1,69 @@
+# Approved UI design (milestone 3)
+
+This is the approved design of the OpenBikeClick window. The WinUI app in milestone 4 follows it (FR-22).
+
+- **Artifact:** [OpenBikeClick UI](https://claude.ai/artifact/4GjNqZsXBpPrqmzkTcmiYK). The link opens only for the developer. No PNG exports were made; this README and the artifact are the record.
+- **Approved version:** `1796980859-1ca9`
+- **Approved on:** 2026-12-11, by the developer
+- **Change:** `openspec/changes/ui-design` (archived under `openspec/changes/archive/`)
+
+The approval covers the layout, content, states, wording and theme. It does not ask for pixel parity: the app uses the stock WinUI 3 controls named below, at their own sizes and spacing.
+
+## Layout
+
+Layout A: one window with a navigation pane on the left, holding Status, Devices and Settings. The window opens at 960 × 640. At the minimum width of 640 the pane shows icons only and the status cards stack.
+
+WinUI controls: Mica backdrop, NavigationView, cards as Borders, InfoBar for every error and warning, ListView, Button, ToggleSwitch, ProgressRing, HyperlinkButton. Segoe UI Variable, Windows accent colour. The theme follows Windows.
+
+The status page shows:
+
+- a Controller card: state, unit, battery, address;
+- a MyWhoosh card: state, app ID and version, the advertised name and port;
+- a log: time, event, details and latency, newest first. Shifts and connection events both appear in it.
+
+Several messages at once stack as InfoBars, errors first.
+
+## Frames
+
+Every frame is drawn in the light theme and the dark theme, side by side. The artboard names are the canvas names.
+
+| Id | State | Artboard |
+|---|---|---|
+| S1 | Riding | `S01-riding` |
+| S1 | Riding, at the minimum width (640) | `S01n-riding-narrow` |
+| S2 | Startup | `S02-startup` |
+| S3 | Controller asleep | `S03-asleep` |
+| S4 | Controller connecting | `S04-connecting` |
+| S5 | Handshake failed | `S05-handshake-failed` |
+| S6 | Connect failed | `S06-connect-failed` |
+| S7 | No saved device | `S07-no-saved-device` |
+| S8 | Press without MyWhoosh | `S08-press-without-mywhoosh` |
+| S9 | MyWhoosh did not report shift support | `S09-no-shift-support` |
+| S10 | Port in use | `S10-port-in-use` |
+| S11 | Firewall hint | `S11-firewall-hint` |
+| S12 | No Bluetooth adapter | `S12-no-adapter` |
+| S13 | Bluetooth off | `S13-bluetooth-off` |
+| S14 | Two messages at once | `S14-two-messages` |
+| L1 | Device list, scanning | `L1-scanning` |
+| L2 | Device list, connected | `L2-connected` |
+| L3 | Device list, empty | `L3-empty` |
+| T1 | Settings | `T1-settings` |
+
+## Wording
+
+Error and warning texts are the spec's error table word for word. These texts were proposed in the design and approved with it:
+
+- **S3 Controller asleep:** "Asleep", "Press any button on it to wake it."
+- **S7 No saved device:** "Choose your Zwift Click V2 (right unit) to start." with a "Choose controller" button.
+- **S8 Press without MyWhoosh:** log rows read "Dropped: MyWhoosh not connected".
+- **S11 Firewall hint:** "MyWhoosh has not connected yet. If MyWhoosh is open, check that Windows Firewall allows OpenBikeClick on private networks." When the hint appears is decided in milestone 4.
+- **L3 Device list, empty:** "No controllers found yet", "Press any button on your Zwift Click V2 to wake it. It shows up here within a few seconds."
+- **Device list:** "Only the right-hand Zwift Click V2 is listed. Connect it here only: do not pair it in Windows, MyWhoosh, Zwift or Zwift Companion."
+
+The following are placeholders, filled in by the app:
+
+- `[App ID]` and `[x.y.z]` on the MyWhoosh card;
+- the button IDs in S9;
+- the version on the Settings page.
+
+The controller addresses and times in the frames are made up.
