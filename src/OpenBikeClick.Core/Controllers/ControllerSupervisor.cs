@@ -220,6 +220,8 @@ public sealed class ControllerSupervisor : IAsyncDisposable
                 return;
             }
 
+            // Report Connecting before the loop runs, so the state never reads "No controller" while a controller is chosen.
+            SetState(ControllerLinkState.Connecting, generation);
             var next = new CancellationTokenSource();
             lock (_gate)
             {
