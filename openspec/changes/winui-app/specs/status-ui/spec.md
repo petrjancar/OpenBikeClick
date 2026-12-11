@@ -92,7 +92,7 @@ When the server has been advertising for 2 minutes without any client connecting
 
 #### Scenario: No client after 2 minutes
 - **WHEN** the server has advertised for 2 minutes and no client has connected
-- **THEN** the hint "MyWhoosh has not connected yet. If MyWhoosh is open, check that Windows Firewall allows OpenBikeClick on private networks." is shown
+- **THEN** the hint "MyWhoosh has not connected yet. If MyWhoosh's search for OpenBikeControl devices doesn't find OpenBikeClick, check that Windows Firewall allows OpenBikeClick on private networks." is shown
 
 #### Scenario: Client connects
 - **WHEN** a client connects while the hint is shown

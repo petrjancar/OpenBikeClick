@@ -215,7 +215,7 @@ public sealed class StatusViewModelTests
     {
         Refresh();
 
-        Assert.Equal(new StatusCard(CardTone.Idle, "Waiting for MyWhoosh", "Open MyWhoosh on this PC. It finds OpenBikeClick by itself.", Advertised), _status.MyWhoosh);
+        Assert.Equal(new StatusCard(CardTone.Idle, "Waiting for MyWhoosh", "On MyWhoosh's pairing screen, search for OpenBikeControl devices and accept OpenBikeClick.", Advertised), _status.MyWhoosh);
     }
 
     [Fact]
@@ -257,7 +257,7 @@ public sealed class StatusViewModelTests
         Refresh();
 
         Assert.Equal(
-            [new MessageBarModel(MessageSeverity.Info, "MyWhoosh has not connected yet.", "If MyWhoosh is open, check that Windows Firewall allows OpenBikeClick on private networks.")],
+            [new MessageBarModel(MessageSeverity.Info, "MyWhoosh has not connected yet.", "If MyWhoosh's search for OpenBikeControl devices doesn't find OpenBikeClick, check that Windows Firewall allows OpenBikeClick on private networks.")],
             _status.Messages);
         Assert.Equal("Waiting since 18:30", _status.MyWhoosh.Line1);
     }

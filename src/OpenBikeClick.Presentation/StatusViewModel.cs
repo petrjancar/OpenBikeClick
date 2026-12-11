@@ -19,10 +19,10 @@ public sealed class StatusViewModel : ObservableObject
     public const string ChooseControllerLine = "Choose your Zwift Click V2 (right unit) to start.";
     public const string ChooseControllerAction = "Choose controller";
     public const string AsleepLine = "Press any button on it to wake it.";
-    public const string OpenMyWhooshLine = "Open MyWhoosh on this PC. It finds OpenBikeClick by itself.";
+    public const string OpenMyWhooshLine = "On MyWhoosh's pairing screen, search for OpenBikeControl devices and accept OpenBikeClick.";
     public const string ConnectFailedMessage = ControllerSession.ConnectFailedMessage;
     public const string FirewallTitle = "MyWhoosh has not connected yet.";
-    public const string FirewallMessage = "If MyWhoosh is open, check that Windows Firewall allows OpenBikeClick on private networks.";
+    public const string FirewallMessage = "If MyWhoosh's search for OpenBikeControl devices doesn't find OpenBikeClick, check that Windows Firewall allows OpenBikeClick on private networks.";
 
     private readonly IBridgeRuntime _runtime;
     private readonly IAppActions _actions;
