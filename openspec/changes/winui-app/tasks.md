@@ -22,7 +22,7 @@
   - `ControllerScanner` and `ControllerSession` each release only their own scan.
 
   Add unit tests: a scanner that stops while a session waits for an advertisement leaves the session scanning; stopping twice does not go below zero. Verify the tests pass.
-- [ ] 2.2 Add `IBluetoothAdapterMonitor` (`Missing`, `Off`, `On`, change event) with a thin WinRT adapter (`BluetoothAdapter.GetDefaultAsync`, `Radio.State`, `Radio.StateChanged`) and a fake for tests. Verify the build has 0 warnings and the fake is used by group 4's tests.
+- [x] 2.2 Add `IBluetoothAdapterMonitor` (`Missing`, `Off`, `On`, change event) with a thin WinRT adapter (`BluetoothAdapter.GetDefaultAsync`, `Radio.State`, `Radio.StateChanged`) and a fake for tests. Verify the build has 0 warnings and the fake is used by group 4's tests.
 
 ## 3. Settings (design D6; spec settings)
 
