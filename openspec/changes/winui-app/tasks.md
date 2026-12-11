@@ -107,7 +107,7 @@
 
 ## 8. WinUI app (design D9; spec status-ui)
 
-- [ ] 8.1 Build the shell:
+- [x] 8.1 Build the shell:
   - custom `Main` with `AppInstance` single instance and redirected activation that brings the first window to the front;
   - the host with the rolling file logger, the settings store, the WinRT transport and adapter monitor, a power adapter on `PowerManager.SystemSuspendStatusChanged`, the runtime and the view models;
   - the runtime starts on launch; closing the window stops it and exits the process.
