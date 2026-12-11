@@ -1,0 +1,138 @@
+# Design
+
+## Context
+
+See proposal.md for why. What exists today, checked on 11 December 2026:
+
+- **Publish works.** `dotnet publish src/OpenBikeClick.App -c Release -p:Version=9.8.7` gives a folder of 487 files, 172 MB, with no extra settings. `-p:Version` reaches the exe's file version and, through `AppServices.Version`, the Settings page and the first log row.
+- **The version is fixed** in `OpenBikeClick.App.csproj` (`0.4.0`). There is no tag and no release yet.
+- **Data folder:** settings and logs are in `%LocalAppData%\OpenBikeClick`.
+- **Single instance** uses the Windows App SDK's `AppInstance`. It offers no documented name that an installer could check.
+- **CI** runs on `windows-latest`. That image has Inno Setup 6.7.1 and the GitHub CLI preinstalled. `ci.yml` runs on pull requests and on `main`; the required checks are `build-test`, `commit-messages` and `pr-title`.
+- **Licences of what the app ships** (30+ packages from `OpenBikeClick.deps.json`):
+  - The .NET runtime, `CommunityToolkit.Mvvm`, WebView2 and the Windows App SDK packages contain their licence file.
+  - The `Microsoft.Extensions.*` and `System.*` packages contain third-party notices, and some have no licence file of their own; they come from the .NET project.
+  - The Windows SDK projection (`Microsoft.Windows.SDK.NET.Ref`) has only a licence link.
+  - The Windows App SDK licence, section 3(b), requires that end users agree to terms that protect it at least as much as its own.
+
+## Goals / Non-Goals
+
+**Goals:**
+- One script builds the installer, used the same way locally, in pull requests and for a release.
+- Everything except the publishing step itself is exercised on every pull request.
+- The release job has the only write permission.
+
+**Non-Goals:**
+- Reproducible builds, checksums or signatures of our own. GitHub shows a SHA-256 digest for each release asset.
+- A smaller download through trimming. WinUI and trimming need separate testing.
+- Testing the real upgrade between two published versions; there is only one version so far.
+
+## Decisions
+
+### D1. Inno Setup, with deviation D-7
+
+The developer chose Inno Setup on 11 December 2026. Its licence allows use for any purpose and free redistribution, but it is not MIT, BSD or Apache-2.0, and its setup program is part of every installer. Deviation D-7 in `docs/poc-spec.md` allows it as a build tool only; nothing in `src/` references it. Its authors ask commercial users to buy a licence, which does not apply to this free project.
+
+Alternatives:
+- **Velopack** (MIT): no exception needed, but it is built around automatic updates (FR-28 excludes them), needs a library and a call in `Main`, has no wizard page for licence terms, and deletes its whole install folder on uninstall.
+- **WiX**: MS-RL licence, and a fee for revenue-generating use of its binaries.
+- **NSIS**: a similar licence exception, not preinstalled on the runner, and more script to write.
+
+The scripts use the Inno Setup that is installed, version 6.3 or newer, instead of downloading a pinned one. A newer version on the runner could change behaviour; the check in D6 runs on every pull request and before every release.
+
+### D2. The installer script
+
+`installer/OpenBikeClick.iss`:
+
+| Setting | Value | Why |
+|---|---|---|
+| `PrivilegesRequired` | `lowest` | Never asks for admin rights, also when an administrator runs it |
+| `DefaultDirName` | `{localappdata}\Programs\OpenBikeClick` | The usual per-user place, and separate from the data folder. A fixed path also keeps the Windows Firewall rule valid after an upgrade. |
+| `AppId` | one GUID, never changed | Makes a later installer an upgrade, with one entry in Windows Settings |
+| `MinVersion` | `10.0.22000` | Windows 11 |
+| `ArchitecturesAllowed`, `ArchitecturesInstallIn64BitMode` | `x64os` | The spec supports x64 only; Arm64 with emulation is untested |
+| `AppMutex` | the app's mutex (D3) | Asks the user to close the running app |
+| `CloseApplications` | `no` | Setup must not close the app during a ride |
+| `LicenseFile` | generated (D4) | Licence page |
+| Folder and program group pages | off | Nothing to configure; fewer steps |
+| File flag `ignoreversion` | all files | Without it, installing an older version would keep newer files and mix the two |
+| Last page | "Start OpenBikeClick" check box | First use |
+
+Files that a newer version no longer ships stay until uninstall. They do no harm in a self-contained app, and deleting by wildcard in a folder that could be changed with `/DIR` is risky.
+
+Uninstalling leaves `%LocalAppData%\OpenBikeClick` alone, so a reinstall finds the controller again. The README says where the folder is.
+
+### D3. Detecting the running app
+
+`Program.Main` creates a named mutex after it knows it is the first instance, and keeps it until the process ends. The name is a constant next to `InstanceKey` and is repeated in the `.iss` file; the check in D6 reads the name from the source file, so a difference fails it.
+
+Alternative: Windows Restart Manager (`CloseApplications`), which needs no code. Rejected: it offers to close the app for the user, and the uninstaller does not use it.
+
+### D4. Licence page and third-party notices
+
+`installer/collect-licences.ps1` reads `OpenBikeClick.deps.json` from the publish folder and, for every `package` and `runtimepack` entry, finds the package in the NuGet cache. It writes into the publish folder:
+- `LICENSE.txt`: the project's licence;
+- `THIRD-PARTY-NOTICES.txt`: each package with version, licence, and the file that holds its text;
+- `licences\<package>\`: the licence and notice files from the package.
+
+Rules for a package without its own licence file:
+- a licence expression of MIT, BSD or Apache-2.0 in its package metadata is accepted; packages of the .NET project point to the .NET runtime's licence file, which holds the same text;
+- the Windows SDK projection is listed by name with its licence link (deviation D-6);
+- anything else fails the build.
+
+This also enforces the project's licence rule on what is really shipped, including indirect dependencies.
+
+The licence page shows one generated text: the MIT licence, then one sentence saying that the app includes Microsoft components under their own terms, then the full Windows App SDK terms from the package. This is the plain reading of section 3(b); it is not legal advice.
+
+### D5. Version
+
+`OpenBikeClick.App.csproj` gets `<Version>0.0.0-dev</Version>`. The release passes `-p:Version=X.Y.Z` from the tag. Nothing has to be committed to release, and a development build cannot be mistaken for a released one.
+
+`.github/scripts/get-release-version.ps1 -Tag v1.2.3` prints `1.2.3`, or fails for anything that does not match `^v(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$`. Pull requests build the installer as version `0.0.0`, because Windows version fields only take numbers.
+
+Alternative: computing the version from commit messages. Rejected: another dependency, and the developer approves each tag anyway.
+
+### D6. Build and check scripts
+
+- `installer/build-installer.ps1 -Version X.Y.Z`: publishes to a clean folder, collects the licences, finds `ISCC.exe` (on `PATH` or in the default install folders) and writes `artifacts/OpenBikeClick-X.Y.Z-setup.exe`. Without Inno Setup it fails and says how to install it.
+- `installer/test-installer.ps1 -Setup <path> -Version X.Y.Z`: runs the installer silently and checks, with a time limit on every process:
+  1. Install: exit code 0; the exe has the expected version; shortcut, Windows app entry with the version, and licence files exist.
+  2. Install again over it: still one Windows app entry, and a marker file in the data folder is kept.
+  3. With the script holding the app's mutex: the installer and the uninstaller both stop and change nothing.
+  4. Uninstall: folder, shortcut and entry are gone; the marker file is still there.
+
+  The script refuses to run when OpenBikeClick is already installed or its data folder exists, so it cannot remove a developer's real installation or settings. On the development PC it therefore runs only in a clean Windows account; CI is its normal place.
+
+The steps go into the existing `build-test` job, so the check is required without changing branch protection. The job gets a few minutes longer. The installer is uploaded as an artifact.
+
+Starting the WinUI app on the runner is not attempted. The developer checks that (tasks, group 5).
+
+### D7. Release workflow
+
+`.github/workflows/release.yml`, on push of tags `v*`, with `contents: read` by default:
+
+1. **`build`** (`windows-latest`): checkout with full history; version from the tag (D5); check that `origin/main` contains the commit (`git merge-base --is-ancestor`); build and test as in CI; build and check the installer; upload it as an artifact.
+2. **`publish`** (needs `build`, `contents: write`): download the artifact and run `gh release create <tag> --verify-tag --generate-notes` with the installer and a short fixed text on how to install.
+
+The job with write access runs no project code. GitHub generates the notes from pull request titles, which are already Conventional Commits headers. The tag name reaches scripts through the environment, never by interpolation, as in `pr-title.yml`.
+
+The release is published directly, not as a draft: the developer has already approved it by approving the tag.
+
+## Risks / Trade-offs
+
+- [The `publish` job runs for the first time on the first real tag] → Everything before it runs on each pull request. If `gh release create` fails, the job can be run again; nothing was published.
+- [SmartScreen warns about the unsigned installer] → Accepted by the POC spec. The README and the release text say what to press.
+- [Smart App Control, when on, blocks unsigned apps and offers no way past it] → The README says so. Only code signing would fix it, which is out of scope.
+- [The Windows Firewall prompt needs an administrator to allow access] → This is how Windows works and is not new. The README mentions it; the app already shows a hint when MyWhoosh does not connect.
+- [A NuGet update brings a package without a licence file] → The build fails with the package's name; the rule is then decided on purpose.
+- [The download is large: 172 MB before compression] → Accepted; self-contained is required.
+
+## Migration Plan
+
+1. Merge the pull request. Nothing is published yet.
+2. The developer chooses the version and approves the tag; the workflow publishes.
+3. Rollback: delete the GitHub Release and its tag. Users reinstall an older version with its installer (D2, `ignoreversion`).
+
+## Open Questions
+
+- **The first version number.** Recommended: `v0.4.0`, the number the app has shown so far; it says the POC is complete but young. The developer decides when approving the tag.
