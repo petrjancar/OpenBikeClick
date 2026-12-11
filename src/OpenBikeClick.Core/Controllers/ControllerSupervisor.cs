@@ -70,6 +70,9 @@ public sealed class ControllerSupervisor : IAsyncDisposable
     /// <summary>Raised when a sleeping controller advertises again; the press that woke it is lost.</summary>
     public event EventHandler<DateTimeOffset>? Woke;
 
+    /// <summary>Raised when a connect ends with the controller connected: ready, or with the handshake unanswered.</summary>
+    public event EventHandler<ConnectResult>? Connected;
+
     /// <summary>Raised when a connect fails, with the delay until the next attempt.</summary>
     public event EventHandler<TimeSpan>? RetryScheduled;
 
@@ -245,18 +248,18 @@ public sealed class ControllerSupervisor : IAsyncDisposable
                 _session.Disconnected += OnDropped;
                 try
                 {
-                    ConnectOutcome outcome;
+                    ConnectResult result;
                     try
                     {
-                        outcome = (await _session.ConnectAsync(address, cancellationToken).ConfigureAwait(false)).Outcome;
+                        result = await _session.ConnectAsync(address, cancellationToken).ConfigureAwait(false);
                     }
                     catch (Exception exception) when (exception is not OperationCanceledException)
                     {
                         // For example the watcher cannot start while the radio changes state; retry with back-off.
-                        outcome = ConnectOutcome.ConnectFailed;
+                        result = new ConnectResult(ConnectOutcome.ConnectFailed, ControllerSession.ConnectFailedMessage, []);
                     }
 
-                    switch (outcome)
+                    switch (result.Outcome)
                     {
                         case ConnectOutcome.NotFound:
                             // The advertisement wait is bounded; keep waiting without limit (FR-10).
@@ -270,6 +273,7 @@ public sealed class ControllerSupervisor : IAsyncDisposable
 
                         default:
                             failures = 0;
+                            Connected?.Invoke(this, result);
                             await dropped.Task.WaitAsync(cancellationToken).ConfigureAwait(false);
                             asleep = true;
                             continue;

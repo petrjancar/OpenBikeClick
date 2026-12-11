@@ -59,6 +59,7 @@ public sealed class BridgeRuntime : IAsyncDisposable
         _supervisor.AdapterChanged += (_, state) => Raise(new AdapterEvent(Now, state));
         _supervisor.Woke += (_, at) => Raise(new ControllerWokeEvent(at));
         _supervisor.RetryScheduled += (_, delay) => Raise(new ConnectFailedEvent(Now, delay));
+        _supervisor.Connected += OnControllerConnected;
 
         var session = _supervisor.Session;
         session.ButtonChanged += (_, button) => Raise(new ButtonChangedEvent(button.Event.ReceivedAt, button));
@@ -357,13 +358,14 @@ public sealed class BridgeRuntime : IAsyncDisposable
 
     private void OnObcTraffic(object? sender, ObcTraffic traffic) => Raise(new ObcTrafficEvent(traffic.At, traffic));
 
-    private void OnLinkStateChanged(object? sender, ControllerLinkState state)
+    private void OnLinkStateChanged(object? sender, ControllerLinkState state) => Raise(new LinkStateEvent(Now, state, _supervisor.Target));
+
+    private void OnControllerConnected(object? sender, ConnectResult result)
     {
-        Raise(new LinkStateEvent(Now, state));
-        if (state is ControllerLinkState.Ready && _supervisor.Target is { } address)
+        if (_supervisor.Target is { } address)
         {
             var session = _supervisor.Session;
-            Raise(new ControllerConnectedEvent(Now, address, session.BatteryPercent, session.FirmwareRevision, session.FastLinkGranted));
+            Raise(new ControllerConnectedEvent(Now, address, result.Outcome, result.ReceivedBytes, session.BatteryPercent, session.FirmwareRevision, session.FastLinkGranted));
         }
     }
 

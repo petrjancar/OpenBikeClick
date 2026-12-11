@@ -6,14 +6,14 @@ namespace OpenBikeClick.Core.Runtime;
 /// <summary>Something the runtime did or saw, for the window and the log (winui-app design D5, D7).</summary>
 public abstract record RuntimeEvent(DateTimeOffset At);
 
-/// <summary>The controller link changed state.</summary>
-public sealed record LinkStateEvent(DateTimeOffset At, ControllerLinkState State) : RuntimeEvent(At);
+/// <summary>The controller link changed state; <paramref name="Target"/> is the chosen controller.</summary>
+public sealed record LinkStateEvent(DateTimeOffset At, ControllerLinkState State, ulong? Target) : RuntimeEvent(At);
 
 /// <summary>The Bluetooth adapter changed state.</summary>
 public sealed record AdapterEvent(DateTimeOffset At, BluetoothAdapterState State) : RuntimeEvent(At);
 
-/// <summary>The controller connected and answered (or not) the handshake.</summary>
-public sealed record ControllerConnectedEvent(DateTimeOffset At, ulong Address, int? BatteryPercent, string? Firmware, bool? FastLink) : RuntimeEvent(At);
+/// <summary>The controller connected and answered the handshake (<see cref="ConnectOutcome.Ready"/>) or not, with the bytes received.</summary>
+public sealed record ControllerConnectedEvent(DateTimeOffset At, ulong Address, ConnectOutcome Outcome, byte[] ReceivedBytes, int? BatteryPercent, string? Firmware, bool? FastLink) : RuntimeEvent(At);
 
 /// <summary>The controller dropped the link; <paramref name="SinceLastButton"/> is <c>null</c> when no button message came.</summary>
 public sealed record ControllerDroppedEvent(DateTimeOffset At, TimeSpan? SinceLastButton) : RuntimeEvent(At);

@@ -76,7 +76,7 @@
 
 ## 6. Logging (design D7; specs app-logging, controller-connection)
 
-- [ ] 6.1 Add `ActivityEntry` and `ActivityLog`. They turn runtime events into entries (time, kind, event, details, latency) for:
+- [x] 6.1 Add `ActivityEntry` and `ActivityLog`. They turn runtime events into entries (time, kind, event, details, latency) for:
   - connection states, adapter changes, client connect and disconnect with reason, App Info;
   - presses sent with latency, and presses dropped with "Dropped: MyWhoosh not connected";
   - warnings and errors;

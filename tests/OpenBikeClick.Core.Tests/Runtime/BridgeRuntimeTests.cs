@@ -83,9 +83,13 @@ public sealed class BridgeRuntimeTests : IAsyncDisposable
 
         await _runtime.StartAsync(Right, TestContext.Current.CancellationToken);
         await ReachAsync(ControllerLinkState.Ready);
+        await Eventually.TrueAsync(() => _events.OfType<ControllerConnectedEvent>().Any(), "the connect is reported");
 
         var connected = Assert.Single(_events.OfType<ControllerConnectedEvent>());
         Assert.Equal(Right, connected.Address);
+        Assert.Equal(ConnectOutcome.Ready, connected.Outcome);
+        Assert.Equal(FakeConnection.RideOnReply, connected.ReceivedBytes);
+        Assert.Equal(Right, _events.OfType<LinkStateEvent>().Last().Target);
         Assert.Equal(true, connected.FastLink);
     }
 
