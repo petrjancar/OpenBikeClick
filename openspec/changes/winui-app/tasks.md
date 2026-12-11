@@ -123,7 +123,7 @@
   Verify:
   - the app starts on a PC with the controller off and shows S2 or S7 and the MyWhoosh "Waiting" card;
   - the log folder gets today's file.
-- [ ] 8.3 Update `README.md`: how to build and run the app with `dotnet run --project src/OpenBikeClick.App -c Release`, and where settings and logs live. Run `dotnet publish src/OpenBikeClick.App -c Release` and start the published exe on this PC. Verify the commands run as written and the published app starts.
+- [x] 8.3 Update `README.md`: how to build and run the app with `dotnet run --project src/OpenBikeClick.App -c Release`, and where settings and logs live. Run `dotnet publish src/OpenBikeClick.App -c Release` and start the published exe on this PC. Verify the commands run as written and the published app starts.
 
 ## 9. Hardware checks (developer steps; specs connection-recovery, status-ui)
 
