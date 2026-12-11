@@ -86,16 +86,33 @@ The licence page shows one generated text: the MIT licence, then one sentence sa
 
 ### D5. Version
 
-`OpenBikeClick.App.csproj` gets `<Version>0.0.0-dev</Version>`. The release passes `-p:Version=X.Y.Z` from the tag. Nothing has to be committed to release, and a development build cannot be mistaken for a released one.
+Versions follow [Semantic Versioning](https://semver.org/). `OpenBikeClick.App.csproj` holds the version of the next release as `<VersionPrefix>X.Y.Z</VersionPrefix>`, starting at `0.4.0`, the number the app showed before this change. Every build that is not a release is a pre-release of that version, which SemVer orders before it:
 
-`.github/scripts/get-release-version.ps1 -Tag v1.2.3` prints `1.2.3`, or fails for anything that does not match `^v(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$`. Pull requests build the installer as version `0.0.0`, because Windows version fields only take numbers.
+| Build | Version | Example |
+|---|---|---|
+| Local (`dotnet build`, `dotnet run`) | `X.Y.Z-dev` | `0.4.0-dev` |
+| CI installer (`ci.yml`) | `X.Y.Z-dev.N`, N = the workflow's run number | `0.4.0-dev.57` |
+| Release (`release.yml`) | `X.Y.Z` | `0.4.0` |
 
-Alternative: computing the version from commit messages. Rejected: another dependency, and the developer approves each tag anyway.
+`.github/scripts/get-version.ps1` reads the version from the project and checks it:
+
+- with `-Tag vX.Y.Z`, the tag must match `^v(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$` and equal the project's version, so a release cannot publish a number the code does not carry;
+- without a tag, the tag `vX.Y.Z` must not exist yet on `origin`, so after a release the next pull request has to raise the version. Test builds then never claim to come before a version that is already out.
+
+To release, a pull request sets the version to the number the developer chooses, if it is not already that, and the tag is made after it is merged.
+
+Windows version fields take only numbers, so the installer's file version is `X.Y.Z` without the label; its displayed version, its file name and the app's own version keep the label.
+
+Alternatives:
+
+- Version from the tag only, with pull request builds as `0.0.0`: tried first and rejected by the developer on 11 December 2026, because the number says nothing about the build.
+- Version from the last tag with `git describe`: no number to raise, but until the first tag every build would still be `0.0.0-…`.
+- Computing the version from commit messages: another dependency, and the developer approves each tag anyway.
 
 ### D6. Build and check scripts
 
-- `installer/build-installer.ps1 -Version X.Y.Z`: publishes to a clean folder, collects the licences, finds `ISCC.exe` (on `PATH` or in the default install folders) and writes `artifacts/OpenBikeClick-X.Y.Z-setup.exe`. Without Inno Setup it fails and says how to install it.
-- `installer/test-installer.ps1 -Setup <path> -Version X.Y.Z`: runs the installer silently and checks, with a time limit on every process:
+- `installer/build-installer.ps1 -Version <version>`, where the version is `X.Y.Z` or a SemVer pre-release such as `X.Y.Z-dev.57`: publishes to a clean folder, collects the licences, finds `ISCC.exe` (on `PATH` or in the default install folders) and writes `artifacts/OpenBikeClick-<version>-setup.exe`. Without Inno Setup it fails and says how to install it.
+- `installer/test-installer.ps1 -Setup <path> -Version <version>`: runs the installer silently and checks, with a time limit on every process:
   1. Install: exit code 0; the exe has the expected version; shortcut, Windows app entry with the version, and licence files exist.
   2. Install again over it: still one Windows app entry, and a marker file in the data folder is kept.
   3. With the script holding the app's mutex: the installer and the uninstaller both stop and change nothing.
@@ -111,7 +128,7 @@ Starting the WinUI app on the runner is not attempted. The developer checks that
 
 `.github/workflows/release.yml`, on push of tags `v*`, with `contents: read` by default:
 
-1. **`build`** (`windows-latest`): checkout with full history; version from the tag (D5); check that `origin/main` contains the commit (`git merge-base --is-ancestor`); build and test as in CI; build and check the installer; upload it as an artifact.
+1. **`build`** (`windows-latest`): checkout with full history; version from the tag, which must equal the project's version (D5); check that `origin/main` contains the commit (`git merge-base --is-ancestor`); build and test as in CI; build and check the installer; upload it as an artifact.
 2. **`publish`** (needs `build`, `contents: write`): download the artifact and run `gh release create <tag> --verify-tag --generate-notes` with the installer and a short fixed text on how to install.
 
 The job with write access runs no project code. GitHub generates the notes from pull request titles, which are already Conventional Commits headers. The tag name reaches scripts through the environment, never by interpolation, as in `pr-title.yml`.
@@ -135,4 +152,4 @@ The release is published directly, not as a draft: the developer has already app
 
 ## Open Questions
 
-- **The first version number.** Recommended: `v0.4.0`, the number the app has shown so far; it says the POC is complete but young. The developer decides when approving the tag.
+- **The first version number.** Recommended: `v0.4.0`, the number in the project (D5); it says the POC is complete but young. To release another number, the developer first changes it in a pull request.

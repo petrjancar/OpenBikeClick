@@ -18,7 +18,7 @@ Pushing a tag `vX.Y.Z`, where X, Y and Z are whole numbers, SHALL build the app 
 - **THEN** no GitHub Release is published
 
 ### Requirement: Invalid tags publish nothing
-The release build SHALL fail and publish nothing when a tag starting with `v` is not of the form `vX.Y.Z`, or when the tagged commit is not on `main`.
+The release build SHALL fail and publish nothing when a tag starting with `v` is not of the form `vX.Y.Z`, when it differs from the version in the project, or when the tagged commit is not on `main`.
 
 #### Scenario: Malformed tag
 - **WHEN** the tag `v1.2` or `v1.2.3-beta` is pushed
@@ -28,16 +28,28 @@ The release build SHALL fail and publish nothing when a tag starting with `v` is
 - **WHEN** the tag `v1.2.3` is pushed on a commit that `main` does not contain
 - **THEN** the release build fails with a message that says so, and no GitHub Release is published
 
-### Requirement: Version comes from the tag
-A released app SHALL show the tag's version on its Settings page and in its log, and Windows SHALL list the installed app with the same version. An app built without a tag SHALL show `0.0.0-dev`.
+#### Scenario: Tag differs from the project's version
+- **WHEN** the tag `v1.2.4` is pushed on a commit whose project version is 1.2.3
+- **THEN** the release build fails with a message that names both versions, and no GitHub Release is published
+
+### Requirement: Semantic version kept in the project
+The project SHALL hold the version of the next release as `X.Y.Z`, following Semantic Versioning. A released app SHALL show that version on its Settings page and in its log, and Windows SHALL list the installed app with the same version. Every other build SHALL show a pre-release of it: `X.Y.Z-dev` when built locally, and `X.Y.Z-dev.N` when the CI builds the installer, where N is the CI run number. The CI SHALL fail when the project's version has already been released.
 
 #### Scenario: Released app
 - **WHEN** the app installed from `OpenBikeClick-1.2.3-setup.exe` shows its Settings page
 - **THEN** the page shows version 1.2.3, and Windows Settings lists OpenBikeClick with version 1.2.3
 
 #### Scenario: Development build
-- **WHEN** the app is started with `dotnet run`
-- **THEN** the Settings page shows version 0.0.0-dev
+- **WHEN** the project's version is 1.2.3 and the app is started with `dotnet run`
+- **THEN** the Settings page shows version 1.2.3-dev
+
+#### Scenario: Installer from a pull request
+- **WHEN** the project's version is 1.2.3 and CI run 57 builds the installer
+- **THEN** the installer is `OpenBikeClick-1.2.3-dev.57-setup.exe`, and the installed app shows version 1.2.3-dev.57 on its Settings page and in Windows Settings
+
+#### Scenario: Version already released
+- **WHEN** the tag `v1.2.3` exists and a pull request leaves the project's version at 1.2.3
+- **THEN** the CI fails with a message that asks to raise the version
 
 ### Requirement: Per-user installation without admin rights
 The installer SHALL install the app for the current user only, without asking for admin rights, and SHALL NOT need .NET or any other component to be installed first (FR-27). It SHALL add a Start menu shortcut named "OpenBikeClick".

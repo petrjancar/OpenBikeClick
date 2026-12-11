@@ -31,6 +31,17 @@
   - the commit check, run locally, passes for `origin/main` and fails for the branch's own last commit.
 
   The workflow itself first runs on the first version tag (Workflow follow-up).
+- [ ] 3.3 Switch to semantic versioning kept in the project (design D5), after the developer found the CI installer's `0.0.0` meaningless in task 5.1:
+  - `OpenBikeClick.App.csproj`: `<VersionPrefix>0.4.0</VersionPrefix>` and `<VersionSuffix>dev</VersionSuffix>` in place of `<Version>0.0.0-dev</Version>`;
+  - `build-installer.ps1`, `OpenBikeClick.iss` and `test-installer.ps1` accept a SemVer pre-release, with the numeric file version taken from it;
+  - `.github/scripts/get-version.ps1` replaces `get-release-version.ps1`; `ci.yml` builds the installer as `X.Y.Z-dev.N`, and `release.yml` requires the tag to equal the project's version;
+  - `docs/git-workflow.md`, `AGENTS.md` and the README follow.
+
+  Verify:
+  - `dotnet build -c Release` has 0 warnings, and the built exe's product version starts with `0.4.0-dev`;
+  - `pwsh installer/build-installer.ps1 -Version 0.4.0-dev.7` writes `OpenBikeClick-0.4.0-dev.7-setup.exe` with file version 0.4.0, and `-Version 0.4.0` gives an exe with product version `0.4.0`; a malformed version fails;
+  - `get-version.ps1` prints `0.4.0` without a tag and for `v0.4.0`, and fails naming both versions for `v0.4.1`; it still rejects the malformed tags of 3.1; with the version set to a released one in a scratch copy, it fails asking to raise it;
+  - in CI, `build-test` passes with the installer `OpenBikeClick-0.4.0-dev.N-setup.exe`.
 
 ## 4. User and release docs (spec distribution)
 
@@ -45,13 +56,13 @@
 
 ## 5. Developer checks (spec distribution)
 
-- [ ] 5.1 Developer step, clean PC. On the second laptop, with a user account without admin rights if you have one:
+- [x] 5.1 Developer step, clean PC. On the second laptop, with a user account without admin rights if you have one:
   1. Download the `installer` artifact from the pull request, unpack it and run the setup. Follow only the README.
   2. Note every window that appears, from SmartScreen to the last page. No admin prompt may appear before the app starts.
   3. Start the app from the Start menu. Connect the Click V2 and MyWhoosh, and shift with Y and B.
 
   Send back the list of windows, anything the README did not explain, and the day's log file.
-- [ ] 5.2 Developer step, upgrade and uninstall on the same laptop:
+- [x] 5.2 Developer step, upgrade and uninstall on the same laptop:
   1. With the app running, start the setup again: it must ask you to close the app, and the app must keep working. Press Cancel.
   2. Close the app and run the setup again. Start the app: it must reconnect the controller without Devices.
   3. With the app running, uninstall it in Windows Settings: it must ask you to close the app. Close it and continue.
@@ -59,11 +70,13 @@
 
   Send back a note per step. A bug found here gets a regression check in `test-installer.ps1`, or a unit test, before its fix.
 
+  Result, reported on 11 December 2026 for the installer of version 0.0.0: installing and uninstalling worked; with the app running, the installer asked to close it before going on; Y and B shift in MyWhoosh. The version `0.0.0` made no sense to the developer, which led to task 3.3. Not reported: the list of windows and the log.
+
 ## 6. Record and close
 
 - [ ] 6.1 Add a "Verified" section to this change's `design.md`: the results of 5.1 and 5.2 per requirement of the `distribution` spec, the installer's size, and what was not checked (Windows 10 and Arm64 refusal, a real upgrade between two versions, the `publish` job). Verify `openspec validate release --strict` passes.
 - [ ] 6.2 Check that every commit builds and passes: `git rebase --exec "dotnet build -c Release && dotnet test -c Release --no-build" origin/main`. Verify it exits 0.
-  The last run, after rebasing onto `fix(obc-server): close client connections without a reset`, passed for all ten commits. An earlier run found an unstable test, fixed in `test(connection-recovery): wait for the handshake timeout`. Repeat it after the developer checks if code changes.
+  The fix of an unstable test, `test(connection-recovery): wait for the handshake timeout`, is the first commit of the branch, so every later commit has it; a commit made before it failed that test again in one run. The last run, after rebasing onto `fix(obc-server): close client connections without a reset`, passed for all twelve commits. Repeat it if code changes.
 - [ ] 6.3 Mark the pull request `feat(distribution): add installer and releases` ready for review. Verify `build-test`, `commit-messages` and `pr-title` pass.
 
 ## Workflow follow-up

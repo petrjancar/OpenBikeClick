@@ -13,7 +13,7 @@ The app works against real MyWhoosh, but the only way to get it is to install th
   - installs over an older version and keeps the settings and logs;
   - asks the user to close the app when it is running, both when installing and uninstalling.
 - **Release on a version tag:** pushing `vX.Y.Z` makes CI build, test, package and publish a GitHub Release with the installer. A malformed tag, a commit that is not on `main` or a failed test publishes nothing.
-- **One source for the version:** the tag. Builds made without a tag show `0.0.0-dev` instead of the fixed `0.4.0`.
+- **Semantic versioning:** the project holds the version of the next release. Builds that are not releases are pre-releases of it, such as `0.4.0-dev`, and a release tag must equal it.
 - **Third-party licence texts** are collected from the packages the app ships and installed with it. A shipped package without a known licence fails the build.
 - **Installer check in CI:** every pull request builds the installer, installs it, installs it again over itself and uninstalls it on the runner. The installer is uploaded as an artifact, so it can be tried before a release exists.
 - **Small app change:** the running app holds a named mutex, so the installer can tell that it is running.
