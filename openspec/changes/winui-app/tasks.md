@@ -2,7 +2,7 @@
 
 ## 1. Projects and build (design D1, D9)
 
-- [ ] 1.1 Add `src/OpenBikeClick.App` as a WinUI 3 project.
+- [x] 1.1 Add `src/OpenBikeClick.App` as a WinUI 3 project.
   - Settings: unpackaged, self-contained, `win-x64`, x64 only.
   - Contents: one empty window titled "OpenBikeClick".
   - Packages: `Microsoft.WindowsAppSDK.WinUI` (Microsoft redistributable terms, deviation D-6) and `Microsoft.Extensions.Hosting` (MIT), versions in `Directory.Packages.props`, each licence named in the commit body.

@@ -1,5 +1,8 @@
 <Solution>
   <Folder Name="/src/">
+    <Project Path="src/OpenBikeClick.App/OpenBikeClick.App.csproj">
+      <Platform Project="x64" />
+    </Project>
     <Project Path="src/OpenBikeClick.Core/OpenBikeClick.Core.csproj" />
   </Folder>
   <Folder Name="/tests/">
