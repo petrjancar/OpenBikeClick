@@ -16,7 +16,7 @@
 
 ## 2. Bluetooth plumbing (design D3, D4; spec connection-recovery)
 
-- [ ] 2.1 Make scanning shared:
+- [x] 2.1 Make scanning shared:
   - the WinRT transport counts start and stop calls, and the watcher stops only when the last caller stops;
   - `FakeTransport` counts the same way;
   - `ControllerScanner` and `ControllerSession` each release only their own scan.

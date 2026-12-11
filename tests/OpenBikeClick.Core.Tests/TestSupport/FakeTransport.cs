@@ -9,13 +9,15 @@ internal sealed class FakeTransport : IControllerTransport
     public const ulong LeftClick = 0xC1_00_00_00_00_02;
 
     private readonly Dictionary<ulong, Queue<FakeConnection>> _connections = [];
+    private readonly ScanCounter _scans = new();
 
     public event EventHandler<RawAdvertisement>? AdvertisementReceived;
 
     /// <summary>Calls on the transport and its connections, in order.</summary>
     public List<string> Log { get; } = [];
 
-    public bool Scanning { get; private set; }
+    /// <summary>Whether any caller holds a scan, counted like the WinRT transport (design D3).</summary>
+    public bool Scanning => _scans.Active;
 
     /// <summary>Addresses that advertise as soon as scanning starts.</summary>
     public HashSet<ulong> AdvertiseOnScan { get; } = [];
@@ -42,7 +44,7 @@ internal sealed class FakeTransport : IControllerTransport
     public void StartScanning()
     {
         Log.Add("scan start");
-        Scanning = true;
+        _scans.Acquire();
         foreach (var address in AdvertiseOnScan)
         {
             Advertise(ZwiftAdvertisement(address, 0x0A));
@@ -52,7 +54,7 @@ internal sealed class FakeTransport : IControllerTransport
     public void StopScanning()
     {
         Log.Add("scan stop");
-        Scanning = false;
+        _scans.Release();
     }
 
     public Task<IControllerConnection> ConnectAsync(ulong address, CancellationToken cancellationToken)

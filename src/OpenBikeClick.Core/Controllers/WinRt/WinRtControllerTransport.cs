@@ -13,6 +13,7 @@ namespace OpenBikeClick.Core.Controllers.WinRt;
 public sealed class WinRtControllerTransport : IControllerTransport, IDisposable
 {
     private readonly BluetoothLEAdvertisementWatcher _watcher = new() { ScanningMode = BluetoothLEScanningMode.Active };
+    private readonly ScanCounter _scans = new();
 
     public WinRtControllerTransport()
     {
@@ -23,7 +24,7 @@ public sealed class WinRtControllerTransport : IControllerTransport, IDisposable
 
     public void StartScanning()
     {
-        if (_watcher.Status != BluetoothLEAdvertisementWatcherStatus.Started)
+        if (_scans.Acquire() && _watcher.Status != BluetoothLEAdvertisementWatcherStatus.Started)
         {
             _watcher.Start();
         }
@@ -31,9 +32,9 @@ public sealed class WinRtControllerTransport : IControllerTransport, IDisposable
 
     public void StopScanning()
     {
-        if (_watcher.Status == BluetoothLEAdvertisementWatcherStatus.Started)
+        if (_scans.Release())
         {
-            _watcher.Stop();
+            StopWatcher();
         }
     }
 
@@ -48,7 +49,16 @@ public sealed class WinRtControllerTransport : IControllerTransport, IDisposable
     public void Dispose()
     {
         _watcher.Received -= OnReceived;
-        StopScanning();
+        _scans.Clear();
+        StopWatcher();
+    }
+
+    private void StopWatcher()
+    {
+        if (_watcher.Status == BluetoothLEAdvertisementWatcherStatus.Started)
+        {
+            _watcher.Stop();
+        }
     }
 
     private void OnReceived(BluetoothLEAdvertisementWatcher sender, BluetoothLEAdvertisementReceivedEventArgs args)
