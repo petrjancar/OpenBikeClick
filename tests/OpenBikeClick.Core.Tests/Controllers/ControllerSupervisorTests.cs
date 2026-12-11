@@ -200,9 +200,14 @@ public sealed class ControllerSupervisorTests : IAsyncDisposable
         await _supervisor.StartAsync(Right, TestContext.Current.CancellationToken);
         await Eventually.TrueAsync(() => connection.Writes.Count == 1, "the handshake is written");
 
-        _time.Advance(TimeSpan.FromSeconds(5));
-
-        await ReachAsync(ControllerLinkState.HandshakeFailed);
+        // The write is seen before the session starts the timer for the reply, so one jump of the clock could miss it.
+        await Eventually.TrueAsync(
+            () =>
+            {
+                _time.Advance(TimeSpan.FromSeconds(1));
+                return _supervisor.State == ControllerLinkState.HandshakeFailed;
+            },
+            "the handshake times out");
     }
 
     [Fact]
