@@ -13,8 +13,11 @@
 
   <ItemGroup>
     <!-- The fakes are shared with the unit tests (design D12). -->
+    <Compile Include="..\OpenBikeClick.Core.Tests\TestSupport\Eventually.cs" Link="TestSupport\Eventually.cs" />
+    <Compile Include="..\OpenBikeClick.Core.Tests\TestSupport\FakeAdapterMonitor.cs" Link="TestSupport\FakeAdapterMonitor.cs" />
     <Compile Include="..\OpenBikeClick.Core.Tests\TestSupport\FakeConnection.cs" Link="TestSupport\FakeConnection.cs" />
     <Compile Include="..\OpenBikeClick.Core.Tests\TestSupport\FakeObc.cs" Link="TestSupport\FakeObc.cs" />
+    <Compile Include="..\OpenBikeClick.Core.Tests\TestSupport\FakePowerEvents.cs" Link="TestSupport\FakePowerEvents.cs" />
     <Compile Include="..\OpenBikeClick.Core.Tests\TestSupport\FakeTransport.cs" Link="TestSupport\FakeTransport.cs" />
     <Compile Include="..\OpenBikeClick.Core.Tests\TestSupport\Hex.cs" Link="TestSupport\Hex.cs" />
   </ItemGroup>

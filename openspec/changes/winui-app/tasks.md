@@ -66,7 +66,7 @@
   - one event stream for the UI and the log.
 
   Add unit tests with fakes and `FakeTimeProvider` for each runtime scenario of the connection-recovery spec and the firewall hint. Verify the tests pass.
-- [ ] 5.2 Add integration tests, using the runtime with the fake transport, the real TCP server and the loopback test client:
+- [x] 5.2 Add integration tests, using the runtime with the fake transport, the real TCP server and the loopback test client:
   - a controller drop and reconnect while the client stays connected, with shifts flowing again;
   - suspend and resume with the client reconnecting to the new server;
   - presses with no client are dropped, with no burst after the client connects (test scenario 5);
