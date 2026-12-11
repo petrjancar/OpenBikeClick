@@ -25,7 +25,7 @@
 
 ## 5. Pull request
 
-- [ ] 5.1 Push the branch `docs/ui-design` and open the PR titled `docs: add the approved ui design`; verify `build-test`, `commit-messages` and `pr-title` pass.
+- [x] 5.1 Push the branch `docs/ui-design` and open the PR titled `docs: add the approved ui design`; verify `build-test`, `commit-messages` and `pr-title` pass.
 
 ## Workflow follow-up
 
