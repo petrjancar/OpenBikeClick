@@ -93,7 +93,7 @@
 
 ## 7. View models (design D8; spec status-ui)
 
-- [ ] 7.1 Add `IUiDispatcher` and the bounded activity list (500 newest entries, newest first) to Presentation. Add `StatusViewModel` with:
+- [x] 7.1 Add `IUiDispatcher` and the bounded activity list (500 newest entries, newest first) to Presentation. Add `StatusViewModel` with:
   - the Controller card text for every `ControllerLinkState`, with battery and address;
   - the MyWhoosh card: waiting or connected, App ID and version, advertised name and actual port;
   - message bars in order (errors, then warnings, then the firewall hint), each with the approved wording and actions (Open Bluetooth settings, Try again, Choose controller).

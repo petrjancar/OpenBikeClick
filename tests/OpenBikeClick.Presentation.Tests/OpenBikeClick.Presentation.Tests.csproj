@@ -13,6 +13,14 @@
   </ItemGroup>
 
   <ItemGroup>
+    <!-- The Bluetooth fakes are shared with the Core unit tests. -->
+    <Compile Include="..\OpenBikeClick.Core.Tests\TestSupport\FakeConnection.cs" Link="TestSupport\FakeConnection.cs" />
+    <Compile Include="..\OpenBikeClick.Core.Tests\TestSupport\FakeTransport.cs" Link="TestSupport\FakeTransport.cs" />
+    <Compile Include="..\OpenBikeClick.Core.Tests\TestSupport\Hex.cs" Link="TestSupport\Hex.cs" />
+    <Compile Include="..\OpenBikeClick.Core.Tests\TestSupport\RecordingLogger.cs" Link="TestSupport\RecordingLogger.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="..\..\src\OpenBikeClick.Presentation\OpenBikeClick.Presentation.csproj" />
   </ItemGroup>
 

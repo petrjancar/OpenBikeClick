@@ -1,0 +1,79 @@
+using OpenBikeClick.Core.Controllers;
+using OpenBikeClick.Core.Obc;
+using OpenBikeClick.Core.Runtime;
+using OpenBikeClick.Core.Tests.TestSupport;
+
+namespace OpenBikeClick.Presentation.Tests;
+
+/// <summary>A runtime whose state the test sets; <see cref="Changed"/> raises an event as the real one would.</summary>
+internal sealed class FakeRuntime : IBridgeRuntime
+{
+    public event EventHandler<RuntimeEvent>? Event;
+
+    public FakeTransport FakeTransport { get; } = new();
+
+    public IControllerTransport Transport => FakeTransport;
+
+    public ControllerLinkState LinkState { get; set; } = ControllerLinkState.NoController;
+
+    public BluetoothAdapterState Adapter { get; set; } = BluetoothAdapterState.On;
+
+    public ulong? Target { get; set; }
+
+    public int? BatteryPercent { get; set; }
+
+    public ListenResult? Listen { get; set; } = new(47811, 47811, PreferredPortInUse: false);
+
+    public DateTimeOffset? ServerStartedAt { get; set; }
+
+    public bool IsClientConnected { get; set; }
+
+    public ObcAppInfo? ClientAppInfo { get; set; }
+
+    public bool FirewallHintShown { get; set; }
+
+    public int Retries { get; private set; }
+
+    public List<ulong?> Targets { get; } = [];
+
+    public void Changed() => Event?.Invoke(this, new LinkStateEvent(DateTimeOffset.UnixEpoch, LinkState, Target));
+
+    public Task SetTargetAsync(ulong? address)
+    {
+        Targets.Add(address);
+        Target = address;
+        return Task.CompletedTask;
+    }
+
+    public void Retry() => Retries++;
+}
+
+/// <summary>Records what view models ask the shell to do.</summary>
+internal sealed class RecordingActions : IAppActions
+{
+    public List<string> Calls { get; } = [];
+
+    public void OpenBluetoothSettings() => Calls.Add("bluetooth settings");
+
+    public void ShowDevices() => Calls.Add("devices");
+
+    public void OpenFolder(string path) => Calls.Add($"folder {path}");
+}
+
+/// <summary>Holds posted work until the test runs it, to check view models wait for the UI thread.</summary>
+internal sealed class QueuedDispatcher : IUiDispatcher
+{
+    private readonly Queue<Action> _work = new();
+
+    public int Pending => _work.Count;
+
+    public void Post(Action action) => _work.Enqueue(action);
+
+    public void RunAll()
+    {
+        while (_work.TryDequeue(out var action))
+        {
+            action();
+        }
+    }
+}

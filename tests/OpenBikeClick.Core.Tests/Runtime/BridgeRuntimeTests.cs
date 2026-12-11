@@ -42,6 +42,8 @@ public sealed class BridgeRuntimeTests : IAsyncDisposable
 
         Assert.Single(_servers);
         Assert.Equal(ObcServiceInfo.DefaultPreferredPort, _runtime.ServerPort);
+        Assert.Equal(ObcServiceInfo.DefaultPreferredPort, _runtime.Listen?.Port);
+        Assert.Equal(_time.GetUtcNow(), _runtime.ServerStartedAt);
         Assert.NotNull(_servers[0].Advertiser.Current);
         Assert.Equal(ControllerLinkState.Connecting, _runtime.LinkState);
         Assert.Contains(_events, e => e is ServerStartedEvent);
@@ -128,6 +130,8 @@ public sealed class BridgeRuntimeTests : IAsyncDisposable
         Assert.True(Listener.Disposed);
         Assert.Equal(1, _servers[0].Advertiser.Unregistrations);
         Assert.Null(_runtime.ServerPort);
+        Assert.Null(_runtime.Listen);
+        Assert.Null(_runtime.ServerStartedAt);
         Assert.Equal(ControllerLinkState.NoController, _runtime.LinkState);
 
         _power.Resume();

@@ -14,7 +14,7 @@ public sealed class BridgeRuntimeOptions
 /// with its <see cref="ShiftForwarder"/>, the firewall hint and sleep and resume. The server runs whether
 /// or not the controller is connected, so MyWhoosh may connect in any order.
 /// </summary>
-public sealed class BridgeRuntime : IAsyncDisposable
+public sealed class BridgeRuntime : IBridgeRuntime, IAsyncDisposable
 {
     private readonly IBluetoothAdapterMonitor _adapter;
     private readonly IPowerEvents _power;
@@ -26,6 +26,8 @@ public sealed class BridgeRuntime : IAsyncDisposable
     private readonly Lock _gate = new();
 
     private ObcServer? _server;
+    private ListenResult? _listen;
+    private DateTimeOffset? _serverStartedAt;
     private ShiftForwarder? _forwarder;
     private ITimer? _hintTimer;
     private bool _clientSeen;
@@ -93,6 +95,28 @@ public sealed class BridgeRuntime : IAsyncDisposable
             lock (_gate)
             {
                 return _server?.Port;
+            }
+        }
+    }
+
+    public ListenResult? Listen
+    {
+        get
+        {
+            lock (_gate)
+            {
+                return _listen;
+            }
+        }
+    }
+
+    public DateTimeOffset? ServerStartedAt
+    {
+        get
+        {
+            lock (_gate)
+            {
+                return _serverStartedAt;
             }
         }
     }
@@ -259,7 +283,14 @@ public sealed class BridgeRuntime : IAsyncDisposable
         }
 
         var listen = await server.StartAsync(cancellationToken).ConfigureAwait(false);
-        Raise(new ServerStartedEvent(Now, listen));
+        var startedAt = Now;
+        lock (_gate)
+        {
+            _listen = listen;
+            _serverStartedAt = startedAt;
+        }
+
+        Raise(new ServerStartedEvent(startedAt, listen));
 
         lock (_gate)
         {
@@ -301,6 +332,8 @@ public sealed class BridgeRuntime : IAsyncDisposable
         lock (_gate)
         {
             _server = null;
+            _listen = null;
+            _serverStartedAt = null;
             hintWasShown = _hintShown;
             _hintShown = false;
         }
