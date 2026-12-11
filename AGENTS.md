@@ -23,8 +23,9 @@ src/                    OpenBikeClick.Core (core library), OpenBikeClick.Present
 tests/                  OpenBikeClick.Core.Tests and OpenBikeClick.Presentation.Tests (unit),
                         OpenBikeClick.IntegrationTests
 tools/                  OpenBikeClick.ClickProbe, OpenBikeClick.ObcTestClient (console tools)
-.github/workflows/      ci.yml, pr-title.yml
-.github/scripts/        check-coverage.ps1, check-commits.ps1
+installer/              Inno Setup script; scripts that build and check the installer
+.github/workflows/      ci.yml, pr-title.yml, release.yml
+.github/scripts/        check-coverage.ps1, check-commits.ps1, get-release-version.ps1
 ```
 
 ## Build, test and coverage

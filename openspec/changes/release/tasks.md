@@ -41,7 +41,7 @@
   - how to update and uninstall, and that settings and logs stay in `%LocalAppData%\OpenBikeClick`.
 
   Move building from source below it. Update "Status". Verify the steps against the installer from 2.4 in task 5.1.
-- [ ] 4.2 Add "Releasing" to `docs/git-workflow.md`: who approves the tag, the tag form, the commands to tag and push, what the workflow does, and how to withdraw a release. Update the `build-test` row of the CI checks table, and the workflow and script lists in `AGENTS.md`. Verify the named files and checks exist.
+- [x] 4.2 Add "Releasing" to `docs/git-workflow.md`: who approves the tag, the tag form, the commands to tag and push, what the workflow does, and how to withdraw a release. Update the `build-test` row of the CI checks table, and the workflow and script lists in `AGENTS.md`. Verify the named files and checks exist.
 
 ## 5. Developer checks (spec distribution)
 
