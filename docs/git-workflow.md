@@ -186,7 +186,7 @@ Versions follow [Semantic Versioning](https://semver.org/). `<VersionPrefix>` in
    git push origin v1.2.3
    ```
 
-After the release, `build-test` fails until the version is raised, because its test builds would otherwise come before a version that is already out. The next pull request raises it: the patch number for fixes only, the minor number for new features, the major number from 1.0.0 on for changes that break existing setups.
+After the release, `build-test` fails for every other commit until the version is raised, because its test builds would otherwise come before a version that is already out. The tagged commit itself passes, so the tag may be pushed while its CI on `main` still runs. The next pull request raises it: the patch number for fixes only, the minor number for new features, the major number from 1.0.0 on for changes that break existing setups.
 
 If the workflow fails before it publishes, fix the cause on `main`, delete the tag and tag the new commit. To withdraw a published release, delete it together with its tag:
 

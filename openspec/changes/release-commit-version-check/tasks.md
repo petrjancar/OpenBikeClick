@@ -2,7 +2,7 @@
 
 ## 1. Version check (spec distribution)
 
-- [ ] 1.1 Add `.github/scripts/test-get-version.ps1`. It builds a scratch repository with a bare remote and a project file of version 1.2.3, runs `get-version.ps1` in it and checks:
+- [x] 1.1 Add `.github/scripts/test-get-version.ps1`. It builds a scratch repository with a bare remote and a project file of version 1.2.3, runs `get-version.ps1` in it and checks:
   - no tag: prints `1.2.3`, exit code 0, and `$LASTEXITCODE` is 0 afterwards in the calling session;
   - tag `v1.2.3` on another commit: fails asking to raise the version;
   - annotated tag `v1.2.3` on the built commit: prints `1.2.3`;
@@ -10,7 +10,7 @@
   - `-Tag v1.2.3` prints `1.2.3`; `-Tag v1.2.4` and `-Tag v1.2` fail.
 
   Verify that it fails against the current script for the two cases of a tag on the built commit, and passes for the others.
-- [ ] 1.2 Change `get-version.ps1`: without `-Tag`, a tag of the project's version passes when the commit it points to is the commit being built. Verify the test of 1.1 passes.
+- [x] 1.2 Change `get-version.ps1`: without `-Tag`, a tag of the project's version passes when the commit it points to is the commit being built. Verify the test of 1.1 passes.
 - [ ] 1.3 Raise the version in `OpenBikeClick.App.csproj` to 0.4.1, because `v0.4.0` is released. Verify `dotnet build -c Release` has 0 warnings, `dotnet test -c Release` passes, and `get-version.ps1` prints `0.4.1`.
 
 ## 2. CI and docs

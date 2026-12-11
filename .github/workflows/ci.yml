@@ -55,6 +55,9 @@ jobs:
           path: coverage/
           if-no-files-found: ignore
 
+      - name: Test the version script
+        run: ./.github/scripts/test-get-version.ps1
+
       # A pre-release of the project's version, which must not be released yet (docs/git-workflow.md, Releasing).
       - name: Version
         id: version

@@ -3,8 +3,9 @@
     Prints the app's version, X.Y.Z, from OpenBikeClick.App.csproj and checks it.
 
 .DESCRIPTION
-    Without -Tag: fails when the tag vX.Y.Z already exists on origin, because that version is
-    released and the next one has to be set first.
+    Without -Tag: fails when the tag vX.Y.Z already exists on origin on another commit than
+    HEAD, because that version is released and the next one has to be set first. The commit of
+    the release itself passes.
 
     With -Tag: fails unless the tag has the form vX.Y.Z and equals the project's version.
 
@@ -49,9 +50,16 @@ if ($PSBoundParameters.ContainsKey('Tag')) {
     }
 }
 else {
-    git ls-remote --exit-code --tags origin "refs/tags/v$version" > $null
+    # An annotated tag is listed twice: the tag object, and with ^{} the commit it points to.
+    $refs = @(git ls-remote --exit-code --tags origin "refs/tags/v$version" "refs/tags/v$version^{}")
     switch ($LASTEXITCODE) {
-        0 { Stop-WithError "Version $version is already released. Raise <VersionPrefix> in OpenBikeClick.App.csproj (docs/git-workflow.md, Releasing)." }
+        0 {
+            $tagged = ($refs | Sort-Object { $_.Contains('^{}') } -Descending | Select-Object -First 1) -split '\s+' | Select-Object -First 1
+            # The commit of the release itself passes: its tag may be pushed while its CI runs.
+            if ($tagged -ne (git rev-parse HEAD)) {
+                Stop-WithError "Version $version is already released. Raise <VersionPrefix> in OpenBikeClick.App.csproj (docs/git-workflow.md, Releasing)."
+            }
+        }
         2 { }
         default { Stop-WithError "Could not read the tags of origin (git exit code $LASTEXITCODE)." }
     }
