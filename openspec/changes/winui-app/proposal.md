@@ -60,7 +60,7 @@ A rider still cannot use OpenBikeClick: there is no app to start. Nothing reconn
   - the controller supervisor;
   - Bluetooth adapter monitoring;
   - power-event, settings-store and log-sink interfaces, each with a thin Windows adapter.
-- **New dependencies** (all MIT): `Microsoft.WindowsAppSDK`, `CommunityToolkit.Mvvm`, `Microsoft.Extensions.Logging` and `Microsoft.Extensions.Hosting`. The rolling file sink is written in the repo, to avoid another package.
+- **New dependencies:** `CommunityToolkit.Mvvm`, `Microsoft.Extensions.Logging` and `Microsoft.Extensions.Hosting` are MIT. The Windows App SDK (WinUI 3) is under the Microsoft Software License Terms, which allow redistributing it with the app. It is allowed as a platform exception: deviation D-6 in `docs/poc-spec.md`, also noted in `AGENTS.md`. The rolling file sink is written in the repo, to avoid another package.
 - **Specs:**
   - `openspec/specs/` gains four capabilities;
   - `controller-connection` changes as above;

@@ -5,7 +5,7 @@
 - [ ] 1.1 Add `src/OpenBikeClick.App` as a WinUI 3 project.
   - Settings: unpackaged, self-contained, `win-x64`, x64 only.
   - Contents: one empty window titled "OpenBikeClick".
-  - Packages: `Microsoft.WindowsAppSDK` and `Microsoft.Extensions.Hosting`, versions in `Directory.Packages.props`, each licence checked as MIT and named in the commit body.
+  - Packages: `Microsoft.WindowsAppSDK.WinUI` (Microsoft redistributable terms, deviation D-6) and `Microsoft.Extensions.Hosting` (MIT), versions in `Directory.Packages.props`, each licence named in the commit body.
   - Add the project to `OpenBikeClick.slnx`.
 
   Verify:

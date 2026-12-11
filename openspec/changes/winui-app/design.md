@@ -43,12 +43,14 @@ See proposal.md for why. The Core library already does each job once, but nothin
 |---|---|---|
 | `src/OpenBikeClick.Core` | Existing code, plus the runtime pieces below (supervisor, runtime, settings, activity log, rolling file log) | `Microsoft.Extensions.Logging.Abstractions` |
 | `src/OpenBikeClick.Presentation` | View models, the activity-entry list, `IUiDispatcher` | Core, `CommunityToolkit.Mvvm` |
-| `src/OpenBikeClick.App` | WinUI 3 window, pages, XAML, OS adapters (power, adapter radio, single instance), the composition root | Presentation, Core, `Microsoft.WindowsAppSDK`, `Microsoft.Extensions.Hosting` |
+| `src/OpenBikeClick.App` | WinUI 3 window, pages, XAML, OS adapters (power, adapter radio, single instance), the composition root | Presentation, Core, `Microsoft.WindowsAppSDK.WinUI`, `Microsoft.Extensions.Hosting` |
 | `tests/OpenBikeClick.Presentation.Tests` | View model tests | Presentation |
 
 New Core tests go into `OpenBikeClick.Core.Tests`, and runtime-over-loopback tests into `OpenBikeClick.IntegrationTests`.
 
 Alternative: view models inside the WinUI project. Rejected: tests would need a WinUI test host and the Windows App runtime.
+
+The App project references `Microsoft.WindowsAppSDK.WinUI` (with the Foundation and InteractiveExperiences packages it pulls in), not the `Microsoft.WindowsAppSDK` metapackage. The metapackage also brings the AI, ML, Search and Widgets packages, which the app does not use and which would only grow the self-contained output. The Windows App SDK is under Microsoft's redistributable licence terms, allowed by deviation D-6.
 
 The App project:
 - sets `UseWinUI`, `WindowsPackageType=None`, `WindowsAppSDKSelfContained=true`, `SelfContained=true`, `RuntimeIdentifier=win-x64` and `Platforms=x64`;
