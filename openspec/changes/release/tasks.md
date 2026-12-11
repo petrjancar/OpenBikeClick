@@ -24,8 +24,8 @@
 
 ## 3. Release workflow (design D5, D7; spec distribution)
 
-- [ ] 3.1 Add `.github/scripts/get-release-version.ps1`. Verify it prints `1.2.3` for `v1.2.3`, and fails naming the expected form for `v1.2`, `v1.2.3-beta`, `1.2.3`, `v01.2.3` and an empty tag.
-- [ ] 3.2 Add `.github/workflows/release.yml` with the `build` and `publish` jobs of design D7. Verify:
+- [x] 3.1 Add `.github/scripts/get-release-version.ps1`. Verify it prints `1.2.3` for `v1.2.3`, and fails naming the expected form for `v1.2`, `v1.2.3-beta`, `1.2.3`, `v01.2.3` and an empty tag.
+- [x] 3.2 Add `.github/workflows/release.yml` with the `build` and `publish` jobs of design D7. Verify:
   - only `publish` has `contents: write`, and it checks out and runs no project code;
   - every command of `build` except the tag checks also runs in `ci.yml`;
   - the commit check, run locally, passes for `origin/main` and fails for the branch's own last commit.
