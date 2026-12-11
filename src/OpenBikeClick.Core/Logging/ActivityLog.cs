@@ -98,7 +98,8 @@ public sealed partial class ActivityLog(ILogger logger)
                     case ControllerLinkState.Connecting when previous != ControllerLinkState.Connecting:
                         yield return new(e.At, ActivityKind.Info, "Connecting to controller", Address(link.Target));
                         break;
-                    case ControllerLinkState.NoController when previous is not null and not ControllerLinkState.NoController:
+                    // Stopping (sleep, closing the app) also ends in NoController, but the controller is still chosen.
+                    case ControllerLinkState.NoController when link.Target is null && previous is not null and not ControllerLinkState.NoController:
                         yield return new(e.At, ActivityKind.Info, "No controller chosen", "");
                         break;
                 }

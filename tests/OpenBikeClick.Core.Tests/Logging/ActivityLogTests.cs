@@ -179,6 +179,18 @@ public sealed class ActivityLogTests
     }
 
     [Fact]
+    public void Stopping_with_a_chosen_controller_does_not_say_none_is_chosen()
+    {
+        // Regression (9.3): sleep and closing the app logged "No controller chosen".
+        _log.Handle(new LinkStateEvent(At, ControllerLinkState.Ready, Address));
+        _entries.Clear();
+
+        _log.Handle(new LinkStateEvent(At, ControllerLinkState.NoController, Address));
+
+        Assert.Empty(_entries);
+    }
+
+    [Fact]
     public void Server_rows_show_the_port_used()
     {
         _log.Handle(new ServerWarningEvent(At, "Port 47811 is in use"));
