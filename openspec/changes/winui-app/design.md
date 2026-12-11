@@ -134,6 +134,10 @@ Alternative: `Microsoft.Win32.SystemEvents.PowerModeChanged`. Rejected: it needs
 
 It writes each entry to an `ILogger` and to the window's list. Raw dump lines and OBC hex are `Debug` entries: they go to the file only, and raw dump lines only while the switch is on.
 
+A change of the controller link's connection interval during a session is a `Debug` entry ("Link interval changed", in ms). It was added during 9.5, when shifts sometimes felt late and the log could not show whether Windows had slowed the link.
+
+MyWhoosh 5.7.0 sends a single `00` byte every 4 s, which the OBC protocol document does not describe. The server reads it as a keep-alive and ignores it (obc-server delta); before 9.5 each one was logged as an unreadable-message warning.
+
 **`RollingFileLoggerProvider`** in Core (an `ILoggerProvider`):
 - one file a day, `openbikeclick-yyyyMMdd.log`;
 - a single background writer fed by a channel, so the button hot path never waits on disk;

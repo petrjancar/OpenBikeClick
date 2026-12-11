@@ -26,6 +26,9 @@ public sealed record ConnectFailedEvent(DateTimeOffset At, TimeSpan Delay) : Run
 
 public sealed record BatteryEvent(DateTimeOffset At, int Percent) : RuntimeEvent(At);
 
+/// <summary>Windows changed the controller link's connection interval during a session.</summary>
+public sealed record LinkIntervalEvent(DateTimeOffset At, TimeSpan Interval) : RuntimeEvent(At);
+
 /// <summary>A controller button was pressed or released.</summary>
 public sealed record ButtonChangedEvent(DateTimeOffset At, ControllerButtonEvent Button) : RuntimeEvent(At);
 

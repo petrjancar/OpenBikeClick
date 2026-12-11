@@ -238,6 +238,17 @@ public sealed class ActivityLogTests
     }
 
     [Fact]
+    public void Link_interval_change_is_a_debug_entry()
+    {
+        _log.Handle(new LinkIntervalEvent(At, TimeSpan.FromMilliseconds(15)));
+
+        var entry = Assert.Single(_entries);
+        Assert.Equal("Link interval changed", entry.Event);
+        Assert.Equal("15 ms", entry.Details);
+        Assert.False(entry.ShownInWindow);
+    }
+
+    [Fact]
     public void Obc_traffic_and_battery_are_debug_entries()
     {
         _log.Handle(new ObcTrafficEvent(At, new ObcTraffic(At, Outgoing: true, [0x01, 0x02, 0x01])));

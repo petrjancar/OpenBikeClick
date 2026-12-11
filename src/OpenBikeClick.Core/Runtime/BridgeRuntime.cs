@@ -66,6 +66,7 @@ public sealed class BridgeRuntime : IBridgeRuntime, IAsyncDisposable
         var session = _supervisor.Session;
         session.ButtonChanged += (_, button) => Raise(new ButtonChangedEvent(button.Event.ReceivedAt, button));
         session.BatteryChanged += (_, percent) => Raise(new BatteryEvent(Now, percent));
+        session.ConnectionIntervalChanged += (_, interval) => Raise(new LinkIntervalEvent(Now, interval));
         session.RawTraffic += (_, record) => Raise(new RawTrafficEvent(record.Timestamp, record));
         session.Disconnected += OnControllerDropped;
 

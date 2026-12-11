@@ -151,6 +151,10 @@ public sealed partial class ActivityLog(ILogger logger)
                 };
                 break;
 
+            case LinkIntervalEvent interval:
+                yield return new(e.At, ActivityKind.Debug, "Link interval changed", string.Create(CultureInfo.InvariantCulture, $"{interval.Interval.TotalMilliseconds:0.##} ms"));
+                break;
+
             case BatteryEvent battery:
                 yield return new(e.At, ActivityKind.Debug, "Battery", string.Create(CultureInfo.InvariantCulture, $"{battery.Percent} %"));
                 break;

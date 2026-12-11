@@ -96,6 +96,20 @@ public sealed class BridgeRuntimeTests : IAsyncDisposable
     }
 
     [Fact]
+    public async Task Link_interval_change_is_reported()
+    {
+        // 9.5: shifts sometimes felt late, and the log could not show whether Windows slowed the link mid-ride.
+        var connection = _transport.AddConnection(Right);
+        await _runtime.StartAsync(Right, TestContext.Current.CancellationToken);
+        await ReachAsync(ControllerLinkState.Ready);
+
+        connection.ChangeInterval(TimeSpan.FromMilliseconds(60));
+
+        await Eventually.TrueAsync(() => _events.OfType<LinkIntervalEvent>().Any(), "the interval change is reported");
+        Assert.Equal(TimeSpan.FromMilliseconds(60), Assert.Single(_events.OfType<LinkIntervalEvent>()).Interval);
+    }
+
+    [Fact]
     public async Task Drop_is_reported_with_the_time_since_the_last_button()
     {
         var connection = _transport.AddConnection(Right);
