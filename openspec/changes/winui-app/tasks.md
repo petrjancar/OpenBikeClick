@@ -42,7 +42,7 @@
 
 ## 4. Controller supervisor (design D2; specs connection-recovery, controller-connection)
 
-- [ ] 4.1 Add `ControllerSupervisor` and `ControllerLinkState` as in design D2:
+- [x] 4.1 Add `ControllerSupervisor` and `ControllerLinkState` as in design D2:
   - target set and cleared;
   - the endless wait for an advertisement;
   - back-off 2/5/10/30 s after `ConnectFailed`, and `Retry()`;
@@ -51,7 +51,7 @@
   - adapter `Missing`/`Off` → `Unavailable` and the session closed, `On` → loop restarts.
 
   Add unit tests with `FakeTransport`, the fake adapter monitor and `FakeTimeProvider`, one for each scenario of connection-recovery's controller requirements and each row of the D2 table. Verify the tests pass.
-- [ ] 4.2 Add a test that a press arriving before the drop is delivered once, and no press is invented on reconnect (the waking press is not replayed). Remove the "does not reconnect" wording from any Core doc comment that states it. Verify the tests pass.
+- [x] 4.2 Add a test that a press arriving before the drop is delivered once, and no press is invented on reconnect (the waking press is not replayed). Remove the "does not reconnect" wording from any Core doc comment that states it. Verify the tests pass.
 
 ## 5. Runtime and resume (design D5; spec connection-recovery)
 

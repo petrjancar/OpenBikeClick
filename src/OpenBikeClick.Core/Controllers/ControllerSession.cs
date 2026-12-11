@@ -57,7 +57,7 @@ public sealed class ControllerSessionOptions
 /// <summary>
 /// One controller connection at a time (FR-8): waits for a fresh advertisement, connects, discovers
 /// services, subscribes, reads battery and firmware revision, performs the handshake and turns
-/// messages into button events. It does not reconnect; a dropped link is reported.
+/// messages into button events. A dropped link is reported; <see cref="ControllerSupervisor"/> reconnects.
 /// </summary>
 /// <remarks>Events may be raised on background threads.</remarks>
 public sealed class ControllerSession(IControllerTransport transport, TimeProvider timeProvider, ControllerSessionOptions? options = null)
