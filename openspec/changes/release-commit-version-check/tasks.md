@@ -11,12 +11,12 @@
 
   Verify that it fails against the current script for the two cases of a tag on the built commit, and passes for the others.
 - [x] 1.2 Change `get-version.ps1`: without `-Tag`, a tag of the project's version passes when the commit it points to is the commit being built. Verify the test of 1.1 passes.
-- [ ] 1.3 Raise the version in `OpenBikeClick.App.csproj` to 0.4.1, because `v0.4.0` is released. Verify `dotnet build -c Release` has 0 warnings, `dotnet test -c Release` passes, and `get-version.ps1` prints `0.4.1`.
+- [x] 1.3 Raise the version in `OpenBikeClick.App.csproj` to 0.4.1, because `v0.4.0` is released. Verify `dotnet build -c Release` has 0 warnings, `dotnet test -c Release` passes, and `get-version.ps1` prints `0.4.1`.
 
 ## 2. CI and docs
 
 - [ ] 2.1 Run `test-get-version.ps1` in `build-test` before the Version step. Update the release section of `docs/git-workflow.md` and the script list in `AGENTS.md`. Verify `build-test` passes on the pull request.
-- [ ] 2.2 Check that every commit builds and passes: `git rebase --exec "dotnet build -c Release && dotnet test -c Release --no-build" origin/main`. Verify it exits 0.
+- [x] 2.2 Check that every commit builds and passes: `git rebase --exec "dotnet build -c Release && dotnet test -c Release --no-build" origin/main`. Verify it exits 0.
 
 ## Workflow follow-up
 
