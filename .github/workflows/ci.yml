@@ -55,6 +55,32 @@ jobs:
           path: coverage/
           if-no-files-found: ignore
 
+      # A pre-release of the project's version, which must not be released yet (docs/git-workflow.md, Releasing).
+      - name: Version
+        id: version
+        run: |
+          $version = ./.github/scripts/get-version.ps1
+          if (-not $version) { exit 1 }
+          "version=$version-dev.$env:GITHUB_RUN_NUMBER" | Add-Content $env:GITHUB_OUTPUT
+
+      # The same scripts build a release (release.yml).
+      - name: Build installer
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: ./installer/build-installer.ps1 -Version $env:VERSION
+
+      - name: Check installer
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: ./installer/test-installer.ps1 -Setup "artifacts/OpenBikeClick-$env:VERSION-setup.exe" -Version $env:VERSION
+
+      - name: Upload installer
+        uses: actions/upload-artifact@v7
+        with:
+          name: installer
+          path: artifacts/OpenBikeClick-${{ steps.version.outputs.version }}-setup.exe
+          if-no-files-found: error
+
   commit-messages:
     name: commit-messages
     if: github.event_name == 'pull_request'

@@ -1,0 +1,97 @@
+name: release
+
+# Publishes a GitHub Release with the installer for every version tag (docs/git-workflow.md, Releasing).
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: build
+    runs-on: windows-latest
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+    env:
+      DOTNET_NOLOGO: true
+      DOTNET_CLI_TELEMETRY_OPTOUT: true
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          # The whole history, to check that main contains the tagged commit.
+          fetch-depth: 0
+
+      - name: Check the tag against the project's version
+        id: version
+        env:
+          # Passed through the environment, never interpolated into the script.
+          TAG: ${{ github.ref_name }}
+        run: |
+          $version = ./.github/scripts/get-version.ps1 -Tag $env:TAG
+          if (-not $version) { exit 1 }
+          "version=$version" | Add-Content $env:GITHUB_OUTPUT
+
+      - name: Check that the commit is on main
+        run: |
+          git merge-base --is-ancestor HEAD origin/main
+          if ($LASTEXITCODE -ne 0) {
+            Write-Host '::error::The tagged commit is not on main. Tag a commit that main contains.'
+            exit 1
+          }
+
+      - uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: global.json
+
+      - name: Build
+        run: dotnet build -c Release
+
+      - name: Test
+        run: dotnet test -c Release --no-build
+
+      - name: Build installer
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: ./installer/build-installer.ps1 -Version $env:VERSION
+
+      - name: Check installer
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: ./installer/test-installer.ps1 -Setup "artifacts/OpenBikeClick-$env:VERSION-setup.exe" -Version $env:VERSION
+
+      - name: Upload installer
+        uses: actions/upload-artifact@v7
+        with:
+          name: installer
+          path: artifacts/OpenBikeClick-${{ steps.version.outputs.version }}-setup.exe
+          if-no-files-found: error
+
+  # The only job that may write to the repository. It runs no code from it.
+  publish:
+    name: publish
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: installer
+
+      - name: Publish the GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ github.ref_name }}
+          VERSION: ${{ needs.build.outputs.version }}
+          NOTES: |
+            Download `OpenBikeClick-${{ needs.build.outputs.version }}-setup.exe` below and run it. It needs Windows 11 (x64) and no admin rights, and it keeps the settings of an older version.
+
+            The installer is not signed, so Windows SmartScreen warns about it: choose **More info**, then **Run anyway**. Smart App Control, when it is on, blocks the app.
+        run: gh release create "$TAG" "OpenBikeClick-$VERSION-setup.exe" --verify-tag --title "$TAG" --notes "$NOTES" --generate-notes

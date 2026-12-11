@@ -490,3 +490,6 @@ coverage/
 captures/
 # Capture fixtures are .log files too; keep them
 !tests/**/Fixtures/**/*.log
+
+# OpenSpec changes may be named like a build output folder (for example "release")
+!/openspec/changes/*/

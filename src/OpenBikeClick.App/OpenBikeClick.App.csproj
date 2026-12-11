@@ -20,7 +20,10 @@
     <!-- Program.Main registers the single instance before XAML starts (design D9). -->
     <DefineConstants>$(DefineConstants);DISABLE_XAML_GENERATED_MAIN</DefineConstants>
     <CsWin32PlatformTarget>x64</CsWin32PlatformTarget>
-    <Version>0.4.0</Version>
+    <!-- The version of the next release, following Semantic Versioning. Builds that are not releases are
+         pre-releases of it; a release tag must equal it (docs/git-workflow.md, Releasing). -->
+    <VersionPrefix>0.4.0</VersionPrefix>
+    <VersionSuffix>dev</VersionSuffix>
   </PropertyGroup>
 
   <ItemGroup>

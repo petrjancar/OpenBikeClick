@@ -147,7 +147,7 @@ gitGraph
 
 | Check | Workflow | What it verifies |
 |---|---|---|
-| `build-test` | `ci.yml` | The solution builds, all tests pass, and the `OpenBikeClick.Core` assembly has at least 80 % line coverage |
+| `build-test` | `ci.yml` | The solution builds, all tests pass, and the `OpenBikeClick.Core` assembly has at least 80 % line coverage; the project's version is not released yet; the installer builds, installs, reinstalls and uninstalls |
 | `commit-messages` | `ci.yml` | Every commit in the PR has a valid Conventional Commits header and none is a merge commit |
 | `pr-title` | `pr-title.yml` | The PR title is a valid Conventional Commits header of at most 64 characters |
 
@@ -168,3 +168,30 @@ Both checks use `.github/scripts/check-commits.ps1`. Allowed types are the eight
 ### With OpenSpec
 
 Each OpenSpec change is one branch and one PR. Its tasks become Conventional Commits on that branch, and archiving the change (`/opsx:archive`) is the last commit of the PR, so `main` never holds a finished change that is not archived.
+
+## Releasing
+
+A release is a version tag on `main`. Pushing it runs `.github/workflows/release.yml`, which builds the tagged commit, runs the tests, builds and checks the installer, and publishes a GitHub Release with `OpenBikeClick-X.Y.Z-setup.exe`. The release notes are generated from the titles of the merged pull requests.
+
+Versions follow [Semantic Versioning](https://semver.org/). `<VersionPrefix>` in `src/OpenBikeClick.App/OpenBikeClick.App.csproj` holds the version of the next release, `X.Y.Z`. Builds that are not releases are pre-releases of it, which Semantic Versioning orders before it: a local build is `X.Y.Z-dev`, and the installer that `build-test` uploads is `X.Y.Z-dev.N`, where N is the CI run number.
+
+1. The developer chooses the version and approves the tag. An agent never creates one without that approval.
+2. If the project's version is not the chosen one, a pull request changes it first, for example `chore(distribution): set version 0.5.0`.
+3. The tag is `v` followed by the project's version, and points to a commit that `main` contains. Anything else fails the workflow and publishes nothing.
+4. Tag the tip of `main` and push the tag:
+
+   ```powershell
+   git fetch origin
+   git tag -a v1.2.3 -m "v1.2.3" origin/main
+   git push origin v1.2.3
+   ```
+
+After the release, `build-test` fails until the version is raised, because its test builds would otherwise come before a version that is already out. The next pull request raises it: the patch number for fixes only, the minor number for new features, the major number from 1.0.0 on for changes that break existing setups.
+
+If the workflow fails before it publishes, fix the cause on `main`, delete the tag and tag the new commit. To withdraw a published release, delete it together with its tag:
+
+```powershell
+gh release delete v1.2.3 --cleanup-tag
+```
+
+Never move a tag to another commit after its release was published; release a new version instead.

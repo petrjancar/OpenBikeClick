@@ -15,6 +15,12 @@ public static class Program
 {
     public const string InstanceKey = "OpenBikeClick";
 
+    /// <summary>
+    /// A named mutex that exists while the app runs, so that the installer and the uninstaller can ask the user to
+    /// close it. installer/OpenBikeClick.iss uses the same name (AppMutex).
+    /// </summary>
+    public const string RunningMutexName = "OpenBikeClick.Running";
+
     [STAThread]
     public static int Main()
     {
@@ -26,6 +32,7 @@ public static class Program
             return 0;
         }
 
+        using var running = new Mutex(initiallyOwned: false, RunningMutexName);
         Application.Start(_ignored =>
         {
             SynchronizationContext.SetSynchronizationContext(new DispatcherQueueSynchronizationContext(DispatcherQueue.GetForCurrentThread()));
