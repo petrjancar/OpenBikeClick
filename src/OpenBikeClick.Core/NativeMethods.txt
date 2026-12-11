@@ -1,0 +1,10 @@
+DnsServiceConstructInstance
+DnsServiceFreeInstance
+DnsServiceRegister
+DnsServiceDeRegister
+DnsServiceBrowse
+DnsServiceBrowseCancel
+DnsServiceResolve
+DnsServiceResolveCancel
+DnsFree
+DNS_REQUEST_PENDING

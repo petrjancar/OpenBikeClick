@@ -39,7 +39,7 @@
 ## 4. Windows adapters (design D5, D6, D7; spec obc-server)
 
 - [x] 4.1 Add `Obc/TcpObcListener`: an IPv6 dual-mode socket on `IPv6Any`, preferred port 47811 with fallback to port 0 on `AddressAlreadyInUse`, and `NoDelay` plus keep-alive (10 s idle, 2 s interval, 5 probes) on accepted sockets. Add `Obc/ObcDeviceId` (pure derivation, D7) and a one-line `MachineGuid` registry reader. Add unit tests for the id: 12 lowercase hex characters, stable for the same input, different for different inputs, with the computer-name fallback. Verify the tests pass.
-- [ ] 4.2 Add `Microsoft.Windows.CsWin32` (check the licence is MIT in the package metadata; latest stable version) to `Directory.Packages.props` and Core, with a `NativeMethods.txt` for the DNS service API. Add `Obc/Windows/DnsServiceAdvertiser` (`DnsServiceRegister`, `DnsServiceDeRegister`) and `Obc/Windows/DnsServiceBrowser` (`DnsServiceBrowse`, `DnsServiceResolve`) behind `IServiceAdvertiser` and `IServiceBrowser`, marked `[ExcludeFromCodeCoverage]`. Verify the build has 0 warnings and the package adds no runtime assembly to Core's output.
+- [x] 4.2 Add `Microsoft.Windows.CsWin32` (check the licence is MIT in the package metadata; latest stable version) to `Directory.Packages.props` and Core, with a `NativeMethods.txt` for the DNS service API. Add `Obc/Windows/DnsServiceAdvertiser` (`DnsServiceRegister`, `DnsServiceDeRegister`) and `Obc/Windows/DnsServiceBrowser` (`DnsServiceBrowse`, `DnsServiceResolve`) behind `IServiceAdvertiser` and `IServiceBrowser`, marked `[ExcludeFromCodeCoverage]`. Verify the build has 0 warnings and the package adds no runtime assembly to Core's output.
 
 ## 5. Shift forwarding (design D9; spec obc-server)
 
