@@ -3,11 +3,11 @@
 ## 1. Ground rules and the app (design D1, D3, D5)
 
 - [x] 1.1 Add deviation D-7 to `docs/poc-spec.md`: Inno Setup is allowed as a build tool under its own licence, decided on 11 December 2026. Update the licence rule in `AGENTS.md` to name it. In the repository layout of `AGENTS.md`, list `src/OpenBikeClick.Presentation`, `src/OpenBikeClick.App`, the Presentation tests and `tools/`, and remove the sentence that calls them later work. Verify every folder in the layout exists, and that D-7 is linked from `AGENTS.md`.
-- [ ] 1.2 Set the app's version to `0.0.0-dev` in `OpenBikeClick.App.csproj`. Verify:
+- [x] 1.2 Set the app's version to `0.0.0-dev` in `OpenBikeClick.App.csproj`. Verify:
   - `dotnet build -c Release` has 0 warnings and `dotnet test -c Release` passes;
   - the built exe's product version starts with `0.0.0-dev`;
   - `dotnet publish src/OpenBikeClick.App -c Release -p:Version=1.2.3` gives an exe with product version `1.2.3`.
-- [ ] 1.3 Create the named mutex in `Program.Main`, in the first instance only, held until the process ends. Verify by starting the built app: PowerShell can open the mutex by name while the app runs, a second launch still activates the first window and exits, and the mutex is gone after the window is closed.
+- [x] 1.3 Create the named mutex in `Program.Main`, in the first instance only, held until the process ends. Verify by starting the built app: PowerShell can open the mutex by name while the app runs, a second launch still activates the first window and exits, and the mutex is gone after the window is closed.
 
 ## 2. Installer (design D2, D4, D6; spec distribution)
 
