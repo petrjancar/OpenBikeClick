@@ -34,7 +34,7 @@
 
 ## 4. User and release docs (spec distribution)
 
-- [ ] 4.1 Rewrite the top of `README.md` for riders:
+- [x] 4.1 Rewrite the top of `README.md` for riders:
   - download and run the installer from the latest GitHub Release;
   - what to press at the SmartScreen warning, and that Smart App Control blocks the app;
   - allow private networks at the Windows Firewall prompt, which may need an administrator;
