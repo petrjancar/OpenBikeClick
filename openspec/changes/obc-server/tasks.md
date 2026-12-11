@@ -68,7 +68,7 @@
 
 ## 8. Hardware and network check (developer steps)
 
-- [ ] 8.1 Developer step:
+- [x] 8.1 Developer step:
   1. Make sure the right-hand Click V2 is awake and not connected to anything else.
   2. Run `ClickProbe serve <right-unit address> --minutes 5`. If Windows Firewall asks, allow private networks.
   3. In a second terminal, run `ObcTestClient` with no arguments. It should discover "OpenBikeClick" by itself.
@@ -77,16 +77,16 @@
   6. Stop `serve` with Ctrl+C, start it again, and check that the test client reconnects without help.
 
   Send back both terminals' output.
-- [ ] 8.2 Developer step:
+- [x] 8.2 Developer step:
   1. Run `ClickProbe serve <right-unit address> --minutes 10` and `ObcTestClient`.
   2. Press B 100 times at a normal pace (about 2 per second), in 10 groups of 10 with a short pause between groups.
   3. Stop the test client first, then `serve`.
 
   Send back both summaries. They are compared for AC-4 (controller-reported presses equal the pairs counted, with no anomalies) and AC-2 (p95 latency under 10 ms).
-- [ ] 8.3 Optional developer step:
+- [x] 8.3 Optional developer step (skipped by the developer on 11 December 2026; MyWhoosh is first tried in milestone 4):
   1. With `ClickProbe serve <right-unit address> --minutes 5` running, open MyWhoosh and look at its controller or OpenBikeControl settings, without accepting anything or riding.
   2. Report whether "OpenBikeClick" is listed. Send back the `serve` output, which shows any connection and the App Info MyWhoosh sends.
-- [ ] 8.4 Record the results of 8.1–8.3 in a "Verified" section of this change's `design.md`: discovery works, latency p50/p95/max, the AC-4 counts, and MyWhoosh's App Info if seen. Fix any bug found by hand with a regression test first. Verify `openspec validate obc-server --strict` passes.
+- [x] 8.4 Record the results of 8.1–8.3 in a "Verified" section of this change's `design.md`: discovery works, latency p50/p95/max, the AC-4 counts, and MyWhoosh's App Info if seen. Fix any bug found by hand with a regression test first. Verify `openspec validate obc-server --strict` passes.
 
 ## 9. Pull request
 

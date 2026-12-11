@@ -190,3 +190,18 @@ Putting the client in Core keeps the tool a thin console and lets the integratio
 - [The firewall prompt is declined] → Loopback still works for the test client, but MyWhoosh may be blocked. The developer step says to allow private networks. The app (milestone 4) shows the firewall hint from the spec's error table.
 - [Keep-alive or write failure misses a dead client for up to about 20 s] → Shifts in that window go to the dead socket. A new connection replaces it at once (D4), which covers the usual case of a MyWhoosh restart.
 - [Latency measured in-app excludes the controller's own report tick of about 100 ms] → AC-2 is about in-app processing by definition. The tick is recorded as a known limit in click-reader.
+
+## Verified
+
+Verified on 11 December 2026 with the right-hand Click V2 (firmware 1.2.0) on Windows 11, with `ClickProbe serve --fast-link` and `ObcTestClient` on the same PC (tasks 8.1 and 8.2). The optional MyWhoosh check (8.3) was skipped; MyWhoosh is first tried in milestone 4. No bug was found, so no code changed.
+
+| Topic | Verified |
+|---|---|
+| Discovery | The test client found "OpenBikeClick" through the Windows mDNS service with no arguments, on every start, at the PC's LAN address and port 47811 (not loopback). The first connect came after the full 5 s browse. |
+| Messages | Y sent `01 01 01`/`01 01 00` and B `01 02 01`/`01 02 00`, one press and one release each. A, Z and + sent nothing. App Info from the client was read and logged. Device Status `02 <battery> 01` was sent on connect and every 30 s. |
+| Client restart | A new client was accepted and received shifts; the server logged the old one as "closed by the client". |
+| Server restart | On shutdown the client received `02 5A 00`, then the connection closed. A restarted server got port 47811 again, and the client reconnected by itself 12 s after the stop. |
+| Controller drop | When the controller dropped the link, the client received `02 5A 00` and then `02 FF 00` (battery unknown while disconnected), both correct. |
+| AC-4 | Over 11 groups at a normal pace, the controller reported 108 B presses; the server sent 108 and dropped 0; the test client counted 108 pairs with no anomalies. A shorter run gave 49, 49, 49. Two groups held one gap of about 2.2 s where the developer pressed, which fits a tap under the controller's report tick (deviation D-5). |
+| AC-2 | Over 216 messages: p50 1.08 ms, p95 1.72 ms, max 9.83 ms. The maximum is always the first press after `serve` starts (8.22, 12.32 and 9.83 ms in three runs); every later message took under 2.7 ms. Warming up the send path at startup is left for the app (milestone 4). |
+| Idle | In one run the controller dropped the link 117 s after connecting and 2 s after the last press, with its LED off; a press woke it. It did not recur in the 3.7-minute run that followed. Nothing is written to the controller after the handshake, so this is the controller's own behaviour; it is noted for the keep-awake work (FR-11). |
