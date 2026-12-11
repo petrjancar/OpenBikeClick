@@ -29,8 +29,9 @@ public sealed partial class MainWindow : Window
         AppWindow.Resize(new SizeInt32((int)(1100 * scale), (int)(720 * scale)));
         if (AppWindow.Presenter is OverlappedPresenter presenter)
         {
+            // At 640 wide the cards stack; 720 high leaves the log a few rows below them.
             presenter.PreferredMinimumWidth = (int)(640 * scale);
-            presenter.PreferredMinimumHeight = (int)(480 * scale);
+            presenter.PreferredMinimumHeight = (int)(720 * scale);
         }
     }
 
