@@ -140,7 +140,7 @@
   3. Press B once, wait until the card shows "Connected", and press B again.
 
   Send back the log file. AC-5 passes if the time from the "Controller found" row ("Woken by a button press") to the next "Controller connected" row is 5 s or less and the second B reaches the client.
-- [ ] 9.3 Developer step, Windows and Bluetooth events (test scenarios 7, 8, 9, 11, AC-6).
+- [x] 9.3 Developer step, Windows and Bluetooth events (test scenarios 7, 8, 9, 11, AC-6).
   1. Put the PC to sleep with everything connected, wake it, and press a button.
   2. Restart ObcTestClient during a session.
   3. Turn Bluetooth off in Windows Settings, wait for "Bluetooth is off", then turn it on.
