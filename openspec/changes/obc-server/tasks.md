@@ -2,7 +2,7 @@
 
 ## 1. Spec corrections (proposal)
 
-- [ ] 1.1 In docs/poc-spec.md, add deviation D-5 (AC-4 counts the presses the controller reports; taps shorter than its ~100 ms report tick are never sent, see the archived click-reader design, "Known limit for AC-4") and correct the swift-click licence to GPL-3.0 in the Purpose section and the References table; verify the Deviations table renders and no other text changes
+- [x] 1.1 In docs/poc-spec.md, add deviation D-5 (AC-4 counts the presses the controller reports; taps shorter than its ~100 ms report tick are never sent, see the archived click-reader design, "Known limit for AC-4") and correct the swift-click licence to GPL-3.0 in the Purpose section and the References table; verify the Deviations table renders and no other text changes
 
 ## 2. OBC protocol (design D1, D2; spec obc-server)
 
