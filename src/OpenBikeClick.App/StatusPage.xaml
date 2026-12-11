@@ -62,7 +62,7 @@
                                 Click="OnMessageAction"
                                 Content="{x:Bind ActionText}"
                                 Tag="{x:Bind}"
-                                Visibility="{x:Bind local:Ui.Visible(ActionText)}" />
+                                Visibility="{x:Bind local:Ui.Visible(HasAction)}" />
                         </InfoBar.ActionButton>
                     </InfoBar>
                 </DataTemplate>
@@ -87,17 +87,17 @@
                         <TextBlock Style="{StaticResource SubtitleTextBlockStyle}" Text="{x:Bind ViewModel.Controller.State, Mode=OneWay}" />
                     </StackPanel>
                     <TextBlock Text="{x:Bind ViewModel.Controller.Line1, Mode=OneWay}" TextWrapping="Wrap" />
-                    <TextBlock Text="{x:Bind ViewModel.Controller.Battery, Mode=OneWay}" Visibility="{x:Bind local:Ui.Visible(ViewModel.Controller.Battery), Mode=OneWay}" />
+                    <TextBlock Text="{x:Bind ViewModel.Controller.Battery, Mode=OneWay}" Visibility="{x:Bind local:Ui.Visible(ViewModel.Controller.HasBattery), Mode=OneWay}" />
                     <TextBlock
                         Foreground="{ThemeResource TextFillColorSecondaryBrush}"
                         IsTextSelectionEnabled="True"
                         Text="{x:Bind ViewModel.Controller.Line2, Mode=OneWay}"
-                        Visibility="{x:Bind local:Ui.Visible(ViewModel.Controller.Line2), Mode=OneWay}" />
+                        Visibility="{x:Bind local:Ui.Visible(ViewModel.Controller.HasLine2), Mode=OneWay}" />
                     <Button
                         Command="{x:Bind ViewModel.ChooseControllerCommand}"
                         Content="{x:Bind ViewModel.Controller.Action, Mode=OneWay}"
                         Style="{StaticResource AccentButtonStyle}"
-                        Visibility="{x:Bind local:Ui.Visible(ViewModel.Controller.Action), Mode=OneWay}" />
+                        Visibility="{x:Bind local:Ui.Visible(ViewModel.Controller.HasAction), Mode=OneWay}" />
                 </StackPanel>
             </Border>
 

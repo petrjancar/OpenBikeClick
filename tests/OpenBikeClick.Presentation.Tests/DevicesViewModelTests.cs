@@ -113,6 +113,53 @@ public sealed class DevicesViewModelTests : IDisposable
     }
 
     [Fact]
+    public void Connect_button_hides_as_soon_as_connect_is_pressed()
+    {
+        var devices = Create();
+        devices.StartScan();
+        Advertise(Other, 0x0A, -60);
+        var item = devices.Items[0];
+        Assert.True(item.CanConnect);
+        _runtime.TargetGate = new TaskCompletionSource();
+
+        var connecting = devices.ConnectCommand.ExecuteAsync(item);
+
+        Assert.False(item.CanConnect);
+        _runtime.TargetGate.SetResult();
+        Assert.True(connecting.IsCompleted);
+    }
+
+    [Fact]
+    public void Saved_controller_shows_connecting_until_ready()
+    {
+        var devices = Create(remembered: Saved);
+        var item = devices.Items[0];
+        _runtime.Target = Saved;
+
+        _runtime.LinkState = ControllerLinkState.Connecting;
+        _runtime.Changed();
+        Assert.True(item.IsConnecting);
+        Assert.False(item.CanConnect);
+
+        _runtime.LinkState = ControllerLinkState.Ready;
+        _runtime.Changed();
+        Assert.False(item.IsConnecting);
+        Assert.True(item.IsConnected);
+    }
+
+    [Fact]
+    public async Task Forgotten_controller_can_be_connected_again()
+    {
+        var devices = Create(remembered: Saved);
+        devices.StartScan();
+        Advertise(Saved, 0x0A, -60);
+
+        await devices.ForgetCommand.ExecuteAsync(devices.Items[0]);
+
+        Assert.True(devices.Items[0].CanConnect);
+    }
+
+    [Fact]
     public void Connected_controller_is_marked_once_ready()
     {
         var devices = Create(remembered: Saved);

@@ -14,6 +14,7 @@ public sealed class DeviceItem(ulong address, string name) : ObservableObject
     private short? _rssi;
     private bool _isSaved;
     private bool _isConnected;
+    private bool _isConnecting;
 
     public ulong Address { get; } = address;
 
@@ -42,7 +43,23 @@ public sealed class DeviceItem(ulong address, string name) : ObservableObject
     public bool IsSaved
     {
         get => _isSaved;
-        set => SetProperty(ref _isSaved, value);
+        set
+        {
+            if (SetProperty(ref _isSaved, value))
+            {
+                OnPropertyChanged(nameof(CanConnect));
+            }
+        }
+    }
+
+    /// <summary>Connect is offered for any controller but the remembered one, which the app connects by itself.</summary>
+    public bool CanConnect => !_isSaved;
+
+    /// <summary>The remembered controller while its link is being set up.</summary>
+    public bool IsConnecting
+    {
+        get => _isConnecting;
+        set => SetProperty(ref _isConnecting, value);
     }
 
     public bool IsConnected
@@ -218,10 +235,12 @@ public sealed class DevicesViewModel : ObservableObject, IDisposable
     {
         var saved = _settings.Current.Controller?.Address;
         var connected = _runtime.LinkState is ControllerLinkState.Ready or ControllerLinkState.HandshakeFailed ? _runtime.Target : null;
+        var connecting = _runtime.LinkState == ControllerLinkState.Connecting ? _runtime.Target : null;
         foreach (var item in Items)
         {
             item.IsSaved = item.Address == saved;
             item.IsConnected = item.Address == connected;
+            item.IsConnecting = item.Address == connecting && item.Address == saved;
         }
     }
 }

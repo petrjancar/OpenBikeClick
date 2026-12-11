@@ -35,6 +35,35 @@ public sealed class StatusViewModelTests
     }
 
     [Fact]
+    public void Connected_card_has_no_action_button()
+    {
+        Set(ControllerLinkState.Ready, battery: 80);
+
+        Assert.False(_status.Controller.HasAction);
+        Assert.True(_status.Controller.HasBattery);
+        Assert.True(_status.Controller.HasLine2);
+    }
+
+    [Fact]
+    public void No_controller_card_has_only_the_action()
+    {
+        _runtime.Target = null;
+        Refresh();
+
+        Assert.True(_status.Controller.HasAction);
+        Assert.False(_status.Controller.HasBattery);
+        Assert.False(_status.Controller.HasLine2);
+    }
+
+    [Fact]
+    public void Message_bar_without_action_has_no_button()
+    {
+        Set(ControllerLinkState.HandshakeFailed);
+
+        Assert.False(Assert.Single(_status.Messages).HasAction);
+    }
+
+    [Fact]
     public void Battery_is_left_out_until_known()
     {
         Set(ControllerLinkState.Ready);
@@ -91,6 +120,7 @@ public sealed class StatusViewModelTests
         var bar = Assert.Single(_status.Messages);
         Assert.Equal(new MessageBarModel(MessageSeverity.Error, "", "Could not connect; make sure the controller is not paired in another app", MessageAction.TryAgain), bar);
         Assert.Equal("Try again", bar.ActionText);
+        Assert.True(bar.HasAction);
 
         _status.MessageActionCommand.Execute(bar);
         Assert.Equal(1, _runtime.Retries);

@@ -113,7 +113,7 @@
   - the runtime starts on launch; closing the window stops it and exits the process.
 
   Verify `dotnet build -c Release` has 0 warnings. Then launch the built exe twice: the second process exits and the first stays.
-- [ ] 8.2 Build the window and pages from the approved design (`docs/ui-design/README.md`, layout A), with stock controls only:
+- [x] 8.2 Build the window and pages from the approved design (`docs/ui-design/README.md`, layout A), with stock controls only:
   - a `NavigationView` with Status, Devices and Settings, and a Mica backdrop;
   - default size 960 × 640, minimum width 640, with the compact pane and stacked cards below 960;
   - the Status page: cards, InfoBars and log table;
@@ -127,7 +127,7 @@
 
 ## 9. Hardware checks (developer steps; specs connection-recovery, status-ui)
 
-- [ ] 9.1 Developer step, first run and device list (test scenarios 1–3, AC-7).
+- [x] 9.1 Developer step, first run and device list (test scenarios 1–3, AC-7).
   1. Delete `%LocalAppData%\OpenBikeClick\settings.json` if it exists.
   2. Start the app with the left and right Click V2 both on. Open Devices and Scan: only the right unit is listed.
   3. Connect it, start ObcTestClient, and press Y, B, A, Z and +: only Y and B reach the client.

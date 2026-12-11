@@ -33,6 +33,7 @@
                                 <StackPanel Orientation="Horizontal" Spacing="8">
                                     <TextBlock Style="{StaticResource BodyStrongTextBlockStyle}" Text="{x:Bind Title}" />
                                     <TextBlock Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}" Text="Saved" Visibility="{x:Bind local:Ui.Visible(IsSaved), Mode=OneWay}" />
+                                    <TextBlock Foreground="{ThemeResource TextFillColorSecondaryBrush}" Text="Connecting…" Visibility="{x:Bind local:Ui.Visible(IsConnecting), Mode=OneWay}" />
                                     <TextBlock Foreground="{ThemeResource SystemFillColorSuccessBrush}" Text="Connected" Visibility="{x:Bind local:Ui.Visible(IsConnected), Mode=OneWay}" />
                                 </StackPanel>
                                 <StackPanel Orientation="Horizontal" Spacing="12">
@@ -41,7 +42,7 @@
                                 </StackPanel>
                             </StackPanel>
                             <StackPanel Grid.Column="1" VerticalAlignment="Center" Orientation="Horizontal" Spacing="8">
-                                <Button Click="OnConnect" Content="Connect" Tag="{x:Bind}" Visibility="{x:Bind local:Ui.Collapsed(IsConnected), Mode=OneWay}" />
+                                <Button Click="OnConnect" Content="Connect" Tag="{x:Bind}" Visibility="{x:Bind local:Ui.Visible(CanConnect), Mode=OneWay}" />
                                 <Button Click="OnForget" Content="Forget" Tag="{x:Bind}" Visibility="{x:Bind local:Ui.Visible(IsSaved), Mode=OneWay}" />
                             </StackPanel>
                         </Grid>

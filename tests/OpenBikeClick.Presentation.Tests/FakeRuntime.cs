@@ -38,11 +38,18 @@ internal sealed class FakeRuntime : IBridgeRuntime
 
     public void Changed() => Event?.Invoke(this, new LinkStateEvent(DateTimeOffset.UnixEpoch, LinkState, Target));
 
-    public Task SetTargetAsync(ulong? address)
+    /// <summary>When set, SetTargetAsync waits for it, as the real runtime waits for the old link to close.</summary>
+    public TaskCompletionSource? TargetGate { get; set; }
+
+    public async Task SetTargetAsync(ulong? address)
     {
         Targets.Add(address);
+        if (TargetGate is { } gate)
+        {
+            await gate.Task;
+        }
+
         Target = address;
-        return Task.CompletedTask;
     }
 
     public void Retry() => Retries++;

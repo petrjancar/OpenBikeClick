@@ -11,10 +11,6 @@ internal static class Ui
 {
     public static Visibility Visible(bool value) => value ? Visibility.Visible : Visibility.Collapsed;
 
-    public static Visibility Collapsed(bool value) => value ? Visibility.Collapsed : Visibility.Visible;
-
-    public static Visibility Visible(string? value) => string.IsNullOrEmpty(value) ? Visibility.Collapsed : Visibility.Visible;
-
     public static string Time(DateTimeOffset at) => at.ToLocalTime().ToString("HH:mm:ss", CultureInfo.InvariantCulture);
 
     public static InfoBarSeverity Severity(MessageSeverity severity) => severity switch
