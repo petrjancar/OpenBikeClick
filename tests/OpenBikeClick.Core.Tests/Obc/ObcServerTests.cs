@@ -178,9 +178,9 @@ public sealed class ObcServerTests : IAsyncDisposable
         Assert.Equal(new ObcButtonDropped(ObcButtons.ShiftDown, false, "no client connected"), await _dropped.NextAsync());
 
         var client = await ConnectAsync();
+        Assert.Equal("02 FF 00", Hex(await client.NextAsync()));
         _server.SendButton(ObcButtons.ShiftUp, pressed: true, _time.GetTimestamp());
 
-        Assert.Equal("02 FF 00", Hex(await client.NextAsync()));
         Assert.Equal("01 01 01", Hex(await client.NextAsync()));
     }
 

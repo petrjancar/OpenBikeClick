@@ -43,8 +43,8 @@
 
 ## 5. Shift forwarding (design D9; spec obc-server)
 
-- [ ] 5.1 Add `ReceivedTimestamp` (`TimeProvider.GetTimestamp()`, taken first in the notification handler) to `ControllerButtonEvent`, and update the milestone 1 tests that build these events. Verify all existing tests still pass.
-- [ ] 5.2 Add `Obc/ShiftForwarder`: it maps `ShiftUp` to `0x01` and `ShiftDown` to `0x02`, ignores `None`, and feeds the session's ready state and battery into Device Status. Add unit tests with the fake controller transport and the in-memory listener: Y and B reach the client as press then release; A, Z and + send nothing; latency is reported from `ReceivedTimestamp`; a controller drop sends status `00`; a battery change sends the new value. Verify the tests pass and Core coverage stays at 80 % or more with the commands in `AGENTS.md`.
+- [x] 5.1 Add `ReceivedTimestamp` (`TimeProvider.GetTimestamp()`, taken first in the notification handler) to `ControllerButtonEvent`, and update the milestone 1 tests that build these events. Verify all existing tests still pass.
+- [x] 5.2 Add `Obc/ShiftForwarder`: it maps `ShiftUp` to `0x01` and `ShiftDown` to `0x02`, ignores `None`, and feeds the session's ready state and battery into Device Status. Add unit tests with the fake controller transport and the in-memory listener: Y and B reach the client as press then release; A, Z and + send nothing; latency is reported from `ReceivedTimestamp`; a controller drop sends status `00`; a battery change sends the new value. Verify the tests pass and Core coverage stays at 80 % or more with the commands in `AGENTS.md`.
 
 ## 6. OBC client and integration tests (design D10, D12; spec obc-server)
 
