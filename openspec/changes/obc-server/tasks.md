@@ -23,8 +23,8 @@
 
 ## 3. OBC server (design D3, D4, D8; spec obc-server)
 
-- [ ] 3.1 Add `Obc/IObcListener`, `Obc/IObcConnection` and `Obc/IServiceAdvertiser` with the records they use (listening result with the actual port and a preferred-port-in-use flag; the service advertisement with instance name, port and TXT records). Add test fakes in `TestSupport`: an in-memory listener and connection that tests can feed and read, and a recording advertiser. Verify the build has 0 warnings.
-- [ ] 3.2 Add `Obc/ObcServer`, the single-writer loop of D3, with `TimeProvider`:
+- [x] 3.1 Add `Obc/IObcListener`, `Obc/IObcConnection` and `Obc/IServiceAdvertiser` with the records they use (listening result with the actual port and a preferred-port-in-use flag; the service advertisement with instance name, port and TXT records). Add test fakes in `TestSupport`: an in-memory listener and connection that tests can feed and read, and a recording advertiser. Verify the build has 0 warnings.
+- [x] 3.2 Add `Obc/ObcServer`, the single-writer loop of D3, with `TimeProvider`:
   - start: listen, then advertise with the six TXT records; stop: stop advertising, close the client, stop listening;
   - one client at a time, replaced by a new one (D4);
   - send a button event or drop it, with the release-only-after-press rule;
