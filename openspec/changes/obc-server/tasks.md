@@ -6,12 +6,12 @@
 
 ## 2. OBC protocol (design D1, D2; spec obc-server)
 
-- [ ] 2.1 Add `Obc/ObcButtons` (`0x01` shift up, `0x02` shift down) and `Obc/ObcMessages`:
+- [x] 2.1 Add `Obc/ObcButtons` (`0x01` shift up, `0x02` shift down) and `Obc/ObcMessages`:
   - encode button state (one pair), Device Status and App Info;
   - decode App Info into app id, version and button list, with `SupportsShifting` (count 0 means all buttons).
 
   Add unit tests for `01 01 01`, `01 02 00`, `02 5A 01`, `02 FF 00`, the protocol's App Info example, count 0, empty strings, non-ASCII UTF-8 and strings longer than 32 bytes. Verify the tests pass.
-- [ ] 2.2 Add `Obc/ObcStreamReader` with a client-to-server table and a server-to-client table. Add unit tests for:
+- [x] 2.2 Add `Obc/ObcStreamReader` with a client-to-server table and a server-to-client table. Add unit tests for:
   - a message split across reads, byte by byte;
   - several messages in one read;
   - haptic (4 bytes) followed by App Info;
