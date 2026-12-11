@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <RootNamespace>OpenBikeClick.ObcTestClient</RootNamespace>
+    <AssemblyName>ObcTestClient</AssemblyName>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\OpenBikeClick.Core\OpenBikeClick.Core.csproj" />
+  </ItemGroup>
+
+</Project>

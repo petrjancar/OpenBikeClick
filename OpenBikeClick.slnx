@@ -8,5 +8,6 @@
   </Folder>
   <Folder Name="/tools/">
     <Project Path="tools/OpenBikeClick.ClickProbe/OpenBikeClick.ClickProbe.csproj" />
+    <Project Path="tools/OpenBikeClick.ObcTestClient/OpenBikeClick.ObcTestClient.csproj" />
   </Folder>
 </Solution>
