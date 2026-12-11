@@ -22,7 +22,7 @@
     <CsWin32PlatformTarget>x64</CsWin32PlatformTarget>
     <!-- The version of the next release, following Semantic Versioning. Builds that are not releases are
          pre-releases of it; a release tag must equal it (docs/git-workflow.md, Releasing). -->
-    <VersionPrefix>0.4.0</VersionPrefix>
+    <VersionPrefix>0.4.1</VersionPrefix>
     <VersionSuffix>dev</VersionSuffix>
   </PropertyGroup>
 
