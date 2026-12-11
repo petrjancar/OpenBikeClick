@@ -32,7 +32,8 @@ public sealed record ConnectResult(ConnectOutcome Outcome, string Message, byte[
 }
 
 /// <summary>A press or release with the action the fixed assignment gives it.</summary>
-public sealed record ControllerButtonEvent(ButtonEvent Event, ShiftAction Action);
+/// <param name="ReceivedTimestamp">The <see cref="TimeProvider.GetTimestamp"/> value when the notification arrived, for latency (AC-2).</param>
+public sealed record ControllerButtonEvent(ButtonEvent Event, ShiftAction Action, long ReceivedTimestamp);
 
 /// <summary>A decoded message from the async characteristic, with its raw bytes.</summary>
 public sealed record ReceivedMessage(DateTimeOffset ReceivedAt, byte[] Data, ClickMessage Message);
@@ -441,6 +442,7 @@ public sealed class ControllerSession(IControllerTransport transport, TimeProvid
     private void OnValueChanged(object? sender, CharacteristicValue value)
     {
         var now = timeProvider.GetUtcNow();
+        var timestamp = timeProvider.GetTimestamp();
         Raw(value.IsIndication ? RawDirection.Indication : RawDirection.Notification, value.Characteristic.ToString(), value.Data);
 
         lock (_gate)
@@ -463,11 +465,11 @@ public sealed class ControllerSession(IControllerTransport transport, TimeProvid
 
         if (value.Characteristic == ClickUuids.Async)
         {
-            HandleMessage(value.Data, now);
+            HandleMessage(value.Data, now, timestamp);
         }
     }
 
-    private void HandleMessage(byte[] data, DateTimeOffset receivedAt)
+    private void HandleMessage(byte[] data, DateTimeOffset receivedAt, long receivedTimestamp)
     {
         var message = ClickMessageDecoder.Decode(data);
         MessageReceived?.Invoke(this, new ReceivedMessage(receivedAt, data, message));
@@ -485,7 +487,7 @@ public sealed class ControllerSession(IControllerTransport transport, TimeProvid
 
                 foreach (var buttonEvent in events)
                 {
-                    ButtonChanged?.Invoke(this, new ControllerButtonEvent(buttonEvent, ButtonAssignment.ActionFor(buttonEvent.Button)));
+                    ButtonChanged?.Invoke(this, new ControllerButtonEvent(buttonEvent, ButtonAssignment.ActionFor(buttonEvent.Button), receivedTimestamp));
                 }
 
                 break;

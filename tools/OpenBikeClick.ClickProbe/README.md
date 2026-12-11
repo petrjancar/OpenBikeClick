@@ -60,6 +60,32 @@ What it prints, each line with a local timestamp:
 
 The probe writes only to the controller's command characteristic (Zwift sync RX), and only the handshake and reset commands. It never writes to a firmware-update service.
 
+## serve
+
+```powershell
+dotnet run --project tools/OpenBikeClick.ClickProbe -c Release -- serve C1:23:45:67:89:AB --fast-link
+```
+
+Runs `connect` with the OpenBikeControl server next to it, so the Click can shift in MyWhoosh or in [ObcTestClient](../OpenBikeClick.ObcTestClient/README.md). Only the right-hand Click V2 can serve; for any other controller it stops with exit code 2.
+
+Options are those of `connect` except `--handshake` and `--reset-after`, plus:
+
+| Option | Meaning |
+|---|---|
+| `--port N` | Port to listen on, default 47811. When it is taken, the server uses a free port and prints "OBC warning: Port 47811 is in use". |
+
+Windows may ask once whether ClickProbe may use the network: allow it for private networks, or the client cannot connect.
+
+What it prints, in addition to the `connect` lines:
+
+1. "OBC server listening on port …, advertised as OpenBikeClick": the server is reachable and announced through mDNS.
+2. "OBC client connected from …", the client's App Info, and "OBC client … disconnected: …" with the reason. A new client replaces the one connected before.
+3. After each shift button event, `-> sent shift down pressed in 0.42 ms` with the time from the Bluetooth notification to the completed TCP write, or `-> dropped shift down pressed: no client connected` with the reason.
+4. "OBC warning: …" for problems the server survives, such as "MyWhoosh did not report shift support" when the client's App Info lists no shift buttons.
+5. In the summary: presses sent and dropped per button, and the latency p50, p95 and max over every message sent.
+
+With `--dump`, the capture also records every OBC message as a comment line, such as `# obc out 01 02 01`.
+
 ## Captures
 
 With `--dump`, every advertisement, notification, indication, read and write is printed as a raw dump line. The same lines go to `captures\<yyyyMMdd-HHmmss>-<model>-<side>.log`, or `captures\<time>-scan.log` for `scan`, in the current directory. The `captures\` folder is ignored by git.

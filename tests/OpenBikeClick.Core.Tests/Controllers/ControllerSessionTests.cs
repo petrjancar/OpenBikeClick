@@ -83,12 +83,27 @@ public sealed class ControllerSessionTests : IAsyncDisposable
 
         Assert.Equal(
             [
-                new ControllerButtonEvent(new ButtonEvent(ClickV2Buttons.Y, ButtonEventKind.Press, _time.GetUtcNow()), ShiftAction.ShiftUp),
-                new ControllerButtonEvent(new ButtonEvent(ClickV2Buttons.Y, ButtonEventKind.Release, _time.GetUtcNow()), ShiftAction.ShiftUp),
-                new ControllerButtonEvent(new ButtonEvent(ClickV2Buttons.B, ButtonEventKind.Press, _time.GetUtcNow()), ShiftAction.ShiftDown),
+                new ControllerButtonEvent(new ButtonEvent(ClickV2Buttons.Y, ButtonEventKind.Press, _time.GetUtcNow()), ShiftAction.ShiftUp, _time.GetTimestamp()),
+                new ControllerButtonEvent(new ButtonEvent(ClickV2Buttons.Y, ButtonEventKind.Release, _time.GetUtcNow()), ShiftAction.ShiftUp, _time.GetTimestamp()),
+                new ControllerButtonEvent(new ButtonEvent(ClickV2Buttons.B, ButtonEventKind.Press, _time.GetUtcNow()), ShiftAction.ShiftDown, _time.GetTimestamp()),
             ],
             _buttons);
         Assert.Equal(_time.GetUtcNow(), session.LastButtonMessageAt);
+    }
+
+    [Fact]
+    public async Task Button_events_carry_the_notification_timestamp()
+    {
+        var connection = _transport.AddConnection(FakeTransport.RightClick);
+        await ConnectedSessionAsync();
+        var first = _time.GetTimestamp();
+
+        connection.Notify(YPressed);
+        _time.Advance(TimeSpan.FromMilliseconds(250));
+        connection.Notify(AllReleased);
+
+        Assert.Equal(first, _buttons[0].ReceivedTimestamp);
+        Assert.Equal(TimeSpan.FromMilliseconds(250), _time.GetElapsedTime(first, _buttons[1].ReceivedTimestamp));
     }
 
     [Fact]

@@ -14,6 +14,7 @@ Decisions made after the specification was written. They replace the correspondi
 | D-2 | Development workflow (OpenSpec), step 2 | Seed `openspec/specs/` from this document. | `openspec/specs/` is not seeded up front. Specs grow through the milestone changes: each change adds the requirements for the capabilities it builds, and archiving the change merges them into `openspec/specs/`. This document stays the reference for requirements. |
 | D-3 | Suggested solution layout | `OpenBikeClick.sln` | `OpenBikeClick.slnx`, the default solution format of the .NET 10 SDK. |
 | D-4 | Development workflow (OpenSpec) | (not covered) | Repository setup (solution skeleton, CI, branch protection, agent instructions) is its own change, `bootstrap-repo`, before milestone 1. It adds no spec requirements. |
+| D-5 | Acceptance criteria · AC-4 | 100 rapid presses, 0 lost, 0 duplicated. | AC-4 counts the presses the controller reports: 100 reported presses, 0 lost, 0 duplicated between the controller's report and the test client. The Click V2 reports button state on its own tick of about 100 ms, so a tap shorter than that is never sent and cannot be counted (milestone 1, `click-reader` design, "Known limit for AC-4"). |
 
 ## Purpose and context
 
@@ -21,7 +22,7 @@ Build OpenBikeClick, a Windows 11 desktop app (C#, WinUI 3), that reads a Zwift 
 
 Two existing projects solve a similar problem and serve as reference points:
 
-- **Swift Click** (Python, Windows only) reads the right-hand Zwift Click V2 over BLE and talks to MyWhoosh over the local network via OBC. Its engine is closed source; only the UI sources are public, with no open-source licence.
+- **Swift Click** (Python, Windows only) reads the right-hand Zwift Click V2 over BLE and talks to MyWhoosh over the local network via OBC. Its engine is closed source; only the UI sources are public, under GPL-3.0.
 - **BikeControl** (Flutter/Dart, multi-platform) supports many controllers and trainer apps through several connection methods. It is source-available under a non-commercial licence; trainer emulation lives in a private package.
 
 This POC follows the Swift Click architecture: the trainer stays connected directly to MyWhoosh, and the app only adds the controller. If the app crashes, the ride continues; only the shift buttons stop working.
@@ -359,7 +360,7 @@ Use these to understand the protocols. Copy code only where the licence allows i
 | [Fission-AI/OpenSpec](https://github.com/Fission-AI/OpenSpec) | Spec-driven development workflow used for this project (`openspec init`, `/opsx:propose`, `/opsx:apply`, `/opsx:archive`) | Node.js CLI | MIT |
 | [OpenBikeControl/openbikecontrol-protocol](https://github.com/OpenBikeControl/openbikecontrol-protocol) | Authoritative OBC spec: `PROTOCOL.md`, `MDNS.md`, `BLE.md`; `examples/` and `implementations/` folders | spec | MIT |
 | [OpenBikeControl/bikecontrol](https://github.com/OpenBikeControl/bikecontrol) | Working Click V1/V2 BLE handling and an OBC implementation; best reference for the Click protocol | Dart (Flutter) | Non-commercial licence; versions before tag `gpl3` are GPL-3.0. Read, do not copy. |
-| [benoitzelsmann/swift-click](https://github.com/benoitzelsmann/swift-click) | Closest feature match (Click V2 right + MyWhoosh via OBC); README describes behaviour and setup flow in MyWhoosh | Python (UI only public) | No open-source licence. Read, do not copy. |
+| [benoitzelsmann/swift-click](https://github.com/benoitzelsmann/swift-click) | Closest feature match (Click V2 right + MyWhoosh via OBC); README describes behaviour and setup flow in MyWhoosh | Python (UI only public) | GPL-3.0. Read, do not copy. |
 | [ajchellew/zwiftplay](https://github.com/ajchellew/zwiftplay) | Reverse-engineering notes for Zwift Play: "RideOn" handshake, key exchange, AES-GCM, protobuf; includes a .NET app and notes on AAD handling differences in .NET | Java / C# | None visible. Read, do not copy. |
 | [jat255/zwift_click_handling](https://github.com/jat255/zwift_click_handling) | Small Click (V1) to keypress bridge, built on ajchellew's and Makinolo's findings | Python | MIT (reusable with attribution) |
 | [bikecontrol.app](https://bikecontrol.app) blog: MyWhoosh partnership | Confirms MyWhoosh supports controllers via OBC; menu navigation is planned, not yet available | web | n/a |

@@ -18,7 +18,7 @@ Console.CancelKeyPress += (_, e) =>
 return arguments.Command switch
 {
     ProbeCommand.Scan => await ScanCommand.RunAsync(arguments, cancellation.Token),
-    ProbeCommand.Connect => await ConnectCommand.RunAsync(arguments, cancellation.Token),
+    ProbeCommand.Connect or ProbeCommand.Serve => await ConnectCommand.RunAsync(arguments, cancellation.Token),
     _ => ShowUsage(),
 };
 
