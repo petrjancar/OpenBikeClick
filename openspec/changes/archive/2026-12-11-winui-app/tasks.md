@@ -172,7 +172,7 @@
   Fix any bug found by hand with a regression test first. Verify `openspec validate winui-app --strict` passes.
 - [x] 10.2 Check that every commit builds and passes: `git rebase --exec "dotnet build -c Release && dotnet test -c Release --no-build" origin/main`. Verify it exits 0.
   Done on 11 December 2026 for the last commit only, at the developer's request: 481 tests passed, Core line coverage 93.91 %. The per-commit run had passed the first 15 commits when it was stopped. An earlier run found a flaky settings save; its fix is folded into `feat(settings): add the json settings store`.
-- [ ] 10.3 Push the branch `feat/winui-app` and open the PR titled `feat: add the winui app`. Verify `build-test`, `commit-messages` and `pr-title` pass.
+- [x] 10.3 Push the branch `feat/winui-app` and open the PR titled `feat: add the winui app`. Verify `build-test`, `commit-messages` and `pr-title` pass.
 
 ## Workflow follow-up
 
