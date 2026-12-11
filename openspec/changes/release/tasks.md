@@ -11,12 +11,12 @@
 
 ## 2. Installer (design D2, D4, D6; spec distribution)
 
-- [ ] 2.1 Developer step: approve installing Inno Setup on the development PC, then run `winget install JRSoftware.InnoSetup`. Send back its output, or "no"; without it, group 2 is verified only in CI.
-- [ ] 2.2 Add `installer/collect-licences.ps1` (design D4). Verify on a publish folder:
+- [x] 2.1 Developer step: approve installing Inno Setup on the development PC, then run `winget install JRSoftware.InnoSetup`. Send back its output, or "no"; without it, group 2 is verified only in CI.
+- [x] 2.2 Add `installer/collect-licences.ps1` (design D4). Verify on a publish folder:
   - `THIRD-PARTY-NOTICES.txt` lists every `package` and `runtimepack` entry of `OpenBikeClick.deps.json`, and every file it names exists;
   - the licence page text holds the MIT licence and the full Windows App SDK terms;
   - with an invented package added to a copy of `deps.json`, the script fails and names it.
-- [ ] 2.3 Add `installer/OpenBikeClick.iss` and `installer/build-installer.ps1` (design D2, D6). Its output folder `artifacts/` is already ignored by Git. Verify `pwsh installer/build-installer.ps1 -Version 1.2.3` writes `artifacts/OpenBikeClick-1.2.3-setup.exe` with file version 1.2.3, and that the script fails with a clear message when Inno Setup is not found.
+- [x] 2.3 Add `installer/OpenBikeClick.iss` and `installer/build-installer.ps1` (design D2, D6). Its output folder `artifacts/` is already ignored by Git. Verify `pwsh installer/build-installer.ps1 -Version 1.2.3` writes `artifacts/OpenBikeClick-1.2.3-setup.exe` with file version 1.2.3, and that the script fails with a clear message when Inno Setup is not found.
 - [ ] 2.4 Add `installer/test-installer.ps1` with the four checks of design D6 and the guard against an existing installation or data folder. Add steps to `build-test` in `ci.yml` that build the installer as version `0.0.0`, check it and upload it as the artifact `installer`. Verify:
   - on the development PC, where the data folder exists, the script refuses to run and changes nothing;
   - after the branch is pushed and a draft pull request is open, `build-test` passes and the artifact can be downloaded;
