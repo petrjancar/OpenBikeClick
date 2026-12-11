@@ -26,7 +26,7 @@
 
 ## 3. Settings (design D6; spec settings)
 
-- [ ] 3.1 Add `ISettingsStore` and `JsonSettingsStore`, which:
+- [x] 3.1 Add `ISettingsStore` and `JsonSettingsStore`, which:
   - saves to `%LocalAppData%\OpenBikeClick\settings.json` (folder created on save);
   - writes a temp file and then moves it over the old one;
   - falls back to defaults on a missing, empty or invalid file, or an unsupported controller, with a warning;
