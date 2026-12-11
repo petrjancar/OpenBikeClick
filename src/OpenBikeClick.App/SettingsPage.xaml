@@ -35,6 +35,8 @@
                         Grid.Column="1"
                         MinWidth="0"
                         AutomationProperties.Name="Raw BLE dump"
+                        OffContent="Off"
+                        OnContent="On"
                         IsOn="{x:Bind ViewModel.RawDump, Mode=TwoWay}" />
                 </Grid>
             </Border>
