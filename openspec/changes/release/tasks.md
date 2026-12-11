@@ -2,7 +2,7 @@
 
 ## 1. Ground rules and the app (design D1, D3, D5)
 
-- [ ] 1.1 Add deviation D-7 to `docs/poc-spec.md`: Inno Setup is allowed as a build tool under its own licence, decided on 11 December 2026. Update the licence rule in `AGENTS.md` to name it. In the repository layout of `AGENTS.md`, list `src/OpenBikeClick.Presentation`, `src/OpenBikeClick.App`, the Presentation tests and `tools/`, and remove the sentence that calls them later work. Verify every folder in the layout exists, and that D-7 is linked from `AGENTS.md`.
+- [x] 1.1 Add deviation D-7 to `docs/poc-spec.md`: Inno Setup is allowed as a build tool under its own licence, decided on 11 December 2026. Update the licence rule in `AGENTS.md` to name it. In the repository layout of `AGENTS.md`, list `src/OpenBikeClick.Presentation`, `src/OpenBikeClick.App`, the Presentation tests and `tools/`, and remove the sentence that calls them later work. Verify every folder in the layout exists, and that D-7 is linked from `AGENTS.md`.
 - [ ] 1.2 Set the app's version to `0.0.0-dev` in `OpenBikeClick.App.csproj`. Verify:
   - `dotnet build -c Release` has 0 warnings and `dotnet test -c Release` passes;
   - the built exe's product version starts with `0.0.0-dev`;
