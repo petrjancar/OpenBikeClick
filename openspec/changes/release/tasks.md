@@ -31,7 +31,7 @@
   - the commit check, run locally, passes for `origin/main` and fails for the branch's own last commit.
 
   The workflow itself first runs on the first version tag (Workflow follow-up).
-- [ ] 3.3 Switch to semantic versioning kept in the project (design D5), after the developer found the CI installer's `0.0.0` meaningless in task 5.1:
+- [x] 3.3 Switch to semantic versioning kept in the project (design D5), after the developer found the CI installer's `0.0.0` meaningless in task 5.1:
   - `OpenBikeClick.App.csproj`: `<VersionPrefix>0.4.0</VersionPrefix>` and `<VersionSuffix>dev</VersionSuffix>` in place of `<Version>0.0.0-dev</Version>`;
   - `build-installer.ps1`, `OpenBikeClick.iss` and `test-installer.ps1` accept a SemVer pre-release, with the numeric file version taken from it;
   - `.github/scripts/get-version.ps1` replaces `get-release-version.ps1`; `ci.yml` builds the installer as `X.Y.Z-dev.N`, and `release.yml` requires the tag to equal the project's version;
@@ -74,9 +74,9 @@
 
 ## 6. Record and close
 
-- [ ] 6.1 Add a "Verified" section to this change's `design.md`: the results of 5.1 and 5.2 per requirement of the `distribution` spec, the installer's size, and what was not checked (Windows 10 and Arm64 refusal, a real upgrade between two versions, the `publish` job). Verify `openspec validate release --strict` passes.
-- [ ] 6.2 Check that every commit builds and passes: `git rebase --exec "dotnet build -c Release && dotnet test -c Release --no-build" origin/main`. Verify it exits 0.
-  The fix of an unstable test, `test(connection-recovery): wait for the handshake timeout`, is the first commit of the branch, so every later commit has it; a commit made before it failed that test again in one run. The last run, after rebasing onto `fix(obc-server): close client connections without a reset`, passed for all twelve commits. Repeat it if code changes.
+- [x] 6.1 Add a "Verified" section to this change's `design.md`: the results of 5.1 and 5.2 per requirement of the `distribution` spec, the installer's size, and what was not checked (Windows 10 and Arm64 refusal, a real upgrade between two versions, the `publish` job). Verify `openspec validate release --strict` passes.
+- [x] 6.2 Check that every commit builds and passes: `git rebase --exec "dotnet build -c Release && dotnet test -c Release --no-build" origin/main`. Verify it exits 0.
+  The fix of an unstable test, `test(connection-recovery): wait for the handshake timeout`, is the first commit of the branch, so every later commit has it; a commit made before it failed that test again in one run. The last run, after rebasing onto `fix(obc-server): close client connections without a reset`, passed for all thirteen commits, up to `docs(openspec): record what was verified`. Repeat it if code changes.
 - [ ] 6.3 Mark the pull request `feat(distribution): add installer and releases` ready for review. Verify `build-test`, `commit-messages` and `pr-title` pass.
 
 ## Workflow follow-up

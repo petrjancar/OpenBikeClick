@@ -135,6 +135,25 @@ The job with write access runs no project code. GitHub generates the notes from 
 
 The release is published directly, not as a draft: the developer has already approved it by approving the tag.
 
+## Verified
+
+Checked on 11 December 2026. "CI" is the `build-test` run 48892179761, which built, installed, reinstalled and uninstalled `OpenBikeClick-0.4.0-dev.48-setup.exe`. "Laptop" is the developer's check on a second PC (tasks 5.1, 5.2), done with the earlier installer of version 0.0.0, which differs only in its version.
+
+| Requirement | Result |
+|---|---|
+| Release from a version tag | Every step of the `build` job except the tag checks runs in CI and passed. The `publish` job has not run; it first runs on the first tag. |
+| Invalid tags publish nothing | `get-version.ps1`, run as GitHub runs the step, rejects `v1.2`, `v1.2.3-beta`, `1.2.3`, `v01.2.3`, `V0.4.0`, an empty tag and a tag with a line break, and rejects `v0.4.1` while the project is 0.4.0, naming both. The commit check passes for `origin/main` and fails for a commit outside it. Not yet seen in a real tag run. |
+| Semantic version kept in the project | A local build has product version `0.4.0-dev`. In CI the installed exe and the Windows app entry show `0.4.0-dev.48`. `build-installer.ps1 -Version 0.4.0` gives an exe with product version `0.4.0`; the setup's file version is `0.4.0` in both cases. With the tag `v0.4.0` on a scratch remote, `get-version.ps1` fails and asks to raise the version. The Settings page reads the same version attribute but was not looked at with the new numbers. |
+| Per-user installation without admin rights | CI installs into `%LocalAppData%\Programs\OpenBikeClick` with a Start menu shortcut. On the laptop the installation worked and Y and B shifted in MyWhoosh. The laptop account type and the list of windows were not reported. |
+| Supported Windows only | Not checked: no Windows 10 or Arm64 PC. |
+| Licence terms | The licence page holds the MIT licence and the full Windows App SDK terms; CI finds the licence files installed. Declining the terms was not tried. |
+| Installing over an existing version | CI reinstalls over itself: one app entry, settings kept. A real upgrade between two versions was not checked (Non-Goals). |
+| Running app | CI: with the app's mutex held, the installer and the uninstaller stop and change nothing; with a wrong mutex name in the `.iss`, this check failed as it should. Laptop: the installer asked to close the running app before going on. |
+| Uninstalling | CI: app folder, shortcut and app entry are gone, the settings folder stays. The laptop uninstall worked. |
+| No automatic updates | The change adds no network code. |
+
+The installer is 44.9 MB; the app it installs is 172 MB.
+
 ## Risks / Trade-offs
 
 - [The `publish` job runs for the first time on the first real tag] → Everything before it runs on each pull request. If `gh release create` fails, the job can be run again; nothing was published.
