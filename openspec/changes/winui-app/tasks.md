@@ -115,7 +115,7 @@
   Verify `dotnet build -c Release` has 0 warnings. Then launch the built exe twice: the second process exits and the first stays.
 - [x] 8.2 Build the window and pages from the approved design (`docs/ui-design/README.md`, layout A), with stock controls only:
   - a `NavigationView` with Status, Devices and Settings, and a Mica backdrop;
-  - default size 960 × 640, minimum width 640, with the compact pane and stacked cards below 960;
+  - default size 1100 × 720 (changed from 960 × 640 at the developer's request, see design D9), minimum width 640, with the compact pane and stacked cards below 960;
   - the Status page: cards, InfoBars and log table;
   - the Devices page: Scan, list, hint;
   - the Settings page: switch, log folder, About.
@@ -134,7 +134,7 @@
   4. Close the app, start it again, and press a button on the controller: it reconnects with no click.
 
   Send back the test client output and the day's log file.
-- [ ] 9.2 Developer step, controller sleep (test scenarios 4 and 6, AC-5).
+- [x] 9.2 Developer step, controller sleep (test scenarios 4 and 6, AC-5).
   1. With the app and ObcTestClient connected, hold Y for 3 s: exactly one shift.
   2. Leave the controller idle until the card shows "Asleep".
   3. Press B once, wait until the card shows "Connected", and press B again.
@@ -148,7 +148,7 @@
 
   Send back the log file and a note per step on what the window showed. AC-6 passes if both links are back within 5 s of resume, once the controller advertises.
 - [ ] 9.4 Developer step, visual check against the approved design.
-  1. In light and dark theme, look at the Status page in the states you saw in 9.1–9.3, the Devices page and the Settings page, at 960 wide and at 640 wide.
+  1. In light and dark theme, look at the Status page in the states you saw in 9.1–9.3, the Devices page and the Settings page, at the default size and at 640 wide.
   2. List any difference from the frames in `docs/ui-design/README.md`. Each difference is fixed or approved by you.
 
   Send back the list, or "no differences".

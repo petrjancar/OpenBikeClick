@@ -162,7 +162,7 @@ The App project:
 - **Host:** `Microsoft.Extensions.Hosting` builds the services: logging with the rolling file provider, the settings store, the WinRT adapters, the runtime and the view models. The runtime starts on launch and stops when the window closes, and the process exits after that.
 - **Window:**
   - a `NavigationView` with Status, Devices and Settings, and a Mica backdrop;
-  - opens at 960 × 640;
+  - opens at 1100 × 720. The approved design said 960 × 640, but at that outer size the content is just under the 960 breakpoint and the cards stack; the developer asked for a larger default during 9.2;
   - minimum width 640, where the pane is compact and the cards stack (visual states);
   - the theme follows Windows.
 - **Controls:** stock only, as approved: InfoBar, ListView, ToggleSwitch, ProgressRing, HyperlinkButton. "Open Bluetooth settings" launches `ms-settings:bluetooth`.

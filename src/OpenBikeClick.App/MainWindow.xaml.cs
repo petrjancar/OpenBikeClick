@@ -23,9 +23,10 @@ public sealed partial class MainWindow : Window
         ExtendsContentIntoTitleBar = true;
         SetTitleBar(AppTitleBar);
 
-        // AppWindow sizes are physical pixels; the design sizes are effective pixels.
+        // AppWindow sizes are physical pixels; the design sizes are effective pixels. The default is wide enough
+        // for the two-column Status page, whose breakpoint (960) applies to the content, not the outer frame.
         var scale = PInvoke.GetDpiForWindow(new HWND(Win32Interop.GetWindowFromWindowId(AppWindow.Id))) / 96.0;
-        AppWindow.Resize(new SizeInt32((int)(960 * scale), (int)(640 * scale)));
+        AppWindow.Resize(new SizeInt32((int)(1100 * scale), (int)(720 * scale)));
         if (AppWindow.Presenter is OverlappedPresenter presenter)
         {
             presenter.PreferredMinimumWidth = (int)(640 * scale);
