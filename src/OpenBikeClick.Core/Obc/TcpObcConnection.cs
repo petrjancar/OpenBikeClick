@@ -20,11 +20,17 @@ internal sealed class TcpObcConnection(Socket socket) : IObcConnection
         }
     }
 
+    /// <summary>
+    /// Closes the connection cleanly: the peer reads everything sent so far and then the end of the stream.
+    /// Windows resets a connection that is shut down for receiving or closed while received bytes are still unread,
+    /// and a reset can make the peer drop data it has not read yet, so the unread bytes are discarded first.
+    /// </summary>
     public ValueTask DisposeAsync()
     {
         try
         {
-            socket.Shutdown(SocketShutdown.Both);
+            socket.Shutdown(SocketShutdown.Send);
+            DiscardUnread();
         }
         catch (SocketException)
         {
@@ -33,6 +39,17 @@ internal sealed class TcpObcConnection(Socket socket) : IObcConnection
 
         socket.Dispose();
         return ValueTask.CompletedTask;
+    }
+
+    private void DiscardUnread()
+    {
+        // Non-blocking, so a read loop that takes the bytes first cannot leave this waiting; bounded, so a peer that
+        // keeps sending cannot hold the close up.
+        socket.Blocking = false;
+        var scratch = new byte[1024];
+        for (var i = 0; i < 64 && socket.Receive(scratch, SocketFlags.None, out _) > 0; i++)
+        {
+        }
     }
 
     private static string Describe(EndPoint? endPoint) => endPoint switch
