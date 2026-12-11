@@ -3,7 +3,7 @@
 ## MODIFIED Requirements
 
 ### Requirement: Semantic version kept in the project
-The project SHALL hold the version of the next release as `X.Y.Z`, following Semantic Versioning. A released app SHALL show that version on its Settings page and in its log, and Windows SHALL list the installed app with the same version. Every other build SHALL show a pre-release of it: `X.Y.Z-dev` when built locally, and `X.Y.Z-dev.N` when the CI builds the installer, where N is the CI run number. The CI SHALL fail when the project's version has already been released from another commit; it SHALL NOT fail for the commit that the release tag points to.
+The project SHALL hold the version of the next release, `X.Y.Z`, following Semantic Versioning. A released app SHALL show it on its Settings page and in its log, and Windows SHALL list the app with it. Other builds SHALL show a pre-release of it: `X.Y.Z-dev` when built locally and `X.Y.Z-dev.N` from the CI, where N is the run number. The CI SHALL fail when the version was released from another commit, but not for the commit that the release tag points to.
 
 #### Scenario: Released app
 - **WHEN** the app installed from `OpenBikeClick-1.2.3-setup.exe` shows its Settings page

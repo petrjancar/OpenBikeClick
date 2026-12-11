@@ -15,7 +15,7 @@
 
 ## 2. CI and docs
 
-- [ ] 2.1 Run `test-get-version.ps1` in `build-test` before the Version step. Update the release section of `docs/git-workflow.md` and the script list in `AGENTS.md`. Verify `build-test` passes on the pull request.
+- [x] 2.1 Run `test-get-version.ps1` in `build-test` before the Version step. Update the release section of `docs/git-workflow.md` and the script list in `AGENTS.md`. Verify `build-test` passes on the pull request.
 - [x] 2.2 Check that every commit builds and passes: `git rebase --exec "dotnet build -c Release && dotnet test -c Release --no-build" origin/main`. Verify it exits 0.
 
 ## Workflow follow-up
