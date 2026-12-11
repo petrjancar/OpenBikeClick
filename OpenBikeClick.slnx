@@ -4,10 +4,12 @@
       <Platform Project="x64" />
     </Project>
     <Project Path="src/OpenBikeClick.Core/OpenBikeClick.Core.csproj" />
+    <Project Path="src/OpenBikeClick.Presentation/OpenBikeClick.Presentation.csproj" />
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/OpenBikeClick.Core.Tests/OpenBikeClick.Core.Tests.csproj" />
     <Project Path="tests/OpenBikeClick.IntegrationTests/OpenBikeClick.IntegrationTests.csproj" />
+    <Project Path="tests/OpenBikeClick.Presentation.Tests/OpenBikeClick.Presentation.Tests.csproj" />
   </Folder>
   <Folder Name="/tools/">
     <Project Path="tools/OpenBikeClick.ClickProbe/OpenBikeClick.ClickProbe.csproj" />

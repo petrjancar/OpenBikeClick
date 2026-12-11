@@ -12,7 +12,7 @@
   - `dotnet build -c Release` builds it with 0 warnings, and `dotnet test -c Release` still passes;
   - CI's build-test job passes on the pushed branch;
   - if the build needs `msbuild` or warning suppressions, they are scoped to the App project (design risk).
-- [ ] 1.2 Add `src/OpenBikeClick.Presentation` (Core, `CommunityToolkit.Mvvm`, MIT) and `tests/OpenBikeClick.Presentation.Tests` (xUnit v3 on the Microsoft Testing Platform, like the other test projects), with one placeholder test. Add both to the solution. Verify `dotnet test -c Release` runs the new test project and the coverage gate script still reads only `OpenBikeClick.Core`.
+- [x] 1.2 Add `src/OpenBikeClick.Presentation` (Core, `CommunityToolkit.Mvvm`, MIT) and `tests/OpenBikeClick.Presentation.Tests` (xUnit v3 on the Microsoft Testing Platform, like the other test projects), with one placeholder test. Add both to the solution. Verify `dotnet test -c Release` runs the new test project and the coverage gate script still reads only `OpenBikeClick.Core`.
 
 ## 2. Bluetooth plumbing (design D3, D4; spec connection-recovery)
 
