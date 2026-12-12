@@ -1,6 +1,16 @@
-# Approved UI design (milestone 3)
+# UI design
 
-This is the approved design of the OpenBikeClick window. The WinUI app in milestone 4 follows it (FR-22).
+## Current design
+
+Since 12 December 2026 the design is kept on a new design canvas, drawn from the app as it was then: the Status, Devices and Settings pages, each in the light and the dark theme. Later UI changes update this canvas first, and the developer approves the new version with the change.
+
+- **Canvas:** [OpenBikeClick UI](https://claude.ai/artifact/MhLZWnygS3jHU4gG5vV36f). The link opens only for the developer.
+- **Approved version:** `1797111597-3db9`, on 2026-12-12, by the developer, with the change `about-link` (it adds the repository link in About).
+- **Why a new canvas:** the milestone 3 artifact below could not be opened from the development tools any more. It stays the record of the first approval.
+
+## Approved UI design (milestone 3)
+
+This is the design of the OpenBikeClick window approved in milestone 3. The WinUI app in milestone 4 follows it (FR-22).
 
 - **Artifact:** [OpenBikeClick UI](https://claude.ai/artifact/4GjNqZsXBpPrqmzkTcmiYK). The link opens only for the developer. No PNG exports were made; this README and the artifact are the record.
 - **Approved version:** `1796980859-1ca9`
@@ -9,7 +19,7 @@ This is the approved design of the OpenBikeClick window. The WinUI app in milest
 
 The approval covers the layout, content, states, wording and theme. It does not ask for pixel parity: the app uses the stock WinUI 3 controls named below, at their own sizes and spacing.
 
-## Layout
+### Layout
 
 Layout A: one window with a navigation pane on the left, holding Status, Devices and Settings. The window opens at 960 × 640. At the minimum width of 640 the pane shows icons only and the status cards stack.
 
@@ -25,7 +35,7 @@ The status page shows:
 
 Several messages at once stack as InfoBars, errors first.
 
-## Frames
+### Frames
 
 Every frame is drawn in the light theme and the dark theme, side by side. The artboard names are the canvas names.
 
@@ -51,7 +61,7 @@ Every frame is drawn in the light theme and the dark theme, side by side. The ar
 | L3 | Device list, empty | `L3-empty` |
 | T1 | Settings | `T1-settings` |
 
-## Wording
+### Wording
 
 Error and warning texts are the spec's error table word for word. These texts were proposed in the design and approved with it:
 

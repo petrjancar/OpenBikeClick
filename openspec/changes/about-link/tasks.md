@@ -2,8 +2,8 @@
 
 ## 0. Design record (design D4)
 
-- [ ] 0.1 Developer step: open [OpenBikeClick UI](https://claude.ai/artifact/MhLZWnygS3jHU4gG5vV36f) and check the six artboards, above all Settings with the link in About. Send back: "approved", or what to change.
-- [ ] 0.2 Add the current-design section to `docs/ui-design/README.md` with the canvas link and the approved version (from the artifact's history). Verify the link and the version are the ones the developer approved.
+- [x] 0.1 Developer step: open [OpenBikeClick UI](https://claude.ai/artifact/MhLZWnygS3jHU4gG5vV36f) and check the six artboards, above all Settings with the link in About. Send back: "approved", or what to change.
+- [x] 0.2 Add the current-design section to `docs/ui-design/README.md` with the canvas link and the approved version (from the artifact's history). Verify the link and the version are the ones the developer approved.
 
 ## 1. Repository link (design D1 to D3)
 
