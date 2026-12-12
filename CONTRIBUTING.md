@@ -50,6 +50,19 @@ This publishes the self-contained app, collects the licence texts of every packa
 
 The version of the next release is `<VersionPrefix>` in `src/OpenBikeClick.App/OpenBikeClick.App.csproj`. Pushing the tag `v<version>` on `main` builds, tests and publishes a GitHub Release with the installer. The developer chooses the version and approves each tag. The full steps, and what to do when a release fails, are in [docs/git-workflow.md, Releasing](docs/git-workflow.md#releasing).
 
+## Dependency updates
+
+[Dependabot](.github/dependabot.yml) opens pull requests once a month, grouped: `windows-app-sdk` (the Windows App SDK and CsWin32), `test`, `other` (the remaining NuGet packages and the reportgenerator tool), the .NET SDK in `global.json`, and `actions`. Their titles start with `chore(deps):`, and they may be longer than the usual limit (see [docs/git-workflow.md](docs/git-workflow.md#ci-checks)).
+
+Before merging one:
+
+- All checks must pass. A new SDK or analyzer can turn up warnings, which fail the build here; fix them in a separate pull request, or close the update and wait for the next one.
+- For the `windows-app-sdk` group, also run the app and look at the Status, Devices and Settings pages: CI builds the UI but does not look at it.
+- If a package shipped in the installer changes its licence, the installer build fails. The update then waits until the licence is checked against the rules in [AGENTS.md](AGENTS.md).
+- When the branch is out of date with `main`, comment `@dependabot rebase` on the pull request instead of using "Update branch", so that the history stays without merge commits and Dependabot keeps maintaining it.
+
+An update reaches riders only with the next release.
+
 ## Screenshots
 
 The README shows the Status page in the reader's theme, light or dark, taken by `docs/images/make-screenshots.ps1` from the running app. Retake both pictures when the window changes:
@@ -76,7 +89,7 @@ Check both pictures before committing them: they show the controller's Bluetooth
 | `tests/` | Unit tests of Core and Presentation, and integration tests |
 | `tools/` | ClickProbe, ObcTestClient and the icon script |
 | `installer/` | Inno Setup script and the scripts that build and check the installer |
-| `.github/` | CI, pull request title check and release workflows, with their scripts |
+| `.github/` | CI, pull request title check and release workflows with their scripts, and the Dependabot configuration |
 | `openspec/` | Specifications of what is built (`specs/`) and planned or archived changes (`changes/`) |
 | `docs/` | The POC specification, the git workflow, the approved UI design and the README screenshots |
 

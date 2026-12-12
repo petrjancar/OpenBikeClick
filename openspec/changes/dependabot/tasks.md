@@ -14,7 +14,7 @@
 
 ## 4. Docs (design D4)
 
-- [ ] 4.1 Add "Dependency updates" to CONTRIBUTING.md, the exception and the rebase comment to `docs/git-workflow.md`, and the new script to `AGENTS.md`. Verify every relative link exists.
+- [x] 4.1 Add "Dependency updates" to CONTRIBUTING.md, the exception and the rebase comment to `docs/git-workflow.md`, and the new script to `AGENTS.md`. Verify every relative link exists.
 - [ ] 4.2 Developer step, after the pull request is merged: in GitHub, Insights, Dependency graph, Dependabot, check that the nuget, dotnet-sdk and github-actions updaters ran without errors (or wait for the first monthly run). Send back: what the log shows, or the list of Dependabot pull requests.
 
 ## 5. Record and close

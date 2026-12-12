@@ -27,9 +27,10 @@ tests/                  OpenBikeClick.Core.Tests and OpenBikeClick.Presentation.
                         OpenBikeClick.IntegrationTests
 tools/                  OpenBikeClick.ClickProbe, OpenBikeClick.ObcTestClient (console tools)
 installer/              Inno Setup script; scripts that build and check the installer
+.github/                dependabot.yml (monthly dependency updates)
 .github/workflows/      ci.yml, pr-title.yml, release.yml
-.github/scripts/        check-coverage.ps1, check-commits.ps1, get-version.ps1,
-                        test-get-version.ps1
+.github/scripts/        check-coverage.ps1, check-commits.ps1, test-check-commits.ps1,
+                        get-version.ps1, test-get-version.ps1
 ```
 
 ## Build and test

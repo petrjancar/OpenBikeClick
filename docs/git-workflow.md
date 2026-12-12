@@ -151,7 +151,9 @@ gitGraph
 | `commit-messages` | `ci.yml` | Every commit in the PR has a valid Conventional Commits header and none is a merge commit |
 | `pr-title` | `pr-title.yml` | The PR title is a valid Conventional Commits header of at most 64 characters |
 
-Both checks use `.github/scripts/check-commits.ps1`. Allowed types are the eight in the table above.
+Both checks use `.github/scripts/check-commits.ps1`, which `build-test` tests with `.github/scripts/test-check-commits.ps1`. Allowed types are the eight in the table above.
+
+**Dependabot is the one exception to the length limits.** Its titles name packages and versions, for example `chore(deps): bump Microsoft.Extensions.TimeProvider.Testing from 11.1.0 to 11.2.0 in the test group`, so the script skips the length rule, and only that rule, for commits authored by Dependabot and pull requests it opened. Their merge commit headers can be longer than 72 characters. To bring a Dependabot branch up to date, comment `@dependabot rebase` on the pull request.
 
 ### What stays a manual rule
 
