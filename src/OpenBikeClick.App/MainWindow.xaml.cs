@@ -24,6 +24,17 @@ public sealed partial class MainWindow : Window
         ExtendsContentIntoTitleBar = true;
         SetTitleBar(AppTitleBar);
 
+        // Windows draws the caption buttons (minimize, maximize, close). Make them as tall as the 48 px title bar,
+        // and give them the theme the content uses, also after Windows switches mode while the app is open.
+        AppWindow.TitleBar.PreferredHeightOption = TitleBarHeightOption.Tall;
+        if (Content is FrameworkElement root)
+        {
+            void MatchTheme() => AppWindow.TitleBar.PreferredTheme =
+                root.ActualTheme == ElementTheme.Dark ? TitleBarTheme.Dark : TitleBarTheme.Light;
+            MatchTheme();
+            root.ActualThemeChanged += (_, _) => MatchTheme();
+        }
+
         // The taskbar and Alt+Tab take the .ico; the title bar draws the SVG so it stays sharp at any scale.
         var assets = Path.Combine(AppContext.BaseDirectory, "Assets");
         AppWindow.SetIcon(Path.Combine(assets, "AppIcon.ico"));
