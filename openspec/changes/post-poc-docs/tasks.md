@@ -8,7 +8,7 @@
 
 ## 2. Contributor docs (design D2)
 
-- [ ] 2.1 Add `CONTRIBUTING.md` with the contents of D2, taking the build, coverage and installer commands from the current `AGENTS.md`, `README.md` and `ci.yml`. Verify:
+- [x] 2.1 Add `CONTRIBUTING.md` with the contents of D2, taking the build, coverage and installer commands from the current `AGENTS.md`, `README.md` and `ci.yml`. Verify:
   - each command is the one CI runs, or runs locally as written (build, test, coverage gate, `build-installer.ps1 -Version 1.2.3`);
   - every relative link points to a file that exists.
 
