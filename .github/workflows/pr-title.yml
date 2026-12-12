@@ -21,4 +21,5 @@ jobs:
         env:
           # Passed through the environment, never interpolated into the script.
           PR_TITLE: ${{ github.event.pull_request.title }}
-        run: ./.github/scripts/check-commits.ps1 -Title $env:PR_TITLE
+          PR_AUTHOR: ${{ github.event.pull_request.user.login }}
+        run: ./.github/scripts/check-commits.ps1 -Title $env:PR_TITLE -Author $env:PR_AUTHOR

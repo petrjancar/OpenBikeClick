@@ -12,9 +12,12 @@
         because GitHub appends " (#123)" when the title becomes the merge commit title
       - a pull request contains no merge commits (rebase onto main instead)
 
+    Dependabot's titles name packages and versions and are often longer, so the length rule is
+    skipped, and only that rule, for commits it authored and for pull requests it opened.
+
     Modes:
       -Base/-Head  check every commit in Base..Head
-      -Title       check a pull request title
+      -Title       check a pull request title; -Author is the login of whoever opened it
       -Header      check one commit header (for local use)
 
     Exit code 0 when everything passes, 1 otherwise.
@@ -36,6 +39,9 @@ param(
     [AllowEmptyString()]
     [string] $Title,
 
+    [Parameter(ParameterSetName = 'Title')]
+    [string] $Author = '',
+
     [Parameter(Mandatory, ParameterSetName = 'Header')]
     [AllowEmptyString()]
     [string] $Header
@@ -47,8 +53,10 @@ $Types = 'feat', 'fix', 'refactor', 'docs', 'test', 'ci', 'chore', 'revert'
 $Pattern = '^(?<type>[a-z]+)(\((?<scope>[a-z0-9]+(-[a-z0-9]+)*)\))?(?<breaking>!)?: (?<description>.+)$'
 $MaxCommitHeader = 72
 $MaxTitle = 64
+$DependabotLogin = 'dependabot[bot]'
+$DependabotEmail = '49699333+dependabot[bot]@users.noreply.github.com'
 
-# Returns the list of problems with one header; empty when it is valid.
+# Returns the list of problems with one header; empty when it is valid. A MaxLength of 0 means no limit.
 function Get-HeaderProblem([string] $Text, [int] $MaxLength) {
     $problems = [System.Collections.Generic.List[string]]::new()
     $match = [regex]::Match($Text, $Pattern)
@@ -70,7 +78,7 @@ function Get-HeaderProblem([string] $Text, [int] $MaxLength) {
         }
     }
 
-    if ($Text.Length -gt $MaxLength) {
+    if ($MaxLength -gt 0 -and $Text.Length -gt $MaxLength) {
         $problems.Add("$($Text.Length) characters, the maximum is $MaxLength")
     }
 
@@ -86,7 +94,8 @@ $failed = $false
 
 switch ($PSCmdlet.ParameterSetName) {
     'Title' {
-        foreach ($problem in (Get-HeaderProblem $Title $MaxTitle)) {
+        $max = if ($Author -ceq $DependabotLogin) { 0 } else { $MaxTitle }
+        foreach ($problem in (Get-HeaderProblem $Title $max)) {
             Write-Problem "Pull request title '$Title': $problem"
             $failed = $true
         }
@@ -110,11 +119,12 @@ switch ($PSCmdlet.ParameterSetName) {
             $failed = $true
         }
 
-        $commits = @(git log --no-merges --format='%H%x09%s' "$Base..$Head")
+        $commits = @(git log --no-merges --format='%H%x09%ae%x09%s' "$Base..$Head")
         if ($LASTEXITCODE -ne 0) { throw "git log failed for $Base..$Head" }
         foreach ($line in $commits | Where-Object { $_ }) {
-            $sha, $subject = $line -split "`t", 2
-            foreach ($problem in (Get-HeaderProblem $subject $MaxCommitHeader)) {
+            $sha, $email, $subject = $line -split "`t", 3
+            $max = if ($email -ceq $DependabotEmail) { 0 } else { $MaxCommitHeader }
+            foreach ($problem in (Get-HeaderProblem $subject $max)) {
                 Write-Problem "Commit $($sha.Substring(0, 7)) '$subject': $problem"
                 $failed = $true
             }
