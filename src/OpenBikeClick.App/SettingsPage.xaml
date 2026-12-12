@@ -57,6 +57,11 @@
                 <StackPanel Spacing="2">
                     <TextBlock Text="OpenBikeClick" />
                     <TextBlock Foreground="{ThemeResource TextFillColorSecondaryBrush}" Text="{x:Bind VersionLine}" />
+                    <HyperlinkButton
+                        Margin="-12,0,0,0"
+                        AutomationProperties.HelpText="Opens the project page in your browser"
+                        Command="{x:Bind ViewModel.OpenRepositoryCommand}"
+                        Content="{x:Bind ViewModel.RepositoryAddress}" />
                 </StackPanel>
             </Border>
         </StackPanel>

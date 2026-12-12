@@ -160,4 +160,6 @@ internal sealed class AppActions(MainWindow window) : IAppActions
         Directory.CreateDirectory(path);
         using var _ = Process.Start(new ProcessStartInfo("explorer.exe", $"\"{path}\"") { UseShellExecute = true });
     }
+
+    public void OpenWebPage(Uri address) => _ = Windows.System.Launcher.LaunchUriAsync(address);
 }

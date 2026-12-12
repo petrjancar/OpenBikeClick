@@ -11,4 +11,7 @@ public interface IAppActions
 
     /// <summary>Opens a folder in File Explorer.</summary>
     void OpenFolder(string path);
+
+    /// <summary>Opens a web page in the default browser.</summary>
+    void OpenWebPage(Uri address);
 }

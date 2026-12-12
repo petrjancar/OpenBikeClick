@@ -4,9 +4,15 @@ using OpenBikeClick.Core.Logging;
 
 namespace OpenBikeClick.Presentation;
 
-/// <summary>The Settings page: the raw BLE dump switch, the log folder and the version (FR-14, winui-app design D8).</summary>
+/// <summary>
+/// The Settings page: the raw BLE dump switch, the log folder, the version and the repository link
+/// (FR-14, winui-app design D8, about-link design D1).
+/// </summary>
 public sealed class SettingsViewModel : ObservableObject
 {
+    /// <summary>The project's repository, shown as the link text in About.</summary>
+    public string RepositoryAddress { get; } = "github.com/petrjancar/OpenBikeClick";
+
     private readonly SettingsService _settings;
     private readonly ActivityLog _log;
 
@@ -22,6 +28,7 @@ public sealed class SettingsViewModel : ObservableObject
         LogFolder = logFolder;
         Version = version;
         OpenLogFolderCommand = new RelayCommand(() => actions.OpenFolder(LogFolder));
+        OpenRepositoryCommand = new RelayCommand(() => actions.OpenWebPage(new Uri($"https://{RepositoryAddress}")));
         _log.RawDump = settings.Current.RawDump;
     }
 
@@ -47,4 +54,6 @@ public sealed class SettingsViewModel : ObservableObject
     public string Version { get; }
 
     public IRelayCommand OpenLogFolderCommand { get; }
+
+    public IRelayCommand OpenRepositoryCommand { get; }
 }
