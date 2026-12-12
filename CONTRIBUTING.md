@@ -58,7 +58,7 @@ The README shows the Status page, taken by `docs/images/make-screenshots.ps1` fr
 2. With Windows in light mode: `pwsh docs/images/make-screenshots.ps1 -Theme light`
 3. With Windows in dark mode: `pwsh docs/images/make-screenshots.ps1 -Theme dark`
 
-Check both pictures before committing them: they may show the controller's name or the PC's network address.
+Check both pictures before committing them: they show the controller's Bluetooth address, and may show the network address of MyWhoosh's PC.
 
 ## Developer tools
 

@@ -60,7 +60,7 @@ Alternative: keep all commands in `AGENTS.md` and copy them. Rejected: two copie
 - renders the window itself, so nothing behind it shows, and gives it Windows 11's rounded corners with a transparent outside. The capture code follows WinParted's script (MIT, same author), with attribution;
 - takes `-OutDir` for trials, so a check does not overwrite the pictures.
 
-The picture shows the Status page with the Click V2 and MyWhoosh connected, after a few shifts so that the activity log has rows. Only the developer can set that up. The developer looks at both pictures before they are committed, because they may show the controller's name or the PC's network address.
+The picture shows the Status page with the Click V2 and MyWhoosh connected, after a few shifts so that the activity log has rows. Only the developer can set that up. The developer looks at both pictures before they are committed, because they show the controller's Bluetooth address and may show the network address of MyWhoosh's PC.
 
 Alternative: a sample mode in the app, as in WinParted. Rejected for this change: it is app code, with its own tests. It can come later if retaking pictures by hand becomes a burden.
 
