@@ -6,7 +6,7 @@
 
 ## 2. Length exception for Dependabot (design D2)
 
-- [ ] 2.1 Write the Dependabot test cases of D3 first and see them fail. Then add the exception to `check-commits.ps1` (author email in range mode, `-Author` in title mode, updated help text) and pass `github.event.pull_request.user.login` to it in `pr-title.yml` through an environment variable. Verify the test passes and `pwsh .github/scripts/check-commits.ps1 -Base origin/main -Head HEAD` still passes on the branch.
+- [x] 2.1 Write the Dependabot test cases of D3 first and see them fail. Then add the exception to `check-commits.ps1` (author email in range mode, `-Author` in title mode, updated help text) and pass `github.event.pull_request.user.login` to it in `pr-title.yml` through an environment variable. Verify the test passes and `pwsh .github/scripts/check-commits.ps1 -Base origin/main -Head HEAD` still passes on the branch.
 
 ## 3. Dependabot (design D1)
 
