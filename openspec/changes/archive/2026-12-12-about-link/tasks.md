@@ -13,7 +13,7 @@
 
 ## 2. Developer check
 
-- [ ] 2.1 Developer step: build and start the app (`dotnet run --project src/OpenBikeClick.App -c Release`), open Settings, and:
+- [x] 2.1 Developer step: build and start the app (`dotnet run --project src/OpenBikeClick.App -c Release`), open Settings, and:
   1. click `github.com/petrjancar/OpenBikeClick` under About: the project page opens in your browser;
   2. press Tab until the link has the focus, then Enter: the page opens again.
 
@@ -21,8 +21,8 @@
 
 ## 3. Record and close
 
-- [ ] 3.1 Check that every commit builds and passes: `git rebase --exec "dotnet build -c Release && dotnet test -c Release --no-build" origin/main`. Verify it exits 0.
-- [ ] 3.2 Open the pull request `feat(status-ui): link the repository from about`. Verify `build-test`, `commit-messages` and `pr-title` pass.
+- [x] 3.1 Check that every commit builds and passes: `git rebase --exec "dotnet build -c Release && dotnet test -c Release --no-build" origin/main`. Verify it exits 0.
+- [x] 3.2 Open the pull request `feat(status-ui): link the repository from about`. Verify `build-test`, `commit-messages` and `pr-title` pass.
 
 ## Workflow follow-up
 
