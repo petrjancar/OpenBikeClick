@@ -19,19 +19,18 @@
   - with `-Theme` opposite to the Windows app mode, it fails and names the setting;
   - with the app running without a controller, `-OutDir` in a scratch folder writes a PNG of the window alone, with rounded transparent corners;
   - it changes no file in the repository during these checks.
-- [ ] 3.2 Developer step: take the pictures.
+- [x] 3.2 Developer step: take the picture.
   1. Start OpenBikeClick, connect the right-hand Click V2 and MyWhoosh, shift a few times with Y and B, and open the Status page.
   2. Run `pwsh docs/images/make-screenshots.ps1 -Theme light` with Windows in light mode.
-  3. Switch Windows to dark mode (Settings, Personalization, Colors, "Choose your mode"), wait until the app follows, and run it with `-Theme dark`.
-  4. Look at both pictures in `docs/images/`.
+  3. Look at `docs/images/screenshot-light.png`.
 
-  Send back: "done", or what in the pictures should not be published.
+  Send back: "done", or what in the picture should not be published.
 
 ## 4. Rider docs (design D1)
 
-- [ ] 4.1 Rewrite `README.md` with the sections of D1 and the pictures of 3.2. Verify:
+- [x] 4.1 Rewrite `README.md` with the sections of D1 and the picture of 3.2. Verify:
   - every button, page and setting named in the steps appears with the same text in the app's XAML;
-  - every relative link and both picture paths exist;
+  - every relative link and the picture path exist;
   - nothing for developers is left in it except the link to CONTRIBUTING.md.
 
 ## 5. Record and close

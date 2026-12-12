@@ -31,7 +31,7 @@ See proposal.md for why. What exists today, checked on 12 December 2026:
 Sections, in this order, after WinParted:
 
 1. Title, CI and licence badges, one sentence on what the app does.
-2. The screenshot, light or dark by the reader's theme (`<picture>` with `prefers-color-scheme`).
+2. The screenshot in light mode, the same for every reader (see D3).
 3. **Features:** shift up with Y and down with B on the right-hand Click V2; MyWhoosh connects over OpenBikeControl while the trainer stays connected directly; reconnects by itself after the controller sleeps, the PC sleeps, Bluetooth goes off or MyWhoosh restarts; shows the state of both connections and an activity log.
 4. **Download and install:** the current four steps, SmartScreen, Smart App Control and the firewall prompt.
 5. **Connect:** the current three steps and the warning about pairing.
@@ -60,7 +60,7 @@ Alternative: keep all commands in `AGENTS.md` and copy them. Rejected: two copie
 - renders the window itself, so nothing behind it shows, and gives it Windows 11's rounded corners with a transparent outside. The capture code follows WinParted's script (MIT, same author), with attribution;
 - takes `-OutDir` for trials, so a check does not overwrite the pictures.
 
-The picture shows the Status page with the Click V2 and MyWhoosh connected, after a few shifts so that the activity log has rows. Only the developer can set that up. The developer looks at both pictures before they are committed, because they show the controller's Bluetooth address and may show the network address of MyWhoosh's PC.
+The picture shows the Status page with the Click V2 and MyWhoosh connected, after a few shifts so that the activity log has rows. Only the developer can set that up. Only the light picture is committed and shown in the README. In dark mode the window's caption buttons (minimize, maximize, close) keep light-mode colours and are shorter than the title bar, so a dark picture would show that bug. It is fixed in its own change, after which a dark picture can be added with a `<picture>` element. The developer looks at the picture before it is committed, because they show the controller's Bluetooth address and may show the network address of MyWhoosh's PC.
 
 Alternative: a sample mode in the app, as in WinParted. Rejected for this change: it is app code, with its own tests. It can come later if retaking pictures by hand becomes a burden.
 
@@ -82,11 +82,11 @@ Alternative: a sample mode in the app, as in WinParted. Rejected for this change
 
 ### D5. Commits
 
-One commit per task group: post-POC rules (`docs`), CONTRIBUTING.md (`docs`), the screenshot script (`docs`), the pictures with the README (`docs`). The branch is `docs/post-poc-docs`.
+One commit per task group: post-POC rules (`docs`), CONTRIBUTING.md (`docs`), the screenshot script (`docs`), the picture with the README (`docs`). The branch is `docs/post-poc-docs`.
 
 ## Risks / Trade-offs
 
 - [The pictures age when the UI changes] → The script makes retaking them a minute's work, and CONTRIBUTING.md says when to do it.
-- [A screenshot shows something private, such as a network address] → The developer checks both pictures before they are committed.
+- [A screenshot shows something private, such as a network address] → The developer checks the picture before it is committed.
 - [Agents read only AGENTS.md and miss commands that moved] → `AGENTS.md` keeps the commands agents use daily and links to CONTRIBUTING.md for the rest.
 - [The "Agreed scope" rule is looser than "One purpose"] → Every feature still needs a change the developer approved, so nothing is built unasked.

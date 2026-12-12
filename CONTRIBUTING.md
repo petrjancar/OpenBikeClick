@@ -52,13 +52,12 @@ The version of the next release is `<VersionPrefix>` in `src/OpenBikeClick.App/O
 
 ## Screenshots
 
-The README shows the Status page, taken by `docs/images/make-screenshots.ps1` from the running app. Retake both pictures when the Status page changes:
+The README shows the Status page, taken by `docs/images/make-screenshots.ps1` from the running app. Retake it when the Status page changes:
 
 1. Start OpenBikeClick, connect the right-hand Click V2 and MyWhoosh, shift a few times, and open the Status page.
 2. With Windows in light mode: `pwsh docs/images/make-screenshots.ps1 -Theme light`
-3. With Windows in dark mode: `pwsh docs/images/make-screenshots.ps1 -Theme dark`
 
-Check both pictures before committing them: they show the controller's Bluetooth address, and may show the network address of MyWhoosh's PC.
+The script also takes `-Theme dark`, but the README shows only the light picture for now. Check the picture before committing it: they show the controller's Bluetooth address, and may show the network address of MyWhoosh's PC.
 
 ## Developer tools
 
@@ -78,7 +77,7 @@ Check both pictures before committing them: they show the controller's Bluetooth
 | `installer/` | Inno Setup script and the scripts that build and check the installer |
 | `.github/` | CI, pull request title check and release workflows, with their scripts |
 | `openspec/` | Specifications of what is built (`specs/`) and planned or archived changes (`changes/`) |
-| `docs/` | The POC specification, the git workflow, the approved UI design and the README screenshots |
+| `docs/` | The POC specification, the git workflow, the approved UI design and the README screenshot |
 
 ## How work is planned
 
