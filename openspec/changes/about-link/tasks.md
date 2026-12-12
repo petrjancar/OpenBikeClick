@@ -7,9 +7,9 @@
 
 ## 1. Repository link (design D1 to D3)
 
-- [ ] 1.1 Write the tests of D3 in `SettingsViewModelTests` (with `web <uri>` in the fake actions) and see them fail to build or fail.
-- [ ] 1.2 Add `IAppActions.OpenWebPage(Uri)`, `AppActions.OpenWebPage` with `Launcher.LaunchUriAsync`, and `RepositoryAddress` and `OpenRepositoryCommand` to `SettingsViewModel`. Verify the tests pass and `dotnet build -c Release` and `dotnet test -c Release` pass.
-- [ ] 1.3 Add the link to the About card in `SettingsPage.xaml` as in D2. Verify the build passes, and start the app once to see the link under the version line, lined up with the text.
+- [x] 1.1 Write the tests of D3 in `SettingsViewModelTests` (with `web <uri>` in the fake actions) and see them fail to build or fail.
+- [x] 1.2 Add `IAppActions.OpenWebPage(Uri)`, `AppActions.OpenWebPage` with `Launcher.LaunchUriAsync`, and `RepositoryAddress` and `OpenRepositoryCommand` to `SettingsViewModel`. Verify the tests pass and `dotnet build -c Release` and `dotnet test -c Release` pass.
+- [x] 1.3 Add the link to the About card in `SettingsPage.xaml` as in D2. Verify the build passes, and start the app once to see the link under the version line, lined up with the text.
 
 ## 2. Developer check
 

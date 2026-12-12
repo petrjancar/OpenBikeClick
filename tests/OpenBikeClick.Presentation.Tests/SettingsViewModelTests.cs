@@ -78,6 +78,25 @@ public sealed class SettingsViewModelTests
         Assert.Equal([$"folder {Folder}"], _actions.Calls);
     }
 
+    [Fact]
+    public void Repository_link_opens_the_project_page()
+    {
+        Create(rawDump: false).OpenRepositoryCommand.Execute(null);
+
+        Assert.Equal(["web https://github.com/petrjancar/OpenBikeClick"], _actions.Calls);
+    }
+
+    [Fact]
+    public void Repository_link_text_is_the_address_it_opens()
+    {
+        var settings = Create(rawDump: false);
+
+        settings.OpenRepositoryCommand.Execute(null);
+
+        Assert.Equal("github.com/petrjancar/OpenBikeClick", settings.RepositoryAddress);
+        Assert.Equal([$"web https://{settings.RepositoryAddress}"], _actions.Calls);
+    }
+
     private SettingsViewModel Create(bool rawDump) =>
         new(new SettingsService(_store, new AppSettings(null, rawDump), _log, _time), _log, Folder, "1.0.0", _actions);
 }

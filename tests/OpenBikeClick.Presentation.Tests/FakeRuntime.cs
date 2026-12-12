@@ -65,6 +65,8 @@ internal sealed class RecordingActions : IAppActions
     public void ShowDevices() => Calls.Add("devices");
 
     public void OpenFolder(string path) => Calls.Add($"folder {path}");
+
+    public void OpenWebPage(Uri address) => Calls.Add($"web {address.AbsoluteUri}");
 }
 
 /// <summary>Holds posted work until the test runs it, to check view models wait for the UI thread.</summary>
