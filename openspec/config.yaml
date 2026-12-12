@@ -3,17 +3,18 @@ schema: spec-driven
 context: |
   OpenBikeClick: Windows 11 x64 desktop app, C# on .NET 10, WinUI 3 unpackaged and self-contained.
   It turns Zwift Click V2 (right-hand unit) presses into shift up / shift down for MyWhoosh via OpenBikeControl.
-  docs/poc-spec.md is the requirements reference (FR-n, AC-n, test scenarios); its Deviations section overrides its text.
+  The POC was completed with v0.4.0. openspec/specs/ is the reference for what the app does; new work is one approved change.
+  docs/poc-spec.md is the record of the POC (FR-n, AC-n, test scenarios); its Deviations section still applies.
   docs/git-workflow.md defines commits, branches and merging.
   MIT licence: every dependency must be MIT, BSD or Apache-2.0.
   BikeControl, swift-click and ajchellew/zwiftplay may be read to understand protocols, never copied or translated.
-  openspec/specs/ grows only by archiving changes; each milestone (M1-M4) and each later feature is one change.
+  openspec/specs/ grows only by archiving changes; each POC milestone (M1-M4) and each later feature is one change.
   The agent cannot operate the Click V2, Bluetooth hardware or MyWhoosh; the developer does those steps.
 
 rules:
   specs:
-    - Use the acceptance criteria and test scenarios of docs/poc-spec.md as WHEN/THEN scenarios where they apply
-    - Keep the source requirement IDs (FR-n, AC-n) in the requirement text for traceability
+    - Where a requirement comes from docs/poc-spec.md, use its acceptance criteria and test scenarios as WHEN/THEN scenarios
+    - Keep the source requirement IDs (FR-n, AC-n) in the requirement text where they apply
   tasks:
     - Tests are tasks of the same change and land in the same task group as the code they test
     - Mark steps that need the Click V2, Bluetooth hardware or MyWhoosh as developer steps that say exactly what to do and what to send back
