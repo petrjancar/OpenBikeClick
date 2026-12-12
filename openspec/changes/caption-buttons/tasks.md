@@ -2,7 +2,7 @@
 
 ## 1. Title bar (design D1, D2)
 
-- [ ] 1.1 In `MainWindow.xaml.cs` set `AppWindow.TitleBar.PreferredTheme` from the content's `ActualTheme` and update it on `ActualThemeChanged`; set `PreferredHeightOption` to `Tall`. In `MainWindow.xaml` make the title bar row 48 px. Verify `dotnet build -c Release` and `dotnet test -c Release` pass, and start the app once in the current Windows mode to see the title bar with the icon and name centred.
+- [x] 1.1 In `MainWindow.xaml.cs` set `AppWindow.TitleBar.PreferredTheme` from the content's `ActualTheme` and update it on `ActualThemeChanged`; set `PreferredHeightOption` to `Tall`. In `MainWindow.xaml` make the title bar row 48 px. Verify `dotnet build -c Release` and `dotnet test -c Release` pass, and start the app once in the current Windows mode to see the title bar with the icon and name centred.
 
 ## 2. Developer check (design D3)
 
