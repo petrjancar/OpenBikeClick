@@ -10,7 +10,7 @@
 
 ## 3. Dependabot (design D1)
 
-- [ ] 3.1 Add `.github/dependabot.yml` as in D1, with comments. Verify it parses as YAML, and that every group pattern matches at least one package in `Directory.Packages.props`.
+- [x] 3.1 Add `.github/dependabot.yml` as in D1, with comments. Verify it parses as YAML, and that every group pattern matches at least one package in `Directory.Packages.props`. (Done: every pattern matches. No YAML parser was available locally; GitHub validates the file, which 4.2 checks.)
 
 ## 4. Docs (design D4)
 

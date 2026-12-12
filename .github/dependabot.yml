@@ -1,0 +1,49 @@
+# Monthly, grouped dependency updates: a few pull requests a month (CONTRIBUTING.md, Dependency updates).
+# The installer is self-contained, so a fix in a bundled package reaches riders only with a new release.
+# Titles are "chore(deps): ...". check-commits.ps1 lets Dependabot's titles exceed the length limit.
+version: 2
+updates:
+  # Directory.Packages.props, and the local tools in .config/dotnet-tools.json.
+  - package-ecosystem: nuget
+    directory: /
+    schedule:
+      interval: monthly
+    open-pull-requests-limit: 5
+    commit-message:
+      prefix: chore
+      include: scope
+    groups:
+      # Its own pull request: CI builds it, but UI and native call changes need a manual run before merging.
+      windows-app-sdk:
+        patterns:
+          - Microsoft.WindowsAppSDK*
+          - Microsoft.Windows.CsWin32
+      test:
+        patterns:
+          - xunit*
+          - coverlet.*
+          - Microsoft.Extensions.TimeProvider.Testing
+      other:
+        patterns:
+          - "*"
+
+  # The SDK in global.json builds the app and decides which .NET runtime the installer ships.
+  - package-ecosystem: dotnet-sdk
+    directory: /
+    schedule:
+      interval: monthly
+    commit-message:
+      prefix: chore
+      include: scope
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    commit-message:
+      prefix: chore
+      include: scope
+    groups:
+      actions:
+        patterns:
+          - "*"
