@@ -21,8 +21,8 @@
 
 ## 4. Record and close
 
-- [ ] 4.1 Check that every commit builds and passes: `git rebase --exec "dotnet build -c Release && dotnet test -c Release --no-build" origin/main`. Verify it exits 0.
-- [ ] 4.2 Open the pull request `fix(status-ui): match the caption buttons to the theme`. Verify `build-test`, `commit-messages` and `pr-title` pass.
+- [x] 4.1 Check that every commit builds and passes: `git rebase --exec "dotnet build -c Release && dotnet test -c Release --no-build" origin/main`. Verify it exits 0.
+- [x] 4.2 Open the pull request `fix(status-ui): match the caption buttons to the theme`. Verify `build-test`, `commit-messages` and `pr-title` pass.
 
 ## Workflow follow-up
 
