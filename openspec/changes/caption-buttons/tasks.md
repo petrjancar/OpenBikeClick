@@ -6,7 +6,7 @@
 
 ## 2. Developer check (design D3)
 
-- [ ] 2.1 Developer step: check the title bar.
+- [x] 2.1 Developer step: check the title bar.
   1. Build and start the app: `dotnet run --project src/OpenBikeClick.App -c Release`.
   2. With Windows apps in dark mode, point at minimize, maximize and close in turn. The symbols should be light, the hover background dark grey (close: red), and each hover background should fill the title bar from top to bottom.
   3. Switch Windows to light mode (Settings, Personalization, Colors, "Choose your app mode") with the app open, and point at the buttons again.
@@ -16,8 +16,8 @@
 
 ## 3. Screenshots (design D4)
 
-- [ ] 3.1 Developer step: retake both pictures as in CONTRIBUTING.md, Screenshots: connect the Click V2 and MyWhoosh, shift a few times, open the Status page, then run `pwsh docs/images/make-screenshots.ps1 -Theme light` in light mode and `-Theme dark` in dark mode. Send back: "done".
-- [ ] 3.2 Show both pictures in `README.md` with a `<picture>` element, and ask for both again in CONTRIBUTING.md, Screenshots. Verify both picture paths exist, look at both pictures, and check that the README on the branch renders on GitHub.
+- [x] 3.1 Developer step: retake both pictures as in CONTRIBUTING.md, Screenshots: connect the Click V2 and MyWhoosh, shift a few times, open the Status page, then run `pwsh docs/images/make-screenshots.ps1 -Theme light` in light mode and `-Theme dark` in dark mode. Send back: "done".
+- [x] 3.2 Show both pictures in `README.md` with a `<picture>` element, and ask for both again in CONTRIBUTING.md, Screenshots. Verify both picture paths exist, look at both pictures, and check that the README on the branch renders on GitHub.
 
 ## 4. Record and close
 

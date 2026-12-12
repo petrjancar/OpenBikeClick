@@ -5,7 +5,10 @@
 
 Shift gears in MyWhoosh with a Zwift Click V2. OpenBikeClick is a small Windows 11 app that reads the controller over Bluetooth LE and passes shift up and shift down to MyWhoosh through the [OpenBikeControl](https://github.com/OpenBikeControl/openbikecontrol-protocol) protocol. Your smart trainer stays connected directly to MyWhoosh; the app only adds the controller.
 
-![OpenBikeClick's Status page with the controller and MyWhoosh connected](docs/images/screenshot-light.png)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/screenshot-dark.png">
+  <img alt="OpenBikeClick's Status page with the controller and MyWhoosh connected" src="docs/images/screenshot-light.png">
+</picture>
 
 ## Features
 
