@@ -1,14 +1,16 @@
 # Agent instructions
 
-OpenBikeClick is a Windows 11 desktop app (C#, .NET 10, WinUI 3) that reads a Zwift Click V2 controller over Bluetooth LE and sends shift up and shift down to MyWhoosh through the OpenBikeControl protocol. It is a proof of concept with one purpose: turn Click presses into shifts.
+OpenBikeClick is a Windows 11 desktop app (C#, .NET 10, WinUI 3) that reads a Zwift Click V2 controller over Bluetooth LE and sends shift up and shift down to MyWhoosh through the OpenBikeControl protocol. The proof of concept was completed with release v0.4.0; work since then is planned change by change.
 
-- Requirements, scope and milestones: [docs/poc-spec.md](docs/poc-spec.md). Its Deviations section overrides the text below it.
+- What is built: [openspec/specs/](openspec/specs/). What is being built: the OpenSpec change the developer approved, in [openspec/changes/](openspec/changes/).
+- The POC record: [docs/poc-spec.md](docs/poc-spec.md). Its Deviations section still applies.
+- Building, testing, coverage, the installer and releasing: [CONTRIBUTING.md](CONTRIBUTING.md).
 - Commits, branches and merging: [docs/git-workflow.md](docs/git-workflow.md).
 
 ## Hard rules
 
 - **Licences.** The project is MIT. Every dependency must be MIT, BSD or Apache-2.0. There are two exceptions, both in the [Deviations](docs/poc-spec.md#deviations) of the spec: the Microsoft platform SDKs the spec requires (the Windows SDK projections and the Windows App SDK with the packages it pulls in), used under their own redistributable terms (D-6), and Inno Setup, used only to build the installer (D-7). BikeControl, swift-click and ajchellew/zwiftplay may be read to understand the protocol, but never copied, translated or closely paraphrased into this repo. Code from MIT sources may be reused with attribution.
-- **One purpose.** Do not add features outside [docs/poc-spec.md](docs/poc-spec.md). If a task seems to need one, stop and ask.
+- **Agreed scope.** Build only what an OpenSpec change the developer approved describes. If a task seems to need more, stop and ask.
 - **Core has no UI.** `src/OpenBikeClick.Core` holds BLE, protocol and OBC server code and references no UI framework.
 - **Testable by design.** Hardware and the OS sit behind interfaces with thin adapters (BLE transport, mDNS, TCP listener, power events, settings store). Time comes from `TimeProvider`. Protocol code is pure functions from bytes to values and back. Connection logic is explicit state machines.
 - **Tests come with the change.** Tests are tasks of the same OpenSpec change, never a follow-up. A bug found by hand gets a regression test before the fix.
@@ -16,7 +18,8 @@ OpenBikeClick is a Windows 11 desktop app (C#, .NET 10, WinUI 3) that reads a Zw
 ## Repository layout
 
 ```
-docs/                   poc-spec.md, git-workflow.md
+README.md               for riders; CONTRIBUTING.md for developers
+docs/                   poc-spec.md, git-workflow.md, ui-design/, images/ (README screenshots and their script)
 openspec/               specs/ (what is built), changes/ (planned and archived work)
 src/                    OpenBikeClick.Core (core library), OpenBikeClick.Presentation (view models),
                         OpenBikeClick.App (WinUI 3 app)
@@ -29,7 +32,7 @@ installer/              Inno Setup script; scripts that build and check the inst
                         test-get-version.ps1
 ```
 
-## Build, test and coverage
+## Build and test
 
 Run from the repository root (PowerShell 7):
 
@@ -38,17 +41,7 @@ dotnet build -c Release
 dotnet test -c Release
 ```
 
-Coverage, as CI measures it (gate: at least 80 % line coverage of the `OpenBikeClick.Core` assembly):
-
-```powershell
-Remove-Item TestResults, coverage -Recurse -Force -ErrorAction SilentlyContinue
-dotnet test -c Release --coverlet --coverlet-output-format cobertura --results-directory TestResults
-dotnet tool restore
-dotnet reportgenerator -reports:"TestResults/**/*.cobertura*.xml" -targetdir:coverage -reporttypes:"Html;JsonSummary;MarkdownSummaryGithub"
-pwsh .github/scripts/check-coverage.ps1 -SummaryPath coverage/Summary.json
-```
-
-The first line removes reports from earlier runs, which would otherwise be merged into the result. The HTML report is `coverage/index.html`.
+Coverage, as CI measures it (gate: at least 80 % line coverage of the `OpenBikeClick.Core` assembly), and building the installer: see [CONTRIBUTING.md](CONTRIBUTING.md).
 
 Tests run on the Microsoft Testing Platform (set in `global.json`) with xUnit v3 and coverlet. The build treats warnings as errors.
 

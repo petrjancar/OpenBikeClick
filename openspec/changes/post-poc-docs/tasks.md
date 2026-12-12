@@ -2,9 +2,9 @@
 
 ## 1. Post-POC rules (design D4)
 
-- [ ] 1.1 Add the status note under the title of `docs/poc-spec.md`. Verify it links to `openspec/specs/`, and that nothing else in the file changed (`git diff --stat` shows only added lines).
+- [x] 1.1 Add the status note under the title of `docs/poc-spec.md`. Verify it links to `openspec/specs/`, and that nothing else in the file changed (`git diff --stat` shows only added lines).
 - [ ] 1.2 Update `AGENTS.md`: introduction, the requirements line, "Agreed scope" in place of "One purpose", and `CONTRIBUTING.md` and `docs/images/` in the layout. Keep the build and test commands and the header checks; replace the coverage block with a link to CONTRIBUTING.md. Verify every file the layout and the links name exists once group 3 is done.
-- [ ] 1.3 Update the context and the specs rule in `openspec/config.yaml`. Verify `openspec instructions proposal --change post-poc-docs --json` returns the new context, and that `openspec validate --specs --strict` passes.
+- [x] 1.3 Update the context and the specs rule in `openspec/config.yaml`. Verify `openspec instructions proposal --change post-poc-docs --json` returns the new context, and that `openspec validate --specs --strict` passes.
 
 ## 2. Contributor docs (design D2)
 

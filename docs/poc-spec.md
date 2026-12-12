@@ -2,6 +2,8 @@
 
 Dec 9, 2026 · Petr
 
+> **Status: completed.** The POC was completed with release v0.4.0 on 12 December 2026. This document is kept as the record of the POC. What the app does now is described in [openspec/specs/](../openspec/specs/), and new work is planned in OpenSpec changes. The [Deviations](#deviations) below, including the licence exceptions D-6 and D-7, still apply.
+
 > This is the Markdown version of the original POC specification (PDF). The text, tables and numbering (FR-n, AC-n, test scenarios) are kept as written. Where the project has since decided differently, the decision is listed under [Deviations](#deviations) and marked in the text with *(see Deviations)*. The Deviations section takes precedence.
 
 ## Deviations
