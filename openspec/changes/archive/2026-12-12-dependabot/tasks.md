@@ -19,8 +19,8 @@
 
 ## 5. Record and close
 
-- [ ] 5.1 Check that every commit builds and passes: `git rebase --exec "dotnet build -c Release && dotnet test -c Release --no-build" origin/main`, and run both script tests. Verify it exits 0.
-- [ ] 5.2 Open the pull request `ci: add dependabot`. Verify `build-test`, `commit-messages` and `pr-title` pass.
+- [x] 5.1 Check that every commit builds and passes: `git rebase --exec "dotnet build -c Release && dotnet test -c Release --no-build" origin/main`, and run both script tests. Verify it exits 0.
+- [x] 5.2 Open the pull request `ci: add dependabot`. Verify `build-test`, `commit-messages` and `pr-title` pass.
 
 ## Workflow follow-up
 
