@@ -2,7 +2,7 @@
 
 ## 1. Test the commit checks (design D3)
 
-- [ ] 1.1 Add `.github/scripts/test-check-commits.ps1` with the cases of D3 that hold today (everything except the Dependabot exception), and run it in `build-test` in `ci.yml` after "Test the version script". Verify it passes locally, and that it fails when one expected exit code in it is changed.
+- [x] 1.1 Add `.github/scripts/test-check-commits.ps1` with the cases of D3 that hold today (everything except the Dependabot exception), and run it in `build-test` in `ci.yml` after "Test the version script". Verify it passes locally, and that it fails when one expected exit code in it is changed.
 
 ## 2. Length exception for Dependabot (design D2)
 
