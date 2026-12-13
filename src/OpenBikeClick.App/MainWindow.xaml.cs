@@ -1,11 +1,14 @@
 using Microsoft.UI;
 using Microsoft.UI.Windowing;
 using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Media;
 using Microsoft.UI.Xaml.Media.Imaging;
 using Windows.Graphics;
 using Windows.Win32;
 using Windows.Win32.Foundation;
+using OpenBikeClick.Presentation;
 
 namespace OpenBikeClick.App;
 
@@ -64,6 +67,55 @@ public sealed partial class MainWindow : Window
         }
 
         ShowPage(StatusTag);
+        AttachUpdateNotice(services.UpdateNotice);
+    }
+
+    /// <summary>
+    /// Shows the update notice when its view model opens (update-notice design D5). The InfoBar announces itself to
+    /// screen readers when it opens and does not take focus; its close button closes the view model too.
+    /// </summary>
+    private void AttachUpdateNotice(UpdateNoticeViewModel notice)
+    {
+        ViewReleaseButton.Command = notice.ViewReleaseCommand;
+        notice.PropertyChanged += (_, e) =>
+        {
+            if (e.PropertyName == nameof(UpdateNoticeViewModel.IsOpen))
+            {
+                UpdateBar.Message = notice.Message;
+                UpdateBar.IsOpen = notice.IsOpen;
+                DispatcherQueue.TryEnqueue(NameCloseButton);
+            }
+        };
+        UpdateBar.Closed += (_, _) => notice.IsOpen = false;
+        UpdateBar.Loaded += (_, _) => NameCloseButton();
+    }
+
+    /// <summary>The template's close button is named "Close" by default; say what it closes.</summary>
+    private void NameCloseButton()
+    {
+        if (FindByName(UpdateBar, "CloseButton") is Button close && AutomationProperties.GetName(close) != "Close update notice")
+        {
+            AutomationProperties.SetName(close, "Close update notice");
+        }
+    }
+
+    private static DependencyObject? FindByName(DependencyObject parent, string name)
+    {
+        for (var i = 0; i < VisualTreeHelper.GetChildrenCount(parent); i++)
+        {
+            var child = VisualTreeHelper.GetChild(parent, i);
+            if (child is FrameworkElement element && element.Name == name)
+            {
+                return child;
+            }
+
+            if (FindByName(child, name) is { } found)
+            {
+                return found;
+            }
+        }
+
+        return null;
     }
 
     /// <summary>Selects a page in the pane and shows it.</summary>

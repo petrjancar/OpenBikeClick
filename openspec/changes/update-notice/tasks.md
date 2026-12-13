@@ -23,8 +23,8 @@
 
 ## 4. App (design D2, D5, D6, D7)
 
-- [ ] 4.1 Wire the feed, the service and the notice in `AppServices`, start the check after the runtime in `StartAsync`, and read `--pretend-version`.
-- [ ] 4.2 Add the notice to `MainWindow` (grid row, InfoBar, notification event, close button name) and the Updates section to `SettingsPage`, as on the approved canvas. Build, run the app once with `--pretend-version 0.3.0`, and check with UI Automation that the notice and the switches are there with their names; then close the app.
+- [x] 4.1 Wire the feed, the service and the notice in `AppServices`, start the check after the runtime in `StartAsync`, and read `--pretend-version`.
+- [x] 4.2 Add the notice to `MainWindow` (grid row, InfoBar, close button name) and the Updates section to `SettingsPage`, as on the approved canvas. Build, run the app once with `--pretend-version 0.3.0`, and check with UI Automation that the notice and the switches are there with their names; then close the app.
 
 ## 5. Pre-release releases (design D8)
 

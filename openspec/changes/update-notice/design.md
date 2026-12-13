@@ -56,7 +56,7 @@ The log is the file log (`ILogger`), not the Status page's activity log: nothing
 
 - The `NavigationView` content becomes a two-row grid: the page (`*`) and, below it, an `InfoBar` (`Auto`) aligned right, 440 px wide, with the page's 24 px right margin and 16 px below, as in WinParted. Being in its own row, it pushes the page up instead of covering it; when closed it takes no space.
 - `Severity="Informational"`, `IsClosable="True"`, `ActionButton` "View release". An `InfoBar` does not take focus when it opens.
-- When it opens, the window raises one UI Automation notification with the message (`AutomationPeer.RaiseNotificationEvent`, `ImportantMostRecent`), so Narrator reads it once. The close button in the template gets the name "Close update notice" once loaded.
+- When it opens, the `InfoBar` itself raises a UI Automation notification with its message, so Narrator reads it once; the window adds none, which would read it twice (as in WinParted). The close button in the template gets the name "Close update notice" once loaded and again when the notice opens.
 
 Alternative: a message bar at the top of the Status page, with the error and warning messages. Rejected by the developer: the notice should be seen on every page, as in WinParted.
 

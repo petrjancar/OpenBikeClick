@@ -53,7 +53,27 @@
                     </NavigationViewItem.Icon>
                 </NavigationViewItem>
             </NavigationView.FooterMenuItems>
-            <Grid x:Name="Pages" />
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="*" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+                <Grid x:Name="Pages" />
+                <!--  Update notice (update-notice design D5): below every page, in its own row so it pushes the page up.  -->
+                <InfoBar
+                    x:Name="UpdateBar"
+                    Grid.Row="1"
+                    Width="440"
+                    Margin="0,0,24,16"
+                    HorizontalAlignment="Right"
+                    IsClosable="True"
+                    IsOpen="False"
+                    Severity="Informational">
+                    <InfoBar.ActionButton>
+                        <Button x:Name="ViewReleaseButton" Content="View release" />
+                    </InfoBar.ActionButton>
+                </InfoBar>
+            </Grid>
         </NavigationView>
     </Grid>
 </Window>
