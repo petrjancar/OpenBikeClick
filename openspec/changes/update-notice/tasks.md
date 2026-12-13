@@ -37,12 +37,12 @@
 
 ## 7. Developer check
 
-- [ ] 7.1 Developer step: start the app with `dotnet run --project src/OpenBikeClick.App -c Release -- --pretend-version 0.3.0`. Check that the notice "OpenBikeClick 0.4.0 is available." appears at the bottom, stays on Status, Devices and Settings, that "View release" opens the v0.4.0 page, that Narrator reads the notice once, and that closing it removes it. Then turn off "Check for updates…", start again with the same option, and check that no notice appears and the log file says the check was skipped. Send back "ok", or what differed.
+- [x] 7.1 Developer step: start the app with `dotnet run --project src/OpenBikeClick.App -c Release -- --pretend-version 0.3.0`. Check that the notice "OpenBikeClick 0.4.0 is available." appears at the bottom, stays on Status, Devices and Settings, that "View release" opens the v0.4.0 page, that Narrator reads the notice once, and that closing it removes it. Then turn off "Check for updates…", start again with the same option, and check that no notice appears and the log file says the check was skipped. Send back "ok", or what differed.
 
 ## 8. Verify and open the pull request
 
-- [ ] 8.1 Check that every commit builds and passes the tests: `git rebase --exec "dotnet build -c Release && dotnet test -c Release --no-build" origin/main`. Check the coverage gate.
-- [ ] 8.2 Open the pull request `feat(update-notice): announce new releases`.
+- [x] 8.1 Check that every commit builds and passes the tests: `git rebase --exec "dotnet build -c Release && dotnet test -c Release --no-build" origin/main`. Check the coverage gate.
+- [x] 8.2 Open the pull request `feat(update-notice): announce new releases`.
 
 Outside the tracked tasks:
 
