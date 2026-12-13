@@ -1,6 +1,6 @@
 ## 1. Version
 
-- [ ] 1.1 Set `<VersionPrefix>` to 0.5.1 and the CONTRIBUTING example to `0.5.1-dev`. Verify `pwsh .github/scripts/get-version.ps1` prints 0.5.1 and the build passes. Commit `chore(distribution): set version 0.5.1`.
+- [x] 1.1 Set `<VersionPrefix>` to 0.5.1 and the CONTRIBUTING example to `0.5.1-dev`. Verify `pwsh .github/scripts/get-version.ps1` prints 0.5.1 and the build passes. Commit `chore(distribution): set version 0.5.1`.
 
 ## 2. Dependabot
 
