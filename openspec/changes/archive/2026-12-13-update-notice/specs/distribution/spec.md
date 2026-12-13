@@ -31,7 +31,7 @@ The release build SHALL fail and publish nothing when a tag starting with `v` is
 - **THEN** the release build fails with a message that names both versions, and no GitHub Release is published
 
 ### Requirement: Semantic version kept in the project
-The project SHALL hold the version of the next release, `X.Y.Z`, following Semantic Versioning. A released app SHALL show it on its Settings page and in its log, and Windows SHALL list the app with it; an app from a pre-release shows `X.Y.Z-beta.N`. Other builds SHALL show a pre-release of it: `X.Y.Z-dev` when built locally and `X.Y.Z-dev.N` from the CI, where N is the run number. The CI SHALL fail when the version was released from another commit, but not for the commit that the release tag points to. A pre-release of the version SHALL NOT count as its release.
+The project SHALL hold the version of the next release, `X.Y.Z`, following Semantic Versioning. A released app SHALL show its version on its Settings page and in its log, and Windows SHALL list the app with it. Other builds SHALL show a pre-release of it: `X.Y.Z-dev` locally and `X.Y.Z-dev.N` from the CI, N being the run number. The CI SHALL fail when the version was released from another commit, except on the commit of the release tag; a pre-release tag does not count as the release.
 
 #### Scenario: Released app
 - **WHEN** the app installed from `OpenBikeClick-1.2.3-setup.exe` shows its Settings page
