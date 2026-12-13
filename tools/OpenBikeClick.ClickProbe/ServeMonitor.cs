@@ -1,5 +1,7 @@
 using System.Globalization;
+using OpenBikeClick.Core.Click;
 using OpenBikeClick.Core.Controllers;
+using OpenBikeClick.Core.Input;
 using OpenBikeClick.Core.Obc;
 using OpenBikeClick.Core.Obc.Windows;
 
@@ -8,17 +10,22 @@ namespace OpenBikeClick.ClickProbe;
 /// <summary>
 /// <c>serve</c>: runs the OBC server with mDNS and the shift forwarder next to the connect loop, prints server,
 /// client and shift events, and ends with presses sent and dropped and the latency percentiles (design D11).
+/// With <c>--map</c> it also forwards the free buttons as other OBC button IDs (change probe-button-map).
 /// </summary>
 internal sealed class ServeMonitor : IAsyncDisposable
 {
     private readonly Lock _gate = new();
     private readonly ObcServer _server;
     private readonly ShiftForwarder _forwarder;
+    private readonly ControllerSession _session;
+    private readonly IReadOnlyDictionary<ClickV2Buttons, byte> _map;
     private readonly List<TimeSpan> _latencies = [];
     private readonly SortedDictionary<byte, (int Sent, int Dropped)> _presses = [];
 
-    private ServeMonitor(ControllerSession session, int preferredPort, RawDumpLogger dump)
+    private ServeMonitor(ControllerSession session, int preferredPort, IReadOnlyDictionary<ClickV2Buttons, byte> map, RawDumpLogger dump)
     {
+        _session = session;
+        _map = map;
         _server = new ObcServer(new TcpObcListener(), new DnsServiceAdvertiser(), new ObcServerOptions { DeviceId = ObcDeviceId.ForThisPc(), PreferredPort = preferredPort }, TimeProvider.System);
         _server.Warning += (_, warning) => ProbeOutput.Line($"OBC warning: {warning}");
         _server.ClientConnected += (_, client) => ProbeOutput.Line($"OBC client connected from {client.RemoteEndPoint}");
@@ -29,13 +36,18 @@ internal sealed class ServeMonitor : IAsyncDisposable
         _server.ButtonDropped += OnDropped;
         _server.Traffic += (_, traffic) => dump.Comment($"obc {(traffic.Outgoing ? "out" : "in")} {Hex(traffic.Data)}");
         _forwarder = new ShiftForwarder(session, _server);
+        _session.ButtonChanged += OnButtonChanged;
     }
 
-    public static async Task<ServeMonitor> StartAsync(ControllerSession session, int preferredPort, RawDumpLogger dump, CancellationToken cancellationToken)
+    public static async Task<ServeMonitor> StartAsync(ControllerSession session, int preferredPort, IReadOnlyDictionary<ClickV2Buttons, byte> map, RawDumpLogger dump, CancellationToken cancellationToken)
     {
-        var monitor = new ServeMonitor(session, preferredPort, dump);
+        var monitor = new ServeMonitor(session, preferredPort, map, dump);
         var listening = await monitor._server.StartAsync(cancellationToken).ConfigureAwait(false);
         ProbeOutput.Line($"OBC server listening on port {listening.Port}, advertised as {ObcServiceInfo.Name} ({ObcServiceInfo.ServiceType})");
+        if (map.Count > 0)
+        {
+            ProbeOutput.Line($"Mapped buttons: {string.Join(", ", map.Select(pair => $"{pair.Key} -> {Name(pair.Value)}"))}");
+        }
         return monitor;
     }
 
@@ -69,6 +81,7 @@ internal sealed class ServeMonitor : IAsyncDisposable
 
     public async ValueTask DisposeAsync()
     {
+        _session.ButtonChanged -= OnButtonChanged;
         _forwarder.Dispose();
         await _server.DisposeAsync().ConfigureAwait(false);
     }
@@ -81,12 +94,20 @@ internal sealed class ServeMonitor : IAsyncDisposable
     {
         ObcButtons.ShiftUp => "shift up",
         ObcButtons.ShiftDown => "shift down",
-        _ => $"button {button:X2}",
+        _ => $"0x{button:X2}",
     };
 
     private static string Hex(byte[] data) => Convert.ToHexString(data).Chunk(2).Select(pair => new string(pair)).Aggregate((a, b) => a + " " + b);
 
     private static string Value(bool pressed) => pressed ? "pressed" : "released";
+
+    private void OnButtonChanged(object? sender, ControllerButtonEvent buttonEvent)
+    {
+        if (_map.TryGetValue(buttonEvent.Event.Button, out var button))
+        {
+            _server.SendButton(button, buttonEvent.Event.Kind == ButtonEventKind.Press, buttonEvent.ReceivedTimestamp);
+        }
+    }
 
     private void OnSent(object? sender, ObcButtonSent sent)
     {

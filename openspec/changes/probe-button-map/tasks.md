@@ -1,8 +1,8 @@
 ## 1. ClickProbe mapping
 
-- [ ] 1.1 Add `--map BUTTON=ID` to `serve` in `ProbeArguments` (design D2): repeatable; BUTTON is `A`, `Z` or `Plus`, case-insensitive; ID is two hex digits with an optional `0x`. Mapping Y or B, an unknown name, a duplicate button, or a bad ID is an argument error. Update `Usage`. In `ServeMonitor`, forward mapped buttons on press and release through `ObcServer.SendButton` (D3). Print `-> sent 0x18 pressed in … ms` or `-> dropped 0x18 pressed: …` per event, and count the mapped IDs in the summary.
-- [ ] 1.2 Verify that the build has 0 warnings and all tests pass. Check `--help` and four argument errors (`--map Y=18`, `--map A=1FF`, `--map Q=18`, `--map A=18 --map A=19`): each exits with 1. Check that `--map` on `connect` is rejected.
-- [ ] 1.3 Document `--map` in the ClickProbe README `serve` section, with the test plan from task 2.1. Commit `chore(obc-server): map free click buttons in the probe`.
+- [x] 1.1 Add `--map BUTTON=ID` to `serve` in `ProbeArguments` (design D2): repeatable; BUTTON is `A`, `Z` or `Plus`, case-insensitive; ID is two hex digits with an optional `0x`. Mapping Y or B, an unknown name, a duplicate button, or a bad ID is an argument error. Update `Usage`. In `ServeMonitor`, forward mapped buttons on press and release through `ObcServer.SendButton` (D3). Print `-> sent 0x18 pressed in … ms` or `-> dropped 0x18 pressed: …` per event, and count the mapped IDs in the summary.
+- [x] 1.2 Verify that the build has 0 warnings and all tests pass. Check `--help` and four argument errors (`--map Y=18`, `--map A=1FF`, `--map Q=18`, `--map A=18 --map A=19`): each exits with 1. Check that `--map` on `connect` is rejected.
+- [x] 1.3 Document `--map` in the ClickProbe README `serve` section, with the test plan from task 2.1. Commit `chore(obc-server): map free click buttons in the probe`.
 
 ## 2. Developer test in MyWhoosh
 
