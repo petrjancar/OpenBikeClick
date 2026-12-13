@@ -9,10 +9,13 @@ public sealed record RememberedController(ulong Address, ControllerModel Model, 
     public bool IsSupported => Model == ControllerModel.ClickV2 && Side == ControllerSide.Right;
 }
 
-/// <summary>Everything the app keeps between runs (FR-25, winui-app design D6).</summary>
-public sealed record AppSettings(RememberedController? Controller, bool RawDump)
+/// <summary>
+/// Everything the app keeps between runs (FR-25, winui-app design D6), with the update switches
+/// (update-notice design D6).
+/// </summary>
+public sealed record AppSettings(RememberedController? Controller, bool RawDump, bool CheckForUpdates = true, bool IncludePrereleases = false)
 {
-    /// <summary>No controller, raw dump off.</summary>
+    /// <summary>No controller, raw dump off, update checks on, pre-releases off.</summary>
     public static AppSettings Default { get; } = new(null, false);
 }
 

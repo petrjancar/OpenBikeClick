@@ -48,6 +48,46 @@ public sealed class SettingsViewModelTests
     }
 
     [Fact]
+    public void Update_switches_show_the_saved_settings()
+    {
+        var settings = new SettingsViewModel(
+            new SettingsService(_store, new AppSettings(null, false, CheckForUpdates: false, IncludePrereleases: true), _log, _time), _log, Folder, "1.0.0", _actions);
+
+        Assert.False(settings.CheckForUpdates);
+        Assert.True(settings.IncludePrereleases);
+    }
+
+    [Fact]
+    public void Turning_update_checks_off_saves_it_at_once()
+    {
+        var settings = Create(rawDump: false);
+        var changed = new List<string?>();
+        settings.PropertyChanged += (_, e) => changed.Add(e.PropertyName);
+
+        settings.CheckForUpdates = false;
+        settings.CheckForUpdates = false;
+
+        Assert.Equal(new AppSettings(null, false, CheckForUpdates: false), Assert.Single(_store.Saved));
+        Assert.Equal([nameof(SettingsViewModel.CheckForUpdates)], changed);
+        Assert.False(settings.CheckForUpdates);
+    }
+
+    [Fact]
+    public void Including_pre_releases_saves_it_at_once()
+    {
+        var settings = Create(rawDump: false);
+        var changed = new List<string?>();
+        settings.PropertyChanged += (_, e) => changed.Add(e.PropertyName);
+
+        settings.IncludePrereleases = true;
+        settings.IncludePrereleases = true;
+
+        Assert.Equal(new AppSettings(null, false, IncludePrereleases: true), Assert.Single(_store.Saved));
+        Assert.Equal([nameof(SettingsViewModel.IncludePrereleases)], changed);
+        Assert.True(settings.IncludePrereleases);
+    }
+
+    [Fact]
     public void Setting_the_same_value_saves_nothing()
     {
         var settings = Create(rawDump: false);

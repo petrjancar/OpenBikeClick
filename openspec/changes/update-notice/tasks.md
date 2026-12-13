@@ -13,8 +13,8 @@
 
 ## 2. Settings (design D6)
 
-- [ ] 2.1 Tests first: `JsonSettingsStore` saves and reads both switches, reads an older file and a damaged file with the defaults. Verify they fail, then add the switches to `AppSettings` and the store. Verify they pass.
-- [ ] 2.2 Tests first: `SettingsViewModel.CheckForUpdates` and `IncludePrereleases` are saved at once and raise their change notifications. Verify they fail, then implement. Verify they pass.
+- [x] 2.1 Tests first: `JsonSettingsStore` saves and reads both switches, reads an older file and a damaged file with the defaults. Verify they fail, then add the switches to `AppSettings` and the store. Verify they pass.
+- [x] 2.2 Tests first: `SettingsViewModel.CheckForUpdates` and `IncludePrereleases` are saved at once and raise their change notifications. Verify they fail, then implement. Verify they pass.
 
 ## 3. Check and notice (design D3, D4, D7)
 

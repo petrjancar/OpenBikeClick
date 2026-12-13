@@ -41,6 +41,48 @@ public sealed class JsonSettingsStoreTests : IDisposable
     }
 
     [Fact]
+    public void Update_switches_round_trip()
+    {
+        var store = new JsonSettingsStore(_folder);
+
+        store.Save(new AppSettings(Right, RawDump: false, CheckForUpdates: false, IncludePrereleases: true));
+        var load = new JsonSettingsStore(_folder).Load();
+
+        Assert.Equal(new AppSettings(Right, false, CheckForUpdates: false, IncludePrereleases: true), load.Settings);
+        var text = File.ReadAllText(store.FilePath);
+        Assert.Contains("\"checkForUpdates\": false", text, StringComparison.Ordinal);
+        Assert.Contains("\"includePrereleases\": true", text, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Defaults_check_for_updates_without_pre_releases()
+    {
+        Assert.True(AppSettings.Default.CheckForUpdates);
+        Assert.False(AppSettings.Default.IncludePrereleases);
+    }
+
+    [Fact]
+    public void Older_file_without_update_switches_reads_with_their_defaults()
+    {
+        Write("""{ "controller": { "address": "F4:C4:59:3F:09:94", "model": "ClickV2", "side": "Right", "name": "Zwift Click" }, "rawDump": true }""");
+
+        var load = new JsonSettingsStore(_folder).Load();
+
+        Assert.Equal(new AppSettings(Right, RawDump: true, CheckForUpdates: true, IncludePrereleases: false), load.Settings);
+        Assert.Null(load.Warning);
+    }
+
+    [Fact]
+    public void Update_switches_are_kept_when_the_controller_is_dropped()
+    {
+        Write("""{ "controller": { "address": "nonsense", "model": "ClickV2", "side": "Right" }, "rawDump": true, "checkForUpdates": false, "includePrereleases": true }""");
+
+        var load = new JsonSettingsStore(_folder).Load();
+
+        Assert.Equal(new AppSettings(null, RawDump: true, CheckForUpdates: false, IncludePrereleases: true), load.Settings);
+    }
+
+    [Fact]
     public void Forgotten_controller_is_saved_as_none()
     {
         var store = new JsonSettingsStore(_folder);
