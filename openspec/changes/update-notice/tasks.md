@@ -6,10 +6,10 @@
 
 ## 1. Versions and releases in Core (design D1, D2)
 
-- [ ] 1.1 Tests first: `SemanticVersion` parsing (with and without `v`, build metadata, invalid forms) and ordering (numeric parts, pre-release before release, identifier rules, 0.10.0 after 0.9.0). Verify they fail.
-- [ ] 1.2 Tests first: `ReleaseList.Parse` (valid array, missing or non-string fields, non-https page URL, not an array) and `UpdateCheck.FindNewer` (drafts, pre-release switch, invalid tags, highest wins, final after its beta, running pre-release, up to date). Verify they fail.
-- [ ] 1.3 Implement `SemanticVersion`, `ReleaseInfo`, `AvailableUpdate`, `ReleaseList` and `UpdateCheck`. Verify the tests pass.
-- [ ] 1.4 Tests first, then `IReleaseFeed` and `GitHubReleaseFeed`: one GET to the releases URL with only the User-Agent and Accept headers and no body; a non-success status throws. Verify the tests pass.
+- [x] 1.1 Tests first: `SemanticVersion` parsing (with and without `v`, build metadata, invalid forms) and ordering (numeric parts, pre-release before release, identifier rules, 0.10.0 after 0.9.0). Verify they fail.
+- [x] 1.2 Tests first: `ReleaseList.Parse` (valid array, missing or non-string fields, non-https page URL, not an array) and `UpdateCheck.FindNewer` (drafts, pre-release switch, invalid tags, highest wins, final after its beta, running pre-release, up to date). Verify they fail.
+- [x] 1.3 Implement `SemanticVersion`, `ReleaseInfo`, `AvailableUpdate`, `ReleaseList` and `UpdateCheck`. Verify the tests pass.
+- [x] 1.4 Tests first, then `IReleaseFeed` and `GitHubReleaseFeed`: one GET to the releases URL with only the User-Agent and Accept headers and no body; a non-success status throws. Verify the tests pass.
 
 ## 2. Settings (design D6)
 
