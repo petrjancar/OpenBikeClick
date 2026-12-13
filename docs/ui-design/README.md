@@ -5,7 +5,8 @@
 Since 12 December 2026 the design is kept on a new design canvas, drawn from the app as it was then: the Status, Devices and Settings pages, each in the light and the dark theme. Later UI changes update this canvas first, and the developer approves the new version with the change.
 
 - **Canvas:** [OpenBikeClick UI](https://claude.ai/artifact/MhLZWnygS3jHU4gG5vV36f). The link opens only for the developer.
-- **Approved version:** `1797111597-3db9`, on 2026-12-12, by the developer, with the change `about-link` (it adds the repository link in About).
+- **Approved version:** `1797112651-f7c3`, on 2026-12-13, by the developer, with the change `update-notice` (the update notice at the bottom of the window, the Updates section on Settings, and "Off" to the right of the switches).
+- **Earlier versions:** `1797111597-3db9`, on 2026-12-12, with the change `about-link` (the repository link in About).
 - **Why a new canvas:** the milestone 3 artifact below could not be opened from the development tools any more. It stays the record of the first approval.
 
 ## Approved UI design (milestone 3)

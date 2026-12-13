@@ -12,7 +12,7 @@ OpenBikeClick is a Windows 11 desktop app (C#, .NET 10, WinUI 3) that reads a Zw
 - **Licences.** The project is MIT. Every dependency must be MIT, BSD or Apache-2.0. There are two exceptions, both in the [Deviations](docs/poc-spec.md#deviations) of the spec: the Microsoft platform SDKs the spec requires (the Windows SDK projections and the Windows App SDK with the packages it pulls in), used under their own redistributable terms (D-6), and Inno Setup, used only to build the installer (D-7). BikeControl, swift-click and ajchellew/zwiftplay may be read to understand the protocol, but never copied, translated or closely paraphrased into this repo. Code from MIT sources may be reused with attribution.
 - **Agreed scope.** Build only what an OpenSpec change the developer approved describes. If a task seems to need more, stop and ask.
 - **Core has no UI.** `src/OpenBikeClick.Core` holds BLE, protocol and OBC server code and references no UI framework.
-- **Testable by design.** Hardware and the OS sit behind interfaces with thin adapters (BLE transport, mDNS, TCP listener, power events, settings store). Time comes from `TimeProvider`. Protocol code is pure functions from bytes to values and back. Connection logic is explicit state machines.
+- **Testable by design.** Hardware and the OS sit behind interfaces with thin adapters (BLE transport, mDNS, TCP listener, power events, settings store, GitHub release feed). Time comes from `TimeProvider`. Protocol code is pure functions from bytes to values and back. Connection logic is explicit state machines.
 - **Tests come with the change.** Tests are tasks of the same OpenSpec change, never a follow-up. A bug found by hand gets a regression test before the fix.
 
 ## Repository layout

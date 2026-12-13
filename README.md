@@ -37,7 +37,9 @@ Do not pair the controller in Windows, MyWhoosh, Zwift or Zwift Companion: it ac
 
 ## Update and uninstall
 
-**Update:** close the app and run the installer of the new version. Your settings are kept. The app does not look for new versions itself; watch the [releases](https://github.com/petrjancar/OpenBikeClick/releases).
+**Update:** when a new version is out, the app shows a notice at the bottom of its window; **View release** opens its page. Close the app and run the installer of the new version. Your settings are kept. The app never downloads or installs anything itself.
+
+In **Settings**, **Updates**, you can turn the check off, or include pre-releases: early versions for riders who want to try them, which may be less tested. All versions are on the [releases](https://github.com/petrjancar/OpenBikeClick/releases) page.
 
 **Uninstall:** Windows Settings, Apps, Installed apps, OpenBikeClick. Settings and logs stay in `%LocalAppData%\OpenBikeClick`; delete that folder if you do not want them.
 
@@ -50,7 +52,7 @@ Do not pair the controller in Windows, MyWhoosh, Zwift or Zwift Companion: it ac
 
 ## Privacy
 
-The app talks only to the controller, over Bluetooth, and to MyWhoosh, through your PC's local network. It sends nothing to the internet.
+The app talks to the controller, over Bluetooth, and to MyWhoosh, through your PC's local network. Its only request to the internet is the update check: once at each start, it asks GitHub for the list of OpenBikeClick releases. That request names the app and its version, and nothing about your PC, controller or rides. With **Check for updates when OpenBikeClick starts** off in **Settings**, the app sends nothing to the internet.
 
 ## Problems
 

@@ -52,6 +52,60 @@
                 </StackPanel>
             </Border>
 
+            <TextBlock Margin="0,8,0,0" Style="{StaticResource BodyStrongTextBlockStyle}" Text="Updates" />
+            <Border Style="{StaticResource Card}">
+                <StackPanel Spacing="12">
+                    <Grid ColumnSpacing="16">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Spacing="2">
+                            <TextBlock Text="Check for updates when OpenBikeClick starts" TextWrapping="Wrap" />
+                            <TextBlock
+                                Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                Style="{StaticResource CaptionTextBlockStyle}"
+                                Text="Asks GitHub once at startup and shows a notice when a newer version is out."
+                                TextWrapping="Wrap" />
+                        </StackPanel>
+                        <ToggleSwitch
+                            Grid.Column="1"
+                            MinWidth="0"
+                            AutomationProperties.Name="Check for updates when OpenBikeClick starts"
+                            OffContent="Off"
+                            OnContent="On"
+                            IsOn="{x:Bind ViewModel.CheckForUpdates, Mode=TwoWay}" />
+                    </Grid>
+                    <Grid ColumnSpacing="16">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Spacing="2">
+                            <TextBlock Text="Include pre-releases" />
+                            <TextBlock
+                                Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                Style="{StaticResource CaptionTextBlockStyle}"
+                                Text="Early versions that may be less tested."
+                                TextWrapping="Wrap" />
+                        </StackPanel>
+                        <ToggleSwitch
+                            Grid.Column="1"
+                            MinWidth="0"
+                            AutomationProperties.Name="Include pre-releases"
+                            IsEnabled="{x:Bind ViewModel.CheckForUpdates, Mode=OneWay}"
+                            OffContent="Off"
+                            OnContent="On"
+                            IsOn="{x:Bind ViewModel.IncludePrereleases, Mode=TwoWay}" />
+                    </Grid>
+                    <TextBlock
+                        Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                        Style="{StaticResource CaptionTextBlockStyle}"
+                        Text="Nothing about your PC, controller or rides is sent. A new version is never downloaded or installed by the app."
+                        TextWrapping="Wrap" />
+                </StackPanel>
+            </Border>
+
             <TextBlock Margin="0,8,0,0" Style="{StaticResource BodyStrongTextBlockStyle}" Text="About" />
             <Border Style="{StaticResource Card}">
                 <StackPanel Spacing="2">

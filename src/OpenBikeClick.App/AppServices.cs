@@ -13,6 +13,7 @@ using OpenBikeClick.Core.Obc;
 using OpenBikeClick.Core.Obc.Windows;
 using OpenBikeClick.Core.Runtime;
 using OpenBikeClick.Core.Settings;
+using OpenBikeClick.Core.Updates;
 using OpenBikeClick.Presentation;
 
 namespace OpenBikeClick.App;
@@ -21,6 +22,7 @@ namespace OpenBikeClick.App;
 internal sealed class AppServices : IAsyncDisposable
 {
     private readonly IHost _host;
+    private readonly CancellationTokenSource _stopping = new();
 
     private AppServices(IHost host)
     {
@@ -46,6 +48,12 @@ internal sealed class AppServices : IAsyncDisposable
     public ActivityLog Log => _host.Services.GetRequiredService<ActivityLog>();
 
     public SettingsService SettingsService => _host.Services.GetRequiredService<SettingsService>();
+
+    public UpdateNoticeViewModel UpdateNotice => _host.Services.GetRequiredService<UpdateNoticeViewModel>();
+
+    private UpdateService Updates => _host.Services.GetRequiredService<UpdateService>();
+
+    private ILogger UpdateLogger => _host.Services.GetRequiredService<ILoggerFactory>().CreateLogger("OpenBikeClick.Updates");
 
     public static AppServices Create(DispatcherQueue dispatcher, IAppActions actions)
     {
@@ -89,6 +97,16 @@ internal sealed class AppServices : IAsyncDisposable
         });
         services.AddSingleton<StatusViewModel>();
         services.AddSingleton<DevicesViewModel>();
+        // One request per start to the GitHub Releases API (update-notice design D2, D3); the client uses the system proxy.
+        services.AddSingleton(_ => new HttpClient { Timeout = TimeSpan.FromSeconds(10) });
+        services.AddSingleton<IReleaseFeed>(sp => new GitHubReleaseFeed(sp.GetRequiredService<HttpClient>(), Version));
+        services.AddSingleton<UpdateNoticeViewModel>();
+        services.AddSingleton(sp => new UpdateService(
+            sp.GetRequiredService<SettingsService>(),
+            sp.GetRequiredService<IReleaseFeed>(),
+            sp.GetRequiredService<UpdateNoticeViewModel>(),
+            sp.GetRequiredService<IUiDispatcher>(),
+            sp.GetRequiredService<ILoggerFactory>().CreateLogger("OpenBikeClick.Updates")));
         services.AddSingleton(sp => new SettingsViewModel(
             sp.GetRequiredService<SettingsService>(), sp.GetRequiredService<ActivityLog>(), LogFolder, Version, sp.GetRequiredService<IAppActions>()));
 
@@ -97,16 +115,25 @@ internal sealed class AppServices : IAsyncDisposable
         return app;
     }
 
-    /// <summary>Starts the server and connects the remembered controller.</summary>
+    /// <summary>Starts the update check in the background, the server, and connects the remembered controller.</summary>
     public async Task StartAsync()
     {
         Log.Add(new ActivityEntry(TimeProvider.System.GetUtcNow(), ActivityKind.Info, "OpenBikeClick started", $"Version {Version}"));
         _ = Settings;
+        if (UpdateService.VersionToCompare(Version, Environment.GetCommandLineArgs().Skip(1).ToArray(), UpdateLogger) is { } current)
+        {
+            var updates = Updates;
+            var stopping = _stopping.Token;
+            _ = Task.Run(() => updates.CheckAsync(current, stopping), stopping);
+        }
+
         await Runtime.StartAsync(SettingsService.Current.Controller?.Address, CancellationToken.None).ConfigureAwait(true);
     }
 
     public async ValueTask DisposeAsync()
     {
+        await _stopping.CancelAsync().ConfigureAwait(false);
+        _stopping.Dispose();
         Devices.Dispose();
         await Runtime.DisposeAsync().ConfigureAwait(false);
         Log.Add(new ActivityEntry(TimeProvider.System.GetUtcNow(), ActivityKind.Info, "OpenBikeClick stopped", ""));

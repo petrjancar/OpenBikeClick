@@ -5,8 +5,8 @@ using OpenBikeClick.Core.Logging;
 namespace OpenBikeClick.Presentation;
 
 /// <summary>
-/// The Settings page: the raw BLE dump switch, the log folder, the version and the repository link
-/// (FR-14, winui-app design D8, about-link design D1).
+/// The Settings page: the raw BLE dump switch, the log folder, the update switches, the version and the
+/// repository link (FR-14, winui-app design D8, about-link design D1, update-notice design D6).
 /// </summary>
 public sealed class SettingsViewModel : ObservableObject
 {
@@ -46,6 +46,34 @@ public sealed class SettingsViewModel : ObservableObject
             _settings.Update(s => s with { RawDump = value });
             _log.RawDump = value;
             OnPropertyChanged();
+        }
+    }
+
+    /// <summary>Checking for updates at startup: saved at once, used from the next start.</summary>
+    public bool CheckForUpdates
+    {
+        get => _settings.Current.CheckForUpdates;
+        set
+        {
+            if (value != CheckForUpdates)
+            {
+                _settings.Update(s => s with { CheckForUpdates = value });
+                OnPropertyChanged();
+            }
+        }
+    }
+
+    /// <summary>Including pre-releases in the check: saved at once, used from the next start.</summary>
+    public bool IncludePrereleases
+    {
+        get => _settings.Current.IncludePrereleases;
+        set
+        {
+            if (value != IncludePrereleases)
+            {
+                _settings.Update(s => s with { IncludePrereleases = value });
+                OnPropertyChanged();
+            }
         }
     }
 
