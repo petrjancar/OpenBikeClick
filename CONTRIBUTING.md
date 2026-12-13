@@ -48,7 +48,9 @@ This publishes the self-contained app, collects the licence texts of every packa
 
 ## Releasing
 
-The version of the next release is `<VersionPrefix>` in `src/OpenBikeClick.App/OpenBikeClick.App.csproj`. Pushing the tag `v<version>` on `main` builds, tests and publishes a GitHub Release with the installer. The developer chooses the version and approves each tag. The full steps, and what to do when a release fails, are in [docs/git-workflow.md, Releasing](docs/git-workflow.md#releasing).
+The version of the next release is `<VersionPrefix>` in `src/OpenBikeClick.App/OpenBikeClick.App.csproj`. Pushing the tag `v<version>` on `main` builds, tests and publishes a GitHub Release with the installer. The developer chooses the version and approves each tag. A tag `v<version>-beta.N` publishes a pre-release, which the app announces only to riders who include pre-releases. The full steps, and what to do when a release fails, are in [docs/git-workflow.md, Releasing](docs/git-workflow.md#releasing).
+
+To see the update notice without a newer release, start the app with an older version to compare with: `dotnet run --project src/OpenBikeClick.App -c Release -- --pretend-version 0.3.0`. It makes one real request to GitHub.
 
 ## Dependency updates
 

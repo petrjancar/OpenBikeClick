@@ -33,7 +33,7 @@
 
 ## 6. Docs (design D9)
 
-- [ ] 6.1 Update README (Update, Privacy), CONTRIBUTING and `docs/git-workflow.md` (Releasing: pre-releases), and AGENTS.md (the release feed among the adapters).
+- [x] 6.1 Update README (Update, Privacy), CONTRIBUTING and `docs/git-workflow.md` (Releasing: pre-releases), and AGENTS.md (the release feed among the adapters).
 
 ## 7. Developer check
 

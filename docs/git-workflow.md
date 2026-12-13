@@ -197,3 +197,9 @@ gh release delete v1.2.3 --cleanup-tag
 ```
 
 Never move a tag to another commit after its release was published; release a new version instead.
+
+### Pre-releases
+
+A pre-release lets riders who ask for it try the next version first. Its tag is `vX.Y.Z-beta.N`, where X.Y.Z is the project's version and N counts from 1, for example `v0.5.0-beta.1`. The workflow builds `OpenBikeClick-X.Y.Z-beta.N-setup.exe` and publishes the release marked as a pre-release, so GitHub does not make it the latest release. The app announces it only to riders who turned on **Include pre-releases**; everyone hears of the final `vX.Y.Z` release.
+
+The steps are the same as for a release, with the same approval: tag the tip of `main` and push the tag. The project's version stays as it is, because a pre-release is not the release of X.Y.Z, and `build-test` keeps passing. A later beta, or the release itself, is tagged on a later commit of `main`.
