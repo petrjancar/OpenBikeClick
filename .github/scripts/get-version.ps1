@@ -1,13 +1,15 @@
 <#
 .SYNOPSIS
-    Prints the app's version, X.Y.Z, from OpenBikeClick.App.csproj and checks it.
+    Prints the app's version, X.Y.Z, from OpenBikeClick.App.csproj and checks it; with a pre-release
+    tag, prints X.Y.Z-beta.N.
 
 .DESCRIPTION
     Without -Tag: fails when the tag vX.Y.Z already exists on origin on another commit than
     HEAD, because that version is released and the next one has to be set first. The commit of
-    the release itself passes.
+    the release itself passes. A pre-release tag vX.Y.Z-beta.N does not count as the release.
 
-    With -Tag: fails unless the tag has the form vX.Y.Z and equals the project's version.
+    With -Tag: fails unless the tag has the form vX.Y.Z or vX.Y.Z-beta.N and its X.Y.Z equals the
+    project's version. Prints the tag without the v, which is the version to build.
 
     See docs/git-workflow.md, Releasing. Exit code 1 on failure.
 
@@ -16,6 +18,9 @@
 
 .EXAMPLE
     pwsh .github/scripts/get-version.ps1 -Tag v1.2.3
+
+.EXAMPLE
+    pwsh .github/scripts/get-version.ps1 -Tag v1.2.3-beta.1
 #>
 [CmdletBinding()]
 param(
@@ -42,12 +47,14 @@ if ($version -cnotmatch "^$number\z") {
 }
 
 if ($PSBoundParameters.ContainsKey('Tag')) {
-    if ($Tag -cnotmatch "^v$number\z") {
-        Stop-WithError "The tag '$Tag' is not a release version. Use the form vX.Y.Z, for example v1.2.3."
+    # A release vX.Y.Z, or a pre-release vX.Y.Z-beta.N (update-notice design D8).
+    if ($Tag -cnotmatch "^v(?<core>$number)(?<pre>-beta\.(0|[1-9][0-9]*))?\z") {
+        Stop-WithError "The tag '$Tag' is not a release version. Use the form vX.Y.Z, for example v1.2.3, or vX.Y.Z-beta.N for a pre-release, for example v1.2.3-beta.1."
     }
-    if ($Tag -cne "v$version") {
-        Stop-WithError "The tag '$Tag' differs from the version $version in OpenBikeClick.App.csproj. Tag v$version, or change the version in a pull request first."
+    if ($Matches.core -cne $version) {
+        Stop-WithError "The tag '$Tag' differs from the version $version in OpenBikeClick.App.csproj. Tag v$version or v$version-beta.N, or change the version in a pull request first."
     }
+    $version = $Tag.Substring(1)
 }
 else {
     # An annotated tag is listed twice: the tag object, and with ^{} the commit it points to.

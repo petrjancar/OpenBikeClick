@@ -59,6 +59,11 @@ try {
         Write-Host 'Without a tag'
         Test-Case 'prints the version' @{} 0 '1.2.3'
 
+        Write-Host 'Only a pre-release tagged, on another commit'
+        Invoke-Git tag -a v1.2.3-beta.1 -m v1.2.3-beta.1 $older
+        Invoke-Git push -q origin v1.2.3-beta.1
+        Test-Case 'a pre-release is not the release' @{} 0 '1.2.3'
+
         Write-Host 'Tag on another commit'
         Invoke-Git tag -a v1.2.3 -m v1.2.3 $older
         Invoke-Git push -q origin v1.2.3
@@ -82,6 +87,15 @@ try {
         Test-Case 'v1.2.3 is accepted' @{ Tag = 'v1.2.3' } 0 '1.2.3'
         Test-Case 'v1.2.4 differs from the project' @{ Tag = 'v1.2.4' } 1 '*differs from the version 1.2.3*'
         Test-Case 'v1.2 is malformed' @{ Tag = 'v1.2' } 1 '*not a release version*'
+
+        Write-Host 'Pre-release tags'
+        Test-Case 'v1.2.3-beta.1 is accepted' @{ Tag = 'v1.2.3-beta.1' } 0 '1.2.3-beta.1'
+        Test-Case 'v1.2.3-beta.12 is accepted' @{ Tag = 'v1.2.3-beta.12' } 0 '1.2.3-beta.12'
+        Test-Case 'v1.2.4-beta.1 differs from the project' @{ Tag = 'v1.2.4-beta.1' } 1 '*differs from the version 1.2.3*'
+        Test-Case 'v1.2.3-beta is malformed' @{ Tag = 'v1.2.3-beta' } 1 '*not a release version*vX.Y.Z-beta.N*'
+        Test-Case 'v1.2.3-beta.01 is malformed' @{ Tag = 'v1.2.3-beta.01' } 1 '*not a release version*'
+        Test-Case 'v1.2.3-rc.1 is malformed' @{ Tag = 'v1.2.3-rc.1' } 1 '*not a release version*'
+        Test-Case 'v1.2.3-beta.1+5 is malformed' @{ Tag = 'v1.2.3-beta.1+5' } 1 '*not a release version*'
     }
     finally {
         Pop-Location

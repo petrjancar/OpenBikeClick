@@ -28,8 +28,8 @@
 
 ## 5. Pre-release releases (design D8)
 
-- [ ] 5.1 Tests first: new cases in `test-get-version.ps1`. Verify they fail.
-- [ ] 5.2 Accept `-beta.N` tags in `get-version.ps1` and publish them with `--prerelease` in `release.yml`. Verify `test-get-version.ps1` passes, and check the workflow by reading it: the version reaches the installer build, the installer check and the publish step unchanged.
+- [x] 5.1 Tests first: new cases in `test-get-version.ps1`. Verify they fail.
+- [x] 5.2 Accept `-beta.N` tags in `get-version.ps1` and publish them with `--prerelease` in `release.yml`. Verify `test-get-version.ps1` passes, and check the workflow by reading it: the version reaches the installer build, the installer check and the publish step unchanged.
 
 ## 6. Docs (design D9)
 
