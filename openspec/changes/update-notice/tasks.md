@@ -18,8 +18,8 @@
 
 ## 3. Check and notice (design D3, D4, D7)
 
-- [ ] 3.1 Tests first: `UpdateNoticeViewModel` (message for a release and a pre-release, View release opens the page and keeps the notice, shown once per run, closing). Verify they fail, then implement. Verify they pass.
-- [ ] 3.2 Tests first: `UpdateService` (checks off: the feed is never asked and "skipped" is logged; a newer release is posted to the UI thread; up to date shows nothing; any failure shows nothing and is logged; switches read once at the start of the check; the pretend version is compared). Verify they fail, then implement. Verify they pass.
+- [x] 3.1 Tests first: `UpdateNoticeViewModel` (message for a release and a pre-release, View release opens the page and keeps the notice, shown once per run, closing). Verify they fail, then implement. Verify they pass.
+- [x] 3.2 Tests first: `UpdateService` (checks off: the feed is never asked and "skipped" is logged; a newer release is posted to the UI thread; up to date shows nothing; any failure shows nothing and is logged; switches read once at the start of the check; the pretend version is compared). Verify they fail, then implement. Verify they pass.
 
 ## 4. App (design D2, D5, D6, D7)
 
