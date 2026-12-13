@@ -2,7 +2,7 @@
 
 - [x] 0.1 Update the design canvas: the update notice at the bottom of the Status page (light and dark), the Updates section on Settings, and "Off" to the right of every switch.
 - [x] 0.2 Developer step: check the canvas together with this proposal. Send back "approved", or what to change.
-- [ ] 0.3 Record the approved canvas version in `docs/ui-design/README.md`. Verify the version against the artifact's history.
+- [x] 0.3 Record the approved canvas version in `docs/ui-design/README.md`. Verify the version against the artifact's history.
 
 ## 1. Versions and releases in Core (design D1, D2)
 
