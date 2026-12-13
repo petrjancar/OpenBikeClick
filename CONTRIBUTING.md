@@ -20,7 +20,7 @@ dotnet run --project src/OpenBikeClick.App -c Release
 
 The build treats warnings as errors. Tests run on the Microsoft Testing Platform (set in `global.json`) with xUnit v3. `tests/OpenBikeClick.IntegrationTests` use real loopback sockets but no Bluetooth hardware.
 
-A local build shows the version from `src/OpenBikeClick.App/OpenBikeClick.App.csproj` with `-dev`, for example `0.5.0-dev`.
+A local build shows the version from `src/OpenBikeClick.App/OpenBikeClick.App.csproj` with `-dev`, for example `0.5.1-dev`.
 
 ### Coverage
 
@@ -62,6 +62,8 @@ Before merging one:
 - For the `windows-app-sdk` group, also run the app and look at the Status, Devices and Settings pages: CI builds the UI but does not look at it.
 - If a package shipped in the installer changes its licence, the installer build fails. The update then waits until the licence is checked against the rules in [AGENTS.md](AGENTS.md).
 - When the branch is out of date with `main`, comment `@dependabot rebase` on the pull request instead of using "Update branch", so that the history stays without merge commits and Dependabot keeps maintaining it.
+
+The .NET SDK updates stay within the current major version: Dependabot ignores a new major .NET. Moving to one changes the runtime the installer ships, so it is its own OpenSpec change.
 
 An update reaches riders only with the next release.
 

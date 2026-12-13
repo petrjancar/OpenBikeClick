@@ -35,6 +35,11 @@ updates:
     commit-message:
       prefix: chore
       include: scope
+    # Only updates within the current major version (10.0.x). A new major .NET is its own change.
+    ignore:
+      - dependency-name: "*"
+        update-types:
+          - version-update:semver-major
 
   - package-ecosystem: github-actions
     directory: /
