@@ -63,6 +63,8 @@ Before merging one:
 - If a package shipped in the installer changes its licence, the installer build fails. The update then waits until the licence is checked against the rules in [AGENTS.md](AGENTS.md).
 - When the branch is out of date with `main`, comment `@dependabot rebase` on the pull request instead of using "Update branch", so that the history stays without merge commits and Dependabot keeps maintaining it.
 
+The .NET SDK updates stay within the current major version: Dependabot ignores a new major .NET. Moving to one changes the runtime the installer ships, so it is its own OpenSpec change.
+
 An update reaches riders only with the next release.
 
 ## Screenshots

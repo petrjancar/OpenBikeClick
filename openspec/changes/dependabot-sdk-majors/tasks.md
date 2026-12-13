@@ -4,8 +4,8 @@
 
 ## 2. Dependabot
 
-- [ ] 2.1 Add to the `dotnet-sdk` updater an `ignore` entry with `dependency-name: "*"` and `update-types: ["version-update:semver-major"]`, with a comment saying why. Verify the indentation matches the other entries. No YAML parser is available locally; GitHub's check of the file is task 3.2.
-- [ ] 2.2 Update CONTRIBUTING.md, Dependency updates: the SDK updates stay within the current major version, and a new major .NET is its own OpenSpec change. Commit `ci(deps): ignore major updates of the dotnet sdk`.
+- [x] 2.1 Add to the `dotnet-sdk` updater an `ignore` entry with `dependency-name: "*"` and `update-types: ["version-update:semver-major"]`, with a comment saying why. Verify the indentation matches the other entries. No YAML parser is available locally; GitHub's check of the file is task 3.2.
+- [x] 2.2 Update CONTRIBUTING.md, Dependency updates: the SDK updates stay within the current major version, and a new major .NET is its own OpenSpec change. Commit `ci(deps): ignore major updates of the dotnet sdk`.
 - [ ] 2.3 Comment `@dependabot ignore this major version` on PR 13. Verify that Dependabot closes it.
 
 ## 3. Verify and open the pull request
