@@ -17,7 +17,7 @@
 
 ## 3. Pull request
 
-- [ ] 3.1 Check that every commit builds and passes the tests with `git rebase --exec "dotnet build -c Release && dotnet test -c Release --no-build" origin/main`. Open the pull request `chore(obc-server): map click buttons in the probe`, and verify `build-test`, `commit-messages` and `pr-title` pass.
+- [x] 3.1 Check that every commit builds and passes the tests with `git rebase --exec "dotnet build -c Release && dotnet test -c Release --no-build" origin/main`. Open the pull request `chore(obc-server): map click buttons in the probe`, and verify `build-test`, `commit-messages` and `pr-title` pass.
 
 Outside the tracked tasks:
 
