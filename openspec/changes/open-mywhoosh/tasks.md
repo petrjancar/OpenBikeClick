@@ -6,7 +6,7 @@
 
 - [x] 2.1 Add `IMyWhooshApp` to the Presentation project and use it in `StatusViewModel` (design D1, D2, D3, D5, D6, D7). Write the tests first: the button is enabled when MyWhoosh is installed and not running, also while the firewall hint is shown; it is disabled with its text when MyWhoosh is not installed and while it runs, connected or not; it follows the interface's event when MyWhoosh starts, ends or is installed; two quick clicks open MyWhoosh once; a failure shows the message bar after the errors that are already there, and the next click or a connected client removes it. Verify the new tests fail without the change and pass with it.
 - [x] 2.2 Add the adapter to the App project (D4, D5) with `SetWinEventHook` and `UnhookWinEvent` in `NativeMethods.txt`, register it, check again when the window is activated, and add the button and its text to the MyWhoosh card in `StatusPage.xaml`. Verify that the build has 0 warnings and all tests pass. Verify with UI Automation that the button is there and enabled while MyWhoosh is not running, and that the keyboard reaches it. Verify the not installed state by building once with an unknown package family, without committing it. Commit 2.1 and 2.2 together as `feat(status-ui): open mywhoosh from the status page`.
-- [ ] 2.3 Mention the button in README.md where it describes starting a ride. Commit `docs: mention the open mywhoosh button`.
+- [x] 2.3 Mention the button in README.md where it describes starting a ride. Commit `docs: mention the open mywhoosh button`.
 
 ## 3. Check and pull request
 

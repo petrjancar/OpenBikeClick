@@ -31,7 +31,7 @@ You need Windows 11 (x64) with Bluetooth LE. Nothing else has to be installed, a
 
 1. Open the app and go to **Devices**. Press **Scan**, then press any button on the right-hand Click V2 to wake it.
 2. Press **Connect** next to it. The app remembers it and reconnects by itself from then on.
-3. Open MyWhoosh. On its device pairing screen, press the button that searches for OpenBikeControl devices; when MyWhoosh finds OpenBikeClick and asks whether to connect, answer yes. MyWhoosh asks for this each time it starts. The **Status** page shows when it has connected.
+3. Open MyWhoosh; if you installed it from the Microsoft Store, **Open MyWhoosh** on the **Status** page starts it. On its device pairing screen, press the button that searches for OpenBikeControl devices; when MyWhoosh finds OpenBikeClick and asks whether to connect, answer yes. MyWhoosh asks for this each time it starts. The **Status** page shows when it has connected.
 
 Do not pair the controller in Windows, MyWhoosh, Zwift or Zwift Companion: it accepts one connection at a time.
 
