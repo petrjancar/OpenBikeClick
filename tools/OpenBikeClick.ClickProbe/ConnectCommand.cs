@@ -51,7 +51,8 @@ internal static class ConnectCommand
         var dump = new RawDumpLogger(arguments.Dump, file is null ? [Console.Out] : [Console.Out, file]);
         dump.Comment($"ClickProbe {(serve ? "serve" : "connect")} --handshake {arguments.Handshake.ToString().ToLowerInvariant()}" +
             (arguments.ResetAfterSeconds is { } reset ? $" --reset-after {reset}" : string.Empty) +
-            (arguments.FastLink ? " --fast-link" : string.Empty) + (serve ? $" --port {arguments.Port}" : string.Empty) + $" --minutes {arguments.Minutes}");
+            (arguments.FastLink ? " --fast-link" : string.Empty) + (serve ? $" --port {arguments.Port}" : string.Empty) +
+            string.Concat(arguments.Map.Select(pair => $" --map {pair.Key}={pair.Value:X2}")) + $" --minutes {arguments.Minutes}");
         dump.Comment($"controller: {identity.DisplayName} (device type 0x{identity.DeviceType:X2})");
 
         var options = new ControllerSessionOptions
@@ -64,7 +65,7 @@ internal static class ConnectCommand
 
         await using var session = new ControllerSession(transport, TimeProvider.System, options);
         var monitor = new SessionMonitor(session, dump);
-        await using var server = serve ? await ServeMonitor.StartAsync(session, arguments.Port, dump, token).ConfigureAwait(false) : null;
+        await using var server = serve ? await ServeMonitor.StartAsync(session, arguments.Port, arguments.Map, dump, token).ConfigureAwait(false) : null;
 
         var failures = 0;
         var servicesPrinted = false;

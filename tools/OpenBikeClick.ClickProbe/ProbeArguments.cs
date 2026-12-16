@@ -34,6 +34,9 @@ internal sealed record ProbeArguments
 
     public int Port { get; init; } = ObcServiceInfo.DefaultPreferredPort;
 
+    /// <summary>Click buttons that <c>serve</c> forwards as the given OBC button IDs (<c>--map</c>); a mapped Y or B does not shift.</summary>
+    public IReadOnlyDictionary<ClickV2Buttons, byte> Map { get; init; } = new Dictionary<ClickV2Buttons, byte>();
+
     public static string Usage => """
         ClickProbe - inspect a Zwift Click V2 over Bluetooth LE (no Windows pairing needed)
 
@@ -53,13 +56,16 @@ internal sealed record ProbeArguments
                 --reset-after  write the reset command after N seconds without a button message
                 --fast-link    ask Windows for a faster connection (shorter connection interval)
 
-          ClickProbe serve <address> [--port N] [--fast-link] [--dump] [--minutes N]
+          ClickProbe serve <address> [--port N] [--map BUTTON=ID]... [--fast-link] [--dump] [--minutes N]
               Connect as above and also run the OpenBikeControl server: it listens on --port
               (default 47811, or a free port when that one is taken), advertises itself through
               mDNS and forwards Y (shift up) and B (shift down) to the connected client, such
               as MyWhoosh or ObcTestClient. Every forwarded press and release prints its latency
               or why it was dropped; the summary adds presses sent and dropped and the latency
               p50, p95 and max.
+                --map  forward a button as an OBC button ID, on press and release.
+                       BUTTON is A, B, Y, Z or Plus; ID is two hex digits, for example
+                       --map A=18 --map Z=19 --map Plus=40. Y and B shift unless mapped.
 
           --dump  also print every advertisement, notification, indication, read and write as a
                   raw dump line, and write the lines to captures\<time>-<model>-<side>.log
@@ -136,6 +142,19 @@ internal sealed record ProbeArguments
                     result = result with { Handshake = handshake };
                     break;
 
+                case "--map" when result.Command == ProbeCommand.Serve && value is not null:
+                    if (!TryMap(value, result.Map, out var mapped, out error))
+                    {
+                        return false;
+                    }
+
+                    result = result with { Map = mapped };
+                    break;
+
+                case "--map" when result.Command == ProbeCommand.Serve:
+                    error = "--map needs BUTTON=ID, for example A=18.";
+                    return false;
+
                 case "--port" when result.Command == ProbeCommand.Serve && TryPositive(value, out var port) && port <= 65535:
                     result = result with { Port = port };
                     break;
@@ -151,6 +170,50 @@ internal sealed record ProbeArguments
         }
 
         arguments = result;
+        return true;
+    }
+
+    private static bool TryMap(string text, IReadOnlyDictionary<ClickV2Buttons, byte> map, out IReadOnlyDictionary<ClickV2Buttons, byte> mapped, out string? error)
+    {
+        mapped = map;
+        var parts = text.Split('=');
+        if (parts.Length != 2)
+        {
+            error = $"Invalid value '{text}' for --map: use BUTTON=ID, for example A=18.";
+            return false;
+        }
+
+        ClickV2Buttons? button = parts[0].ToUpperInvariant() switch
+        {
+            "A" => ClickV2Buttons.A,
+            "B" => ClickV2Buttons.B,
+            "Y" => ClickV2Buttons.Y,
+            "Z" => ClickV2Buttons.Z,
+            "PLUS" or "+" => ClickV2Buttons.Plus,
+            _ => null,
+        };
+
+        if (button is null)
+        {
+            error = $"Unknown button '{parts[0]}' for --map: use A, B, Y, Z or Plus.";
+            return false;
+        }
+
+        var id = parts[1].StartsWith("0x", StringComparison.OrdinalIgnoreCase) ? parts[1][2..] : parts[1];
+        if (id.Length != 2 || !byte.TryParse(id, NumberStyles.AllowHexSpecifier, CultureInfo.InvariantCulture, out var value))
+        {
+            error = $"Invalid button ID '{parts[1]}' for --map: use two hex digits, for example 18 or 0x18.";
+            return false;
+        }
+
+        if (map.ContainsKey(button.Value))
+        {
+            error = $"{button.Value} is mapped more than once.";
+            return false;
+        }
+
+        mapped = new Dictionary<ClickV2Buttons, byte>(map) { [button.Value] = value };
+        error = null;
         return true;
     }
 
