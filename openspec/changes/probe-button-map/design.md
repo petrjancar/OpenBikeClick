@@ -68,3 +68,14 @@ Reported by the developer on 16 December 2026, MyWhoosh 6.4.1.0 from the Store.
 - **Not known:** why `0x14` behaved differently in the two runs in the menu opened during a ride, and whether `0x40` reacts to the app-specific values `0x02`-`0x1F`, which the probe does not send.
 
 Of the actions MyWhoosh lists, only steering is useful on the free buttons during a ride.
+
+The developer also tried MyWhoosh's keyboard keys during a ride on the same day:
+
+| Key | Effect |
+|---|---|
+| Left arrow, Right arrow | steer the rider; at a junction, change the chosen direction |
+| A, D | steer the rider; their effect at a junction was not reported |
+| K, I | shift up, shift down |
+| U | hide or show the interface |
+
+No key for the camera was found. So the arrow keys do what `0x18` and `0x19` do, and also choose the direction at a junction.
