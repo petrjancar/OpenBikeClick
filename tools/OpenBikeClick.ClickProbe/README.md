@@ -73,7 +73,7 @@ Options are those of `connect` except `--handshake` and `--reset-after`, plus:
 | Option | Meaning |
 |---|---|
 | `--port N` | Port to listen on, default 47811. When it is taken, the server uses a free port and prints "OBC warning: Port 47811 is in use". |
-| `--map BUTTON=ID` | Also forward a free button as another OBC button ID, on press and on release. BUTTON is `A`, `Z` or `Plus`; ID is two hex digits, with or without `0x`. Repeat it for each button, for example `--map A=18 --map Z=19 --map Plus=40`. Y and B always shift and cannot be mapped. |
+| `--map BUTTON=ID` | Forward a button as the given OBC button ID, on press and on release. BUTTON is `A`, `B`, `Y`, `Z` or `Plus`; ID is two hex digits, with or without `0x`. Repeat it for each button, for example `--map A=18 --map Z=19 --map Plus=40`. Y and B shift unless they are mapped. |
 
 Windows may ask once whether ClickProbe may use the network: allow it for private networks, or the client cannot connect.
 
@@ -87,18 +87,17 @@ What it prints, in addition to the `connect` lines:
 
 With `--dump`, the capture also records every OBC message as a comment line, such as `# obc out 01 02 01`.
 
-With `--map`, the probe prints "Mapped buttons: A -> 0x18, …" after the server line, and each mapped event shows `-> sent 0x18 pressed in …` or why it was dropped. The connect line still reads `A pressed -> no action`, because the app's fixed assignment does not change.
+With `--map`, the probe prints "Mapped buttons: A -> 0x18, …" after the server line, and each mapped event shows `-> sent 0x18 pressed in …` or why it was dropped. The button line above it still names the app's fixed assignment, for example `A pressed -> no action` or `Y pressed -> shift up`; only the `-> sent` line says what MyWhoosh received.
 
 ### Trying OBC actions in MyWhoosh
 
-`--map` lets you find out what MyWhoosh does with the button IDs it lists in its App Info, beyond shifting (change `probe-button-map`). Close OpenBikeClick first: both advertise as "OpenBikeClick", and the Click accepts only one connection. Then run `serve` with each mapping below, start a free ride, and wait for "OBC client connected" and the App Info line. Press each mapped button once, then hold it for 2 s.
+`--map` lets you find out what MyWhoosh does with the button IDs it lists in its App Info, beyond shifting (change `probe-button-map`). Close OpenBikeClick first: both advertise as "OpenBikeClick", and the Click accepts only one connection. Then run `serve` with each mapping below, start a free ride, and wait for "OBC client connected" and the App Info line. Press each mapped button once, then hold it for 2 s. In runs 2 and 3 Y is mapped, so shift with another controller, such as the MyWhoosh phone app.
 
 | Run | Mapping | Where to try it |
 |---|---|---|
 | 1 | `--map A=18 --map Z=19 --map Plus=40` (steer left, steer right, camera view) | on a plain road, at a junction where MyWhoosh shows turn arrows, in a group |
-| 2 | `--map A=14 --map Z=15 --map Plus=16` (select, back, menu) | while riding, in the pause or menu screen, in an end-of-ride or workout dialog |
-| 3 | `--map A=10 --map Z=11 --map Plus=17` (up, down, home) | while riding and in a menu |
-| 4 | `--map A=12 --map Z=13` (left, right) | while riding and in a menu |
+| 2 | `--map Y=10 --map B=11 --map Z=12 --map A=13 --map Plus=14` (up, down, left, right, select) | while riding, in the pause or menu screen |
+| 3 | `--map A=14 --map Z=15 --map Plus=16 --map Y=17` (select, back, menu, home) | while riding, in the pause or menu screen, in an end-of-ride or workout dialog |
 
 For each ID and situation, note what MyWhoosh did, or "nothing".
 

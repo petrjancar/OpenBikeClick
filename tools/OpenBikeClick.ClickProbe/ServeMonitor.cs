@@ -8,15 +8,14 @@ using OpenBikeClick.Core.Obc.Windows;
 namespace OpenBikeClick.ClickProbe;
 
 /// <summary>
-/// <c>serve</c>: runs the OBC server with mDNS and the shift forwarder next to the connect loop, prints server,
+/// <c>serve</c>: runs the OBC server with mDNS and forwards the shift buttons next to the connect loop, prints server,
 /// client and shift events, and ends with presses sent and dropped and the latency percentiles (design D11).
-/// With <c>--map</c> it also forwards the free buttons as other OBC button IDs (change probe-button-map).
+/// With <c>--map</c> a button sends the given OBC button ID instead of its usual action (change probe-button-map).
 /// </summary>
 internal sealed class ServeMonitor : IAsyncDisposable
 {
     private readonly Lock _gate = new();
     private readonly ObcServer _server;
-    private readonly ShiftForwarder _forwarder;
     private readonly ControllerSession _session;
     private readonly IReadOnlyDictionary<ClickV2Buttons, byte> _map;
     private readonly List<TimeSpan> _latencies = [];
@@ -35,8 +34,10 @@ internal sealed class ServeMonitor : IAsyncDisposable
         _server.ButtonSent += OnSent;
         _server.ButtonDropped += OnDropped;
         _server.Traffic += (_, traffic) => dump.Comment($"obc {(traffic.Outgoing ? "out" : "in")} {Hex(traffic.Data)}");
-        _forwarder = new ShiftForwarder(session, _server);
         _session.ButtonChanged += OnButtonChanged;
+        _session.StateChanged += OnStateChanged;
+        _session.BatteryChanged += OnBatteryChanged;
+        UpdateStatus();
     }
 
     public static async Task<ServeMonitor> StartAsync(ControllerSession session, int preferredPort, IReadOnlyDictionary<ClickV2Buttons, byte> map, RawDumpLogger dump, CancellationToken cancellationToken)
@@ -48,6 +49,7 @@ internal sealed class ServeMonitor : IAsyncDisposable
         {
             ProbeOutput.Line($"Mapped buttons: {string.Join(", ", map.Select(pair => $"{pair.Key} -> {Name(pair.Value)}"))}");
         }
+
         return monitor;
     }
 
@@ -82,7 +84,8 @@ internal sealed class ServeMonitor : IAsyncDisposable
     public async ValueTask DisposeAsync()
     {
         _session.ButtonChanged -= OnButtonChanged;
-        _forwarder.Dispose();
+        _session.StateChanged -= OnStateChanged;
+        _session.BatteryChanged -= OnBatteryChanged;
         await _server.DisposeAsync().ConfigureAwait(false);
     }
 
@@ -101,13 +104,22 @@ internal sealed class ServeMonitor : IAsyncDisposable
 
     private static string Value(bool pressed) => pressed ? "pressed" : "released";
 
+    /// <summary>Like <see cref="ShiftForwarder"/>, except that a mapped button sends its mapped ID only.</summary>
     private void OnButtonChanged(object? sender, ControllerButtonEvent buttonEvent)
     {
-        if (_map.TryGetValue(buttonEvent.Event.Button, out var button))
+        byte? button = _map.TryGetValue(buttonEvent.Event.Button, out var mapped) ? mapped : ShiftForwarder.ButtonFor(buttonEvent.Action);
+        if (button is { } id)
         {
-            _server.SendButton(button, buttonEvent.Event.Kind == ButtonEventKind.Press, buttonEvent.ReceivedTimestamp);
+            _server.SendButton(id, buttonEvent.Event.Kind == ButtonEventKind.Press, buttonEvent.ReceivedTimestamp);
         }
     }
+
+    private void OnStateChanged(object? sender, ControllerSessionState state) => UpdateStatus();
+
+    private void OnBatteryChanged(object? sender, int percent) => UpdateStatus();
+
+    private void UpdateStatus() =>
+        _server.SetControllerStatus(_session.BatteryPercent, _session.State is ControllerSessionState.Ready or ControllerSessionState.HandshakeFailed);
 
     private void OnSent(object? sender, ObcButtonSent sent)
     {

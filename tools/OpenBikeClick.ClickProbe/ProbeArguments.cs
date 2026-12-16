@@ -34,7 +34,7 @@ internal sealed record ProbeArguments
 
     public int Port { get; init; } = ObcServiceInfo.DefaultPreferredPort;
 
-    /// <summary>Free Click buttons that <c>serve</c> forwards as other OBC button IDs (<c>--map</c>).</summary>
+    /// <summary>Click buttons that <c>serve</c> forwards as the given OBC button IDs (<c>--map</c>); a mapped Y or B does not shift.</summary>
     public IReadOnlyDictionary<ClickV2Buttons, byte> Map { get; init; } = new Dictionary<ClickV2Buttons, byte>();
 
     public static string Usage => """
@@ -63,9 +63,9 @@ internal sealed record ProbeArguments
               as MyWhoosh or ObcTestClient. Every forwarded press and release prints its latency
               or why it was dropped; the summary adds presses sent and dropped and the latency
               p50, p95 and max.
-                --map  also forward a free button as an OBC button ID, on press and release.
-                       BUTTON is A, Z or Plus; ID is two hex digits, for example
-                       --map A=18 --map Z=19 --map Plus=40. Y and B always shift.
+                --map  forward a button as an OBC button ID, on press and release.
+                       BUTTON is A, B, Y, Z or Plus; ID is two hex digits, for example
+                       --map A=18 --map Z=19 --map Plus=40. Y and B shift unless mapped.
 
           --dump  also print every advertisement, notification, indication, read and write as a
                   raw dump line, and write the lines to captures\<time>-<model>-<side>.log
@@ -186,21 +186,16 @@ internal sealed record ProbeArguments
         ClickV2Buttons? button = parts[0].ToUpperInvariant() switch
         {
             "A" => ClickV2Buttons.A,
+            "B" => ClickV2Buttons.B,
+            "Y" => ClickV2Buttons.Y,
             "Z" => ClickV2Buttons.Z,
             "PLUS" or "+" => ClickV2Buttons.Plus,
-            "Y" or "B" => ClickV2Buttons.None,
             _ => null,
         };
 
         if (button is null)
         {
-            error = $"Unknown button '{parts[0]}' for --map: use A, Z or Plus.";
-            return false;
-        }
-
-        if (button == ClickV2Buttons.None)
-        {
-            error = $"{parts[0].ToUpperInvariant()} shifts and cannot be mapped: use A, Z or Plus.";
+            error = $"Unknown button '{parts[0]}' for --map: use A, B, Y, Z or Plus.";
             return false;
         }
 

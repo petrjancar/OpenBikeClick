@@ -23,13 +23,17 @@ The test happens while MyWhoosh is full screen and has the keyboard focus, so ke
 
 Alternative: a new console tool that sends an ID on a key press. Rejected because of the focus problem. A global keyboard hook or a timed send would work around it, but either adds more code than the mapping.
 
-### D2. Only A, Z and + can be mapped
+### D2. Every button of the right unit can be mapped
 
-Y and B keep shifting, so the developer can ride normally during the test. IDs are given as two hex digits, the way MyWhoosh's App Info is logged. Mapping the same Click button twice, mapping Y or B, an unknown button name, or an ID that is not two hex digits is an argument error, which exits with 1 and prints the usage.
+The first version mapped only A, Z and +, so that Y and B kept shifting. The developer asked on 16 December 2026 to use Y and B too, and shifts from the MyWhoosh phone app during the test. Five buttons cover the 11 IDs in three runs instead of four, and let one run hold all four directions and Select. A mapped Y or B sends only its mapped ID, never a shift as well. An unmapped Y or B shifts as before.
 
-### D3. Forwarding like `ShiftForwarder`, inside the probe
+IDs are given as two hex digits, the way MyWhoosh's App Info is logged. Mapping the same Click button twice, an unknown button name, or an ID that is not two hex digits is an argument error, which exits with 1.
 
-The probe subscribes to the session's button events. For a mapped button it calls `ObcServer.SendButton(id, pressed, receivedTimestamp)` on both press and release. The code stays in the tool, because the app's assignment is decided only after the findings. If the next change needs a mapped forwarder in Core, it will move there with its unit tests.
+### D3. Forwarding inside the probe, in place of `ShiftForwarder`
+
+`ShiftForwarder` always sends the shifts, so it cannot run next to a mapped Y or B. The probe therefore forwards the button events itself: the mapped ID when there is one, otherwise `ShiftForwarder.ButtonFor`. It also passes on the battery and the readiness, as `ShiftForwarder` does. The code stays in the tool, because the app's assignment is decided only after the findings. If the next change needs a mapped forwarder in Core, it will move there with its unit tests.
+
+Alternative: give `ShiftForwarder` a map. Rejected for the spike because it changes the app's code.
 
 ### D4. Findings live in this design
 
@@ -38,6 +42,7 @@ The developer sends back what MyWhoosh did for each ID and situation. Before arc
 ## Risks / Trade-offs
 
 - [The tool code has no unit tests: the tools have no test project, as in the earlier tool changes] -> The argument rules are checked by running the probe with valid and invalid `--map` values (task 1.2). Forwarding goes through `ObcServer`, which is already tested, and is checked by the developer run.
+- [`serve` no longer runs the app's `ShiftForwarder`, so it no longer exercises that class] -> The app itself does, and the class has its own tests.
 - [The app and the probe both advertise "OpenBikeClick", and the Click accepts only one connection] -> The test plan says to close OpenBikeClick first.
 - [MyWhoosh's effect may depend on context, such as junctions, menus or the end of a workout] -> The test plan lists the situations to try for each ID.
 - [A held steer or navigation button might repeat in MyWhoosh] -> The test plan asks for a short press and a 2 s hold for `0x18` and `0x19`.
