@@ -79,3 +79,5 @@ The developer also tried MyWhoosh's keyboard keys during a ride on the same day:
 | U | hide or show the interface |
 
 No key for the camera was found. So the arrow keys do what `0x18` and `0x19` do, and also choose the direction at a junction.
+
+**Decision (developer, 16 December 2026):** the app sends actions to MyWhoosh only through OpenBikeControl, never as simulated key presses. The junction choice, the camera and other actions wait until MyWhoosh supports them over OpenBikeControl.
