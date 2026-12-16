@@ -95,7 +95,7 @@ With `--map`, the probe prints "Mapped buttons: A -> 0x18, …" after the server
 
 | Run | Mapping | Where to try it |
 |---|---|---|
-| 1 | `--map A=18 --map Z=19 --map Plus=40` (steer left, steer right, camera view) | on a plain road, at a junction where MyWhoosh shows turn arrows, in a group |
+| 1 | `--map Z=18 --map A=19 --map Plus=40` (steer left, steer right, camera view) | on a plain road, at a junction where MyWhoosh shows turn arrows, in a group |
 | 2 | `--map Y=10 --map B=11 --map Z=12 --map A=13 --map Plus=14` (up, down, left, right, select) | while riding, in the pause or menu screen |
 | 3 | `--map A=14 --map Z=15 --map Plus=16 --map Y=17` (select, back, menu, home) | while riding, in the pause or menu screen, in an end-of-ride or workout dialog |
 
