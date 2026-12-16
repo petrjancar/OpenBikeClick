@@ -1,6 +1,6 @@
 ## 1. Design
 
-- [ ] 1.1 Update the design canvas with the button in every state of the MyWhoosh card, and with the waiting, the not installed and the running state of the Status page, light and dark. Get the developer's approval and record the approved version in `docs/ui-design/README.md`. Commit `docs(status-ui): record the approved open mywhoosh design`.
+- [x] 1.1 Update the design canvas with the button in every state of the MyWhoosh card, and with the waiting, the not installed and the running state of the Status page, light and dark. Get the developer's approval and record the approved version in `docs/ui-design/README.md`. Commit `docs(status-ui): record the approved open mywhoosh design`.
 
 ## 2. Button
 
