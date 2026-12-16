@@ -95,6 +95,7 @@ internal sealed class AppServices : IAsyncDisposable
 
             return new SettingsService(sp.GetRequiredService<ISettingsStore>(), load.Settings, log, time);
         });
+        services.AddSingleton<IMyWhooshApp>(sp => new MyWhooshApp(sp.GetRequiredService<ILoggerFactory>().CreateLogger("OpenBikeClick.MyWhoosh")));
         services.AddSingleton<StatusViewModel>();
         services.AddSingleton<DevicesViewModel>();
         // One request per start to the GitHub Releases API (update-notice design D2, D3); the client uses the system proxy.

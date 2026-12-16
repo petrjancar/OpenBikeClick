@@ -21,31 +21,43 @@ public sealed class StatusViewModel : ObservableObject
     public const string AsleepLine = "Press any button on it to wake it.";
     public const string OpenMyWhooshLine = "On MyWhoosh's pairing screen, search for OpenBikeControl devices and accept OpenBikeClick.";
     public const string ConnectFailedMessage = ControllerSession.ConnectFailedMessage;
+    public const string MyWhooshRunningHint = "MyWhoosh is running.";
+    public const string MyWhooshNotInstalledHint = "MyWhoosh is not installed.";
+    public const string OpenMyWhooshFailedTitle = "Could not open MyWhoosh";
+    public const string OpenMyWhooshFailedMessage = "Start it from the Start menu.";
     public const string FirewallTitle = "MyWhoosh has not connected yet.";
     public const string FirewallMessage = "If MyWhoosh's search for OpenBikeControl devices doesn't find OpenBikeClick, check that Windows Firewall allows OpenBikeClick on private networks.";
 
     private readonly IBridgeRuntime _runtime;
     private readonly IAppActions _actions;
+    private readonly IMyWhooshApp _myWhooshApp;
     private readonly TimeProvider _time;
     private StatusCard _controller;
     private StatusCard _myWhoosh;
+    private MyWhooshState _myWhooshState;
+    private bool _openMyWhooshFailed;
     private IReadOnlyList<MessageBarModel> _messages = [];
 
-    public StatusViewModel(IBridgeRuntime runtime, ActivityList log, IUiDispatcher dispatcher, IAppActions actions, TimeProvider time)
+    public StatusViewModel(IBridgeRuntime runtime, ActivityList log, IUiDispatcher dispatcher, IAppActions actions, IMyWhooshApp myWhooshApp, TimeProvider time)
     {
         ArgumentNullException.ThrowIfNull(runtime);
         ArgumentNullException.ThrowIfNull(log);
         ArgumentNullException.ThrowIfNull(dispatcher);
         ArgumentNullException.ThrowIfNull(actions);
+        ArgumentNullException.ThrowIfNull(myWhooshApp);
         ArgumentNullException.ThrowIfNull(time);
         _runtime = runtime;
         _actions = actions;
+        _myWhooshApp = myWhooshApp;
         _time = time;
         Log = log;
         ChooseControllerCommand = new RelayCommand(actions.ShowDevices);
+        OpenMyWhooshCommand = new AsyncRelayCommand(OpenMyWhooshAsync, () => _myWhooshState == MyWhooshState.NotRunning);
         MessageActionCommand = new RelayCommand<MessageBarModel>(RunMessageAction);
         _controller = ControllerCardFor();
         _myWhoosh = MyWhooshCardFor();
+        myWhooshApp.StateChanged += (_, _) => dispatcher.Post(Refresh);
+        _myWhooshState = myWhooshApp.State;
         _messages = MessagesFor();
         runtime.Event += (_, _) => dispatcher.Post(Refresh);
     }
@@ -81,12 +93,35 @@ public sealed class StatusViewModel : ObservableObject
 
     public IRelayCommand ChooseControllerCommand { get; }
 
+    /// <summary>Why "Open MyWhoosh" is disabled, shown next to it; empty while it is enabled.</summary>
+    public string OpenMyWhooshHint => _myWhooshState switch
+    {
+        MyWhooshState.Running => MyWhooshRunningHint,
+        MyWhooshState.NotInstalled => MyWhooshNotInstalledHint,
+        _ => "",
+    };
+
+    /// <summary>Starts MyWhoosh. Disabled while it runs, is not installed, or is being started.</summary>
+    public IAsyncRelayCommand OpenMyWhooshCommand { get; }
+
     /// <summary>Runs a message bar's action: open Bluetooth settings or try again.</summary>
     public IRelayCommand<MessageBarModel> MessageActionCommand { get; }
 
-    /// <summary>Reads the runtime again; called on the UI thread for every runtime event.</summary>
+    /// <summary>Reads the runtime and MyWhoosh's state again; called on the UI thread for every event of either.</summary>
     public void Refresh()
     {
+        if (_myWhooshApp.State is var state && state != _myWhooshState)
+        {
+            _myWhooshState = state;
+            OnPropertyChanged(nameof(OpenMyWhooshHint));
+            OpenMyWhooshCommand.NotifyCanExecuteChanged();
+        }
+
+        if (_runtime.IsClientConnected || _myWhooshState == MyWhooshState.Running)
+        {
+            _openMyWhooshFailed = false;
+        }
+
         Controller = ControllerCardFor();
         MyWhoosh = MyWhooshCardFor();
         Messages = MessagesFor();
@@ -94,6 +129,14 @@ public sealed class StatusViewModel : ObservableObject
 
     private static string Port(ListenResult? listen) =>
         listen is { } l ? string.Create(CultureInfo.InvariantCulture, $"Advertised as OpenBikeClick · port {l.Port}") : "Not advertised";
+
+    private async Task OpenMyWhooshAsync()
+    {
+        _openMyWhooshFailed = false;
+        Messages = MessagesFor();
+        _openMyWhooshFailed = !await _myWhooshApp.OpenAsync().ConfigureAwait(true);
+        Refresh();
+    }
 
     private void RunMessageAction(MessageBarModel? message)
     {
@@ -160,6 +203,11 @@ public sealed class StatusViewModel : ObservableObject
         if (_runtime.LinkState == ControllerLinkState.ConnectFailed)
         {
             messages.Add(new(MessageSeverity.Error, "", ConnectFailedMessage, MessageAction.TryAgain));
+        }
+
+        if (_openMyWhooshFailed)
+        {
+            messages.Add(new(MessageSeverity.Error, OpenMyWhooshFailedTitle, OpenMyWhooshFailedMessage));
         }
 
         if (_runtime.LinkState == ControllerLinkState.HandshakeFailed)

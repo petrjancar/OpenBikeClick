@@ -1,7 +1,7 @@
 ## ADDED Requirements
 
 ### Requirement: Open MyWhoosh button
-The MyWhoosh card SHALL show an "Open MyWhoosh" button in every state. The button SHALL start MyWhoosh. It SHALL be enabled only when MyWhoosh from the Microsoft Store is installed for the current user and MyWhoosh is not running; otherwise it SHALL be disabled with the reason written next to it. When MyWhoosh cannot be opened, the Status page SHALL show a message bar until the next click or until a client connects.
+The MyWhoosh card SHALL show an "Open MyWhoosh" button in every state. The button SHALL start MyWhoosh. It SHALL be enabled only when MyWhoosh from the Microsoft Store is installed for the current user and MyWhoosh is not running; otherwise it SHALL be disabled with the reason written next to it. When MyWhoosh cannot be opened, the Status page SHALL show a message bar until the next click, or until MyWhoosh runs or connects.
 
 #### Scenario: MyWhoosh not running
 - **WHEN** MyWhoosh is installed and not running, and the rider clicks "Open MyWhoosh"

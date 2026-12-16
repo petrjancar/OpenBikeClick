@@ -1,2 +1,6 @@
 SetForegroundWindow
 GetDpiForWindow
+SetWinEventHook
+UnhookWinEvent
+EVENT_SYSTEM_FOREGROUND
+WINEVENT_OUTOFCONTEXT

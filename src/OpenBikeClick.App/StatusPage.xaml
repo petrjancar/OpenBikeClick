@@ -110,6 +110,17 @@
                     </StackPanel>
                     <TextBlock Text="{x:Bind ViewModel.MyWhoosh.Line1, Mode=OneWay}" TextWrapping="Wrap" />
                     <TextBlock Foreground="{ThemeResource TextFillColorSecondaryBrush}" Text="{x:Bind ViewModel.MyWhoosh.Line2, Mode=OneWay}" TextWrapping="Wrap" />
+                    <!--  Always there (open-mywhoosh design D1 to D3): when it is disabled, the text next to it says why.  -->
+                    <StackPanel Orientation="Horizontal" Spacing="12">
+                        <Button
+                            AutomationProperties.HelpText="{x:Bind ViewModel.OpenMyWhooshHint, Mode=OneWay}"
+                            Command="{x:Bind ViewModel.OpenMyWhooshCommand}"
+                            Content="Open MyWhoosh" />
+                        <TextBlock
+                            VerticalAlignment="Center"
+                            Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                            Text="{x:Bind ViewModel.OpenMyWhooshHint, Mode=OneWay}" />
+                    </StackPanel>
                 </StackPanel>
             </Border>
         </Grid>

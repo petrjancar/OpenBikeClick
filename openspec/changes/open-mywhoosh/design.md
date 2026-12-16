@@ -36,7 +36,7 @@ WinUI shows no tooltip on a disabled button, and the keyboard cannot reach one. 
 
 The adapter asks `PackageManager.FindPackagesForUser("", family)` for the package, takes the app list entry whose ID ends in `!MYWHOOSH`, and calls `LaunchAsync` on it. The ID must be matched, because the package has a second entry. The lookup needs no administrator rights: it was tried on the developer's PC, and an unknown family returns an empty list.
 
-The lookup runs when the app starts and each time its window is activated. A rider who installs MyWhoosh and comes back sees the button enabled, and nothing has to poll.
+The lookup runs when the app starts and each time its window is activated. A rider who installs MyWhoosh and comes back sees the button enabled, and nothing has to poll. The return is one of the foreground events of D5, so it needs no code of its own.
 
 Alternative: start `explorer.exe shell:AppsFolder\<app ID>`. Rejected because it reports no failure.
 
@@ -49,7 +49,7 @@ MyWhoosh runs when there is a process named `MyWhoosh`. Both the launcher and th
 
 While MyWhoosh runs, the app only waits for its end and ignores the foreground events, so it does no work for this during a ride. The lookup runs off the UI thread.
 
-To keep a double click from starting MyWhoosh twice, the command is disabled while a start is in progress, and the adapter looks for the process once more before it starts anything.
+To keep a double click from starting MyWhoosh twice, the command is disabled while a start is in progress, and the adapter looks for the process once more before it starts anything. After the start it waits up to 5 seconds for the process to appear, so that the button does not become enabled in between.
 
 Alternatives:
 
@@ -63,7 +63,7 @@ Alternatives:
 
 ### D7. A failure is a message bar
 
-"Could not open MyWhoosh" with "Start it from the Start menu." is an error bar like the others on the page. It goes away on the next click or when a client connects.
+"Could not open MyWhoosh" with "Start it from the Start menu." is an error bar like the others on the page. It goes away on the next click, or when MyWhoosh runs or connects, because its cause is then gone.
 
 ## Risks / Trade-offs
 

@@ -16,6 +16,7 @@ public sealed class StatusViewModelTests
     private readonly FakeRuntime _runtime = new();
     private readonly QueuedDispatcher _dispatcher = new();
     private readonly RecordingActions _actions = new();
+    private readonly FakeMyWhooshApp _myWhooshApp = new();
     private readonly FakeTimeProvider _time = new();
     private readonly ActivityList _log = new();
     private readonly StatusViewModel _status;
@@ -23,7 +24,7 @@ public sealed class StatusViewModelTests
     public StatusViewModelTests()
     {
         _time.SetLocalTimeZone(TimeZoneInfo.CreateCustomTimeZone("CET-ish", TimeSpan.FromHours(1), "CET-ish", "CET-ish"));
-        _status = new StatusViewModel(_runtime, _log, _dispatcher, _actions, _time);
+        _status = new StatusViewModel(_runtime, _log, _dispatcher, _actions, _myWhooshApp, _time);
     }
 
     [Fact]
@@ -275,6 +276,142 @@ public sealed class StatusViewModelTests
         Assert.Empty(_status.Messages);
     }
 
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void Open_mywhoosh_is_enabled_while_it_is_not_running(bool firewallHint)
+    {
+        _runtime.FirewallHintShown = firewallHint;
+        Refresh();
+
+        Assert.True(_status.OpenMyWhooshCommand.CanExecute(null));
+        Assert.Equal("", _status.OpenMyWhooshHint);
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void Open_mywhoosh_is_disabled_while_it_runs_connected_or_not(bool connected)
+    {
+        _runtime.IsClientConnected = connected;
+        Become(MyWhooshState.Running);
+
+        Assert.False(_status.OpenMyWhooshCommand.CanExecute(null));
+        Assert.Equal("MyWhoosh is running.", _status.OpenMyWhooshHint);
+    }
+
+    [Fact]
+    public void Open_mywhoosh_is_disabled_when_it_is_not_installed()
+    {
+        Become(MyWhooshState.NotInstalled);
+
+        Assert.False(_status.OpenMyWhooshCommand.CanExecute(null));
+        Assert.Equal("MyWhoosh is not installed.", _status.OpenMyWhooshHint);
+    }
+
+    [Theory]
+    [InlineData(MyWhooshState.Running)]
+    [InlineData(MyWhooshState.NotInstalled)]
+    public void Open_mywhoosh_is_enabled_again_after_it_closes_or_is_installed(MyWhooshState before)
+    {
+        Become(before);
+        Become(MyWhooshState.NotRunning);
+
+        Assert.True(_status.OpenMyWhooshCommand.CanExecute(null));
+        Assert.Equal("", _status.OpenMyWhooshHint);
+    }
+
+    [Fact]
+    public void Mywhoosh_state_changes_reach_the_button_on_the_ui_thread()
+    {
+        var hints = new List<string>();
+        var canExecute = new List<bool>();
+        _status.PropertyChanged += (_, e) =>
+        {
+            if (e.PropertyName == nameof(StatusViewModel.OpenMyWhooshHint))
+            {
+                hints.Add(_status.OpenMyWhooshHint);
+            }
+        };
+        _status.OpenMyWhooshCommand.CanExecuteChanged += (_, _) => canExecute.Add(_status.OpenMyWhooshCommand.CanExecute(null));
+
+        _myWhooshApp.Become(MyWhooshState.Running);
+        Assert.Empty(hints);
+        Assert.Empty(canExecute);
+
+        _dispatcher.RunAll();
+        Assert.Equal(["MyWhoosh is running."], hints);
+        Assert.Equal([false], canExecute);
+    }
+
+    [Fact]
+    public async Task Two_quick_clicks_open_mywhoosh_once()
+    {
+        _myWhooshApp.Gate = new TaskCompletionSource<bool>();
+
+        var first = _status.OpenMyWhooshCommand.ExecuteAsync(null);
+        Assert.False(_status.OpenMyWhooshCommand.CanExecute(null));
+        if (_status.OpenMyWhooshCommand.CanExecute(null))
+        {
+            _status.OpenMyWhooshCommand.Execute(null);
+        }
+
+        _myWhooshApp.Gate.SetResult(true);
+        await first;
+
+        Assert.Equal(1, _myWhooshApp.Opened);
+        Assert.Empty(_status.Messages);
+    }
+
+    [Fact]
+    public async Task Failed_open_shows_a_message_after_the_other_errors()
+    {
+        _myWhooshApp.CanStart = false;
+        _runtime.Listen = new(47812, 47811, PreferredPortInUse: true);
+        Set(ControllerLinkState.ConnectFailed);
+
+        await _status.OpenMyWhooshCommand.ExecuteAsync(null);
+
+        Assert.Equal(3, _status.Messages.Count);
+        Assert.Equal(new MessageBarModel(MessageSeverity.Error, "Could not open MyWhoosh", "Start it from the Start menu."), _status.Messages[1]);
+        Assert.Equal(MessageSeverity.Warning, _status.Messages[2].Severity);
+        Assert.True(_status.OpenMyWhooshCommand.CanExecute(null));
+    }
+
+    [Fact]
+    public async Task Next_click_removes_the_failed_open_message()
+    {
+        _myWhooshApp.CanStart = false;
+        await _status.OpenMyWhooshCommand.ExecuteAsync(null);
+        Assert.Single(_status.Messages);
+
+        _myWhooshApp.Gate = new TaskCompletionSource<bool>();
+        var second = _status.OpenMyWhooshCommand.ExecuteAsync(null);
+        Assert.Empty(_status.Messages);
+
+        _myWhooshApp.Gate.SetResult(true);
+        await second;
+        Assert.Empty(_status.Messages);
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task Failed_open_message_disappears_for_good_once_mywhoosh_connects_or_runs(bool connects)
+    {
+        _myWhooshApp.CanStart = false;
+        await _status.OpenMyWhooshCommand.ExecuteAsync(null);
+        Assert.Single(_status.Messages);
+
+        _runtime.IsClientConnected = connects;
+        Become(connects ? MyWhooshState.NotRunning : MyWhooshState.Running);
+        Assert.Empty(_status.Messages);
+
+        _runtime.IsClientConnected = false;
+        Become(MyWhooshState.NotRunning);
+        Assert.Empty(_status.Messages);
+    }
+
     [Fact]
     public void Stopped_server_is_not_advertised()
     {
@@ -321,6 +458,12 @@ public sealed class StatusViewModelTests
         _runtime.LinkState = state;
         _runtime.BatteryPercent = battery;
         Refresh();
+    }
+
+    private void Become(MyWhooshState state)
+    {
+        _myWhooshApp.Become(state);
+        _dispatcher.RunAll();
     }
 
     private void Refresh()
