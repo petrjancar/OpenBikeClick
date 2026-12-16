@@ -46,3 +46,25 @@ The developer sends back what MyWhoosh did for each ID and situation. Before arc
 - [The app and the probe both advertise "OpenBikeClick", and the Click accepts only one connection] -> The test plan says to close OpenBikeClick first.
 - [MyWhoosh's effect may depend on context, such as junctions, menus or the end of a workout] -> The test plan lists the situations to try for each ID.
 - [A held steer or navigation button might repeat in MyWhoosh] -> The test plan asks for a short press and a 2 s hold for `0x18` and `0x19`.
+
+## Findings
+
+Reported by the developer on 16 December 2026, MyWhoosh 6.4.1.0 from the Store.
+
+| ID | Main menu before a ride | While riding | Junction that asks for a direction | Menu opened during a ride |
+|---|---|---|---|---|
+| `0x10`-`0x13` Up, Down, Left, Right | move between the tiles, but nothing shows which tile is selected | nothing | nothing | nothing seen |
+| `0x14` Select | activates the selected tile | nothing | nothing | run 3: activates an item; run 2: nothing seen |
+| `0x15` Back | nothing seen | nothing | not reported | nothing |
+| `0x16` Menu | nothing seen | nothing | not reported | nothing |
+| `0x17` Home | nothing seen | nothing | not reported | nothing |
+| `0x18` Steer Left, `0x19` Steer Right | nothing | steer the rider, with repeated presses and while held | steer the rider, but do not change the chosen direction | not reported |
+| `0x40` Camera View | nothing | nothing | not reported | not reported |
+
+- **The IDs were sent.** The probe output shows `0x15`-`0x19` and `0x40` sent on press and on release, each in under 0.5 ms. MyWhoosh shows no reaction to `0x15`, `0x16`, `0x17` and `0x40`, although its App Info lists them.
+- **Steering follows the hold.** The log has holds of 2.3 s and 3.0 s as one press and one release each, so the app needs no repeats.
+- **Z is the left button and A the right one.** Run 1 mapped A to Steer Left and Z to Steer Right, so the sides felt swapped. The natural assignment is Z = `0x18` and A = `0x19`.
+- **The junction choice is not reachable with the listed IDs.** MyWhoosh shows the directions as tiles with the chosen one highlighted. The keyboard's left and right arrows and a mouse click change it, but `0x12`, `0x13`, `0x18` and `0x19` do not.
+- **Not known:** why `0x14` behaved differently in the two runs in the menu opened during a ride, and whether `0x40` reacts to the app-specific values `0x02`-`0x1F`, which the probe does not send.
+
+Of the actions MyWhoosh lists, only steering is useful on the free buttons during a ride.

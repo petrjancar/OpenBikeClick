@@ -7,13 +7,13 @@
 
 ## 2. Developer test in MyWhoosh
 
-- [ ] 2.1 Developer step. Close OpenBikeClick. Run `dotnet run --project tools/OpenBikeClick.ClickProbe -c Release -- serve <right-unit address> --fast-link` with each mapping below, and start a free ride in MyWhoosh. Wait for "OBC client connected" and the App Info line. Press each mapped button once, then hold it for 2 s, and note what MyWhoosh does:
+- [x] 2.1 Developer step. Close OpenBikeClick. Run `dotnet run --project tools/OpenBikeClick.ClickProbe -c Release -- serve <right-unit address> --fast-link` with each mapping below, and start a free ride in MyWhoosh. Wait for "OBC client connected" and the App Info line. Press each mapped button once, then hold it for 2 s, and note what MyWhoosh does:
   1. `--map A=18 --map Z=19 --map Plus=40`: on a plain road, at a junction where MyWhoosh shows turn arrows, and in a group if there is one.
   2. `--map Y=10 --map B=11 --map Z=12 --map A=13 --map Plus=14`: while riding, and in the pause or menu screen.
   3. `--map A=14 --map Z=15 --map Plus=16 --map Y=17`: while riding, in the pause or menu screen, and in an end-of-ride or workout dialog.
 
   Send back, for each ID and situation, what happened (or "nothing"), the MyWhoosh version from the Store, and the probe's summary.
-- [ ] 2.2 Add the "Findings" section to `design.md` from the developer's results (D4). Commit `docs(openspec): record mywhoosh button findings`.
+- [x] 2.2 Add the "Findings" section to `design.md` from the developer's results (D4). Commit `docs(openspec): record mywhoosh button findings`.
 
 ## 3. Pull request
 
