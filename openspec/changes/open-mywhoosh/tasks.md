@@ -10,7 +10,7 @@
 
 ## 3. Check and pull request
 
-- [ ] 3.1 Developer step. Start the built app and compare the Status page with the canvas in the light and the dark theme. Then click "Open MyWhoosh":
+- [x] 3.1 Developer step. Start the built app and compare the Status page with the canvas in the light and the dark theme. Then click "Open MyWhoosh":
   1. with MyWhoosh closed: it starts, and the button becomes disabled with "MyWhoosh is running.";
   2. twice quickly, with MyWhoosh closed: only one MyWhoosh starts;
   3. connect MyWhoosh: the button stays disabled with the same text;
