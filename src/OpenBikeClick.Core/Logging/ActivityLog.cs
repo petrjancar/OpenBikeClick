@@ -21,7 +21,7 @@ public sealed partial class ActivityLog(ILogger logger)
     public const string DroppedNoClient = "Dropped: MyWhoosh not connected";
 
     private readonly Lock _gate = new();
-    private readonly Dictionary<(byte Button, bool Pressed), Queue<string>> _pendingShifts = [];
+    private readonly Dictionary<(byte Button, bool Pressed), Queue<string>> _pendingButtons = [];
     private volatile bool _rawDump;
     private ControllerLinkState? _linkState;
     private ObcAppInfo? _appInfo;
@@ -65,14 +65,14 @@ public sealed partial class ActivityLog(ILogger logger)
 
     private static string Address(ulong? address) => address is { } a ? BluetoothAddress.Format(a) : "";
 
-    private static string ShiftName(ShiftAction action) => action switch
+    private static string ActionName(ButtonAction action) => action switch
     {
-        ShiftAction.ShiftUp => "shift up",
-        ShiftAction.ShiftDown => "shift down",
+        ButtonAction.ShiftUp => "shift up",
+        ButtonAction.ShiftDown => "shift down",
         _ => "",
     };
 
-    private static string ObcShiftName(byte button, bool pressed) =>
+    private static string ObcButtonName(byte button, bool pressed) =>
         $"{(button == ObcButtons.ShiftUp ? "Shift up" : button == ObcButtons.ShiftDown ? "Shift down" : $"Button {button:X2}")} {(pressed ? "pressed" : "released")}";
 
     private static string Buttons(IReadOnlyList<byte> buttons) =>
@@ -161,17 +161,17 @@ public sealed partial class ActivityLog(ILogger logger)
 
             case ButtonChangedEvent button:
                 var kind = button.Button.Event.Kind == ButtonEventKind.Press ? "pressed" : "released";
-                if (ShiftForwarder.ButtonFor(button.Button.Action) is { } obcButton)
+                if (ButtonForwarder.ButtonFor(button.Button.Action) is { } obcButton)
                 {
                     lock (_gate)
                     {
                         var key = (obcButton, button.Button.Event.Kind == ButtonEventKind.Press);
-                        if (!_pendingShifts.TryGetValue(key, out var queue))
+                        if (!_pendingButtons.TryGetValue(key, out var queue))
                         {
-                            _pendingShifts[key] = queue = new Queue<string>();
+                            _pendingButtons[key] = queue = new Queue<string>();
                         }
 
-                        queue.Enqueue($"{button.Button.Event.Button} {kind} → {ShiftName(button.Button.Action)}");
+                        queue.Enqueue($"{button.Button.Event.Button} {kind} → {ActionName(button.Button.Action)}");
                     }
                 }
                 else
@@ -181,12 +181,12 @@ public sealed partial class ActivityLog(ILogger logger)
 
                 break;
 
-            case ShiftSentEvent sent:
-                yield return new(e.At, ActivityKind.Shift, ShiftRow(sent.Sent.Button, sent.Sent.Pressed), "Sent", FormatLatency(sent.Sent.Latency));
+            case ButtonSentEvent sent:
+                yield return new(e.At, ActivityKind.Sent, ButtonRow(sent.Sent.Button, sent.Sent.Pressed), "Sent", FormatLatency(sent.Sent.Latency));
                 break;
 
-            case ShiftDroppedEvent dropped:
-                yield return new(e.At, ActivityKind.Dropped, ShiftRow(dropped.Dropped.Button, dropped.Dropped.Pressed), DropReason(dropped.Dropped.Reason), ActivityEntry.NoLatency);
+            case ButtonDroppedEvent dropped:
+                yield return new(e.At, ActivityKind.Dropped, ButtonRow(dropped.Dropped.Button, dropped.Dropped.Pressed), DropReason(dropped.Dropped.Reason), ActivityEntry.NoLatency);
                 break;
 
             case ServerStartedEvent started:
@@ -264,17 +264,17 @@ public sealed partial class ActivityLog(ILogger logger)
     }
 
     /// <summary>The event text of a shift row: the controller button when known, otherwise the OBC button.</summary>
-    private string ShiftRow(byte button, bool pressed)
+    private string ButtonRow(byte button, bool pressed)
     {
         lock (_gate)
         {
-            if (_pendingShifts.TryGetValue((button, pressed), out var queue) && queue.TryDequeue(out var name))
+            if (_pendingButtons.TryGetValue((button, pressed), out var queue) && queue.TryDequeue(out var name))
             {
                 return name;
             }
         }
 
-        return ObcShiftName(button, pressed);
+        return ObcButtonName(button, pressed);
     }
 
     private void Write(ActivityEntry entry)

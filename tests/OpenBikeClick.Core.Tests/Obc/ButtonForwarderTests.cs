@@ -6,7 +6,7 @@ using OpenBikeClick.Core.Tests.TestSupport;
 
 namespace OpenBikeClick.Core.Tests.Obc;
 
-public sealed class ShiftForwarderTests : IAsyncDisposable
+public sealed class ButtonForwarderTests : IAsyncDisposable
 {
     private readonly FakeTimeProvider _time = new(new DateTimeOffset(2026, 12, 11, 8, 0, 0, TimeSpan.Zero));
     private readonly FakeTransport _transport = new();
@@ -14,15 +14,15 @@ public sealed class ShiftForwarderTests : IAsyncDisposable
     private readonly EventRecorder<ObcButtonSent> _sent = new();
     private readonly ControllerSession _session;
     private readonly ObcServer _server;
-    private readonly ShiftForwarder _forwarder;
+    private readonly ButtonForwarder _forwarder;
 
-    public ShiftForwarderTests()
+    public ButtonForwarderTests()
     {
         _transport.AdvertiseOnScan.Add(FakeTransport.RightClick);
         _session = new ControllerSession(_transport, _time);
         _server = new ObcServer(_listener, new RecordingAdvertiser(), new ObcServerOptions { DeviceId = "a1b2c3d4e5f6" }, _time);
         _server.ButtonSent += _sent.Handler;
-        _forwarder = new ShiftForwarder(_session, _server);
+        _forwarder = new ButtonForwarder(_session, _server);
     }
 
     public async ValueTask DisposeAsync()
@@ -33,12 +33,12 @@ public sealed class ShiftForwarderTests : IAsyncDisposable
     }
 
     [Theory]
-    [InlineData(ShiftAction.ShiftUp, ObcButtons.ShiftUp)]
-    [InlineData(ShiftAction.ShiftDown, ObcButtons.ShiftDown)]
-    public void Shift_actions_map_to_obc_buttons(ShiftAction action, byte button) => Assert.Equal(button, ShiftForwarder.ButtonFor(action));
+    [InlineData(ButtonAction.ShiftUp, ObcButtons.ShiftUp)]
+    [InlineData(ButtonAction.ShiftDown, ObcButtons.ShiftDown)]
+    public void Shift_actions_map_to_obc_buttons(ButtonAction action, byte button) => Assert.Equal(button, ButtonForwarder.ButtonFor(action));
 
     [Fact]
-    public void No_action_maps_to_no_button() => Assert.Null(ShiftForwarder.ButtonFor(ShiftAction.None));
+    public void No_action_maps_to_no_button() => Assert.Null(ButtonForwarder.ButtonFor(ButtonAction.None));
 
     [Fact]
     public async Task Ready_controller_is_reported_with_its_battery()

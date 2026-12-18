@@ -341,7 +341,7 @@ public sealed class ControllerSupervisorTests : IAsyncDisposable
         second.Notify(AllReleased);
 
         Assert.Equal(
-            [(ButtonEventKind.Press, ShiftAction.ShiftDown), (ButtonEventKind.Release, ShiftAction.ShiftDown)],
+            [(ButtonEventKind.Press, ButtonAction.ShiftDown), (ButtonEventKind.Release, ButtonAction.ShiftDown)],
             presses.Select(p => (p.Event.Kind, p.Action)));
     }
 

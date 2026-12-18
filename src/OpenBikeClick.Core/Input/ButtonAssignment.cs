@@ -2,7 +2,7 @@ using OpenBikeClick.Core.Click;
 
 namespace OpenBikeClick.Core.Input;
 
-public enum ShiftAction
+public enum ButtonAction
 {
     None,
     ShiftUp,
@@ -12,10 +12,10 @@ public enum ShiftAction
 /// <summary>The fixed button assignment of the right-hand Click V2 (docs/poc-spec.md).</summary>
 public static class ButtonAssignment
 {
-    public static ShiftAction ActionFor(ClickV2Buttons button) => button switch
+    public static ButtonAction ActionFor(ClickV2Buttons button) => button switch
     {
-        ClickV2Buttons.Y => ShiftAction.ShiftUp,
-        ClickV2Buttons.B => ShiftAction.ShiftDown,
-        _ => ShiftAction.None,
+        ClickV2Buttons.Y => ButtonAction.ShiftUp,
+        ClickV2Buttons.B => ButtonAction.ShiftDown,
+        _ => ButtonAction.None,
     };
 }

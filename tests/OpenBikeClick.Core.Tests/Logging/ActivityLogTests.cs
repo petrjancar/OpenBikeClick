@@ -28,15 +28,15 @@ public sealed class ActivityLogTests
     [Fact]
     public void Shift_sent_row_names_the_controller_button_and_the_latency()
     {
-        _log.Handle(Button(ClickV2Buttons.Y, ButtonEventKind.Press, ShiftAction.ShiftUp));
-        _log.Handle(new ShiftSentEvent(At, new ObcButtonSent(ObcButtons.ShiftUp, true, TimeSpan.FromMicroseconds(1150))));
-        _log.Handle(Button(ClickV2Buttons.Y, ButtonEventKind.Release, ShiftAction.ShiftUp));
-        _log.Handle(new ShiftSentEvent(At, new ObcButtonSent(ObcButtons.ShiftUp, false, TimeSpan.FromMicroseconds(480))));
+        _log.Handle(Button(ClickV2Buttons.Y, ButtonEventKind.Press, ButtonAction.ShiftUp));
+        _log.Handle(new ButtonSentEvent(At, new ObcButtonSent(ObcButtons.ShiftUp, true, TimeSpan.FromMicroseconds(1150))));
+        _log.Handle(Button(ClickV2Buttons.Y, ButtonEventKind.Release, ButtonAction.ShiftUp));
+        _log.Handle(new ButtonSentEvent(At, new ObcButtonSent(ObcButtons.ShiftUp, false, TimeSpan.FromMicroseconds(480))));
 
         Assert.Equal(
             [
-                new ActivityEntry(At, ActivityKind.Shift, "Y pressed → shift up", "Sent", "1.2 ms"),
-                new ActivityEntry(At, ActivityKind.Shift, "Y released → shift up", "Sent", "0.5 ms"),
+                new ActivityEntry(At, ActivityKind.Sent, "Y pressed → shift up", "Sent", "1.2 ms"),
+                new ActivityEntry(At, ActivityKind.Sent, "Y released → shift up", "Sent", "0.5 ms"),
             ],
             _entries);
         Assert.Equal((LogLevel.Information, "Y pressed → shift up | Sent | 1.2 ms"), _logger.Entries[0]);
@@ -45,8 +45,8 @@ public sealed class ActivityLogTests
     [Fact]
     public void Dropped_press_reads_mywhoosh_not_connected()
     {
-        _log.Handle(Button(ClickV2Buttons.B, ButtonEventKind.Press, ShiftAction.ShiftDown));
-        _log.Handle(new ShiftDroppedEvent(At, new ObcButtonDropped(ObcButtons.ShiftDown, true, "no client connected")));
+        _log.Handle(Button(ClickV2Buttons.B, ButtonEventKind.Press, ButtonAction.ShiftDown));
+        _log.Handle(new ButtonDroppedEvent(At, new ObcButtonDropped(ObcButtons.ShiftDown, true, "no client connected")));
 
         Assert.Equal(new ActivityEntry(At, ActivityKind.Dropped, "B pressed → shift down", "Dropped: MyWhoosh not connected", "–"), Assert.Single(_entries));
         Assert.Equal(LogLevel.Warning, _logger.Entries[0].Level);
@@ -55,7 +55,7 @@ public sealed class ActivityLogTests
     [Fact]
     public void Other_drop_reasons_are_given_as_they_are()
     {
-        _log.Handle(new ShiftDroppedEvent(At, new ObcButtonDropped(ObcButtons.ShiftDown, false, "write to the client failed")));
+        _log.Handle(new ButtonDroppedEvent(At, new ObcButtonDropped(ObcButtons.ShiftDown, false, "write to the client failed")));
 
         Assert.Equal(new ActivityEntry(At, ActivityKind.Dropped, "Shift down released", "Dropped: write to the client failed", "–"), Assert.Single(_entries));
     }
@@ -63,10 +63,10 @@ public sealed class ActivityLogTests
     [Fact]
     public void Shift_rows_are_matched_in_order()
     {
-        _log.Handle(Button(ClickV2Buttons.B, ButtonEventKind.Press, ShiftAction.ShiftDown));
-        _log.Handle(Button(ClickV2Buttons.Y, ButtonEventKind.Press, ShiftAction.ShiftUp));
-        _log.Handle(new ShiftSentEvent(At, new ObcButtonSent(ObcButtons.ShiftUp, true, TimeSpan.FromMilliseconds(1))));
-        _log.Handle(new ShiftSentEvent(At, new ObcButtonSent(ObcButtons.ShiftDown, true, TimeSpan.FromMilliseconds(2))));
+        _log.Handle(Button(ClickV2Buttons.B, ButtonEventKind.Press, ButtonAction.ShiftDown));
+        _log.Handle(Button(ClickV2Buttons.Y, ButtonEventKind.Press, ButtonAction.ShiftUp));
+        _log.Handle(new ButtonSentEvent(At, new ObcButtonSent(ObcButtons.ShiftUp, true, TimeSpan.FromMilliseconds(1))));
+        _log.Handle(new ButtonSentEvent(At, new ObcButtonSent(ObcButtons.ShiftDown, true, TimeSpan.FromMilliseconds(2))));
 
         Assert.Equal(["Y pressed → shift up", "B pressed → shift down"], _entries.Select(e => e.Event));
     }
@@ -74,8 +74,8 @@ public sealed class ActivityLogTests
     [Fact]
     public void Button_without_an_action_reads_no_action()
     {
-        _log.Handle(Button(ClickV2Buttons.A, ButtonEventKind.Press, ShiftAction.None));
-        _log.Handle(Button(ClickV2Buttons.A, ButtonEventKind.Release, ShiftAction.None));
+        _log.Handle(Button(ClickV2Buttons.A, ButtonEventKind.Press, ButtonAction.None));
+        _log.Handle(Button(ClickV2Buttons.A, ButtonEventKind.Release, ButtonAction.None));
 
         Assert.Equal(
             [
@@ -310,6 +310,6 @@ public sealed class ActivityLogTests
         Assert.Contains(_entries, e => e.Event == "Advertising started");
     }
 
-    private static ButtonChangedEvent Button(ClickV2Buttons button, ButtonEventKind kind, ShiftAction action) =>
+    private static ButtonChangedEvent Button(ClickV2Buttons button, ButtonEventKind kind, ButtonAction action) =>
         new(At, new ControllerButtonEvent(new ButtonEvent(button, kind, At), action, 0));
 }

@@ -11,7 +11,7 @@ public sealed class BridgeRuntimeOptions
 
 /// <summary>
 /// The one object the app starts and stops (winui-app design D5): the controller supervisor, the OBC server
-/// with its <see cref="ShiftForwarder"/>, the firewall hint and sleep and resume. The server runs whether
+/// with its <see cref="ButtonForwarder"/>, the firewall hint and sleep and resume. The server runs whether
 /// or not the controller is connected, so MyWhoosh may connect in any order.
 /// </summary>
 public sealed class BridgeRuntime : IBridgeRuntime, IAsyncDisposable
@@ -28,7 +28,7 @@ public sealed class BridgeRuntime : IBridgeRuntime, IAsyncDisposable
     private ObcServer? _server;
     private ListenResult? _listen;
     private DateTimeOffset? _serverStartedAt;
-    private ShiftForwarder? _forwarder;
+    private ButtonForwarder? _forwarder;
     private ITimer? _hintTimer;
     private bool _clientSeen;
     private bool _hintShown;
@@ -295,7 +295,7 @@ public sealed class BridgeRuntime : IBridgeRuntime, IAsyncDisposable
 
         lock (_gate)
         {
-            _forwarder = new ShiftForwarder(_supervisor.Session, server);
+            _forwarder = new ButtonForwarder(_supervisor.Session, server);
             if (!_clientSeen)
             {
                 _hintTimer = _time.CreateTimer(_ => OnHintTimer(server), null, _options.FirewallHintDelay, Timeout.InfiniteTimeSpan);
@@ -386,9 +386,9 @@ public sealed class BridgeRuntime : IBridgeRuntime, IAsyncDisposable
 
     private void OnAppInfo(object? sender, ObcAppInfo appInfo) => Raise(new AppInfoEvent(Now, appInfo));
 
-    private void OnButtonSent(object? sender, ObcButtonSent sent) => Raise(new ShiftSentEvent(Now, sent));
+    private void OnButtonSent(object? sender, ObcButtonSent sent) => Raise(new ButtonSentEvent(Now, sent));
 
-    private void OnButtonDropped(object? sender, ObcButtonDropped dropped) => Raise(new ShiftDroppedEvent(Now, dropped));
+    private void OnButtonDropped(object? sender, ObcButtonDropped dropped) => Raise(new ButtonDroppedEvent(Now, dropped));
 
     private void OnObcTraffic(object? sender, ObcTraffic traffic) => Raise(new ObcTrafficEvent(traffic.At, traffic));
 

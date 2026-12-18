@@ -34,12 +34,12 @@ public class CaptureReplayTests
     }
 
     [Theory]
-    [InlineData(ClickV2Buttons.Y, ShiftAction.ShiftUp)]
-    [InlineData(ClickV2Buttons.B, ShiftAction.ShiftDown)]
-    [InlineData(ClickV2Buttons.A, ShiftAction.None)]
-    [InlineData(ClickV2Buttons.Z, ShiftAction.None)]
-    [InlineData(ClickV2Buttons.Plus, ShiftAction.None)]
-    public void Each_right_unit_button_maps_to_its_action(ClickV2Buttons button, ShiftAction action)
+    [InlineData(ClickV2Buttons.Y, ButtonAction.ShiftUp)]
+    [InlineData(ClickV2Buttons.B, ButtonAction.ShiftDown)]
+    [InlineData(ClickV2Buttons.A, ButtonAction.None)]
+    [InlineData(ClickV2Buttons.Z, ButtonAction.None)]
+    [InlineData(ClickV2Buttons.Plus, ButtonAction.None)]
+    public void Each_right_unit_button_maps_to_its_action(ClickV2Buttons button, ButtonAction action)
     {
         Assert.Contains(button, Capture.Load(RightButtons).Presses());
         Assert.Equal(action, ButtonAssignment.ActionFor(button));
@@ -93,7 +93,7 @@ public class CaptureReplayTests
         var presses = Capture.Load(LeftButtons).Presses();
 
         Assert.Equal([ClickV2Buttons.Up, ClickV2Buttons.Down, ClickV2Buttons.Right, ClickV2Buttons.Left, ClickV2Buttons.Minus], presses);
-        Assert.All(presses, button => Assert.Equal(ShiftAction.None, ButtonAssignment.ActionFor(button)));
+        Assert.All(presses, button => Assert.Equal(ButtonAction.None, ButtonAssignment.ActionFor(button)));
     }
 
     [Theory]

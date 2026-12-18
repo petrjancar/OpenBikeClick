@@ -19,7 +19,7 @@ internal sealed class LoopbackRig : IAsyncDisposable
 
     private readonly FakeTransport _transport = new();
     private readonly List<RigClient> _clients = [];
-    private ShiftForwarder? _forwarder;
+    private ButtonForwarder? _forwarder;
 
     private LoopbackRig()
     {
@@ -68,7 +68,7 @@ internal sealed class LoopbackRig : IAsyncDisposable
         Server.ButtonDropped += Dropped.Handler;
         Server.ClientConnected += ClientConnected.Handler;
         Server.AppInfoReceived += AppInfos.Handler;
-        _forwarder = new ShiftForwarder(Session, Server);
+        _forwarder = new ButtonForwarder(Session, Server);
         Listening = await Server.StartAsync(TestContext.Current.CancellationToken);
     }
 

@@ -74,7 +74,7 @@ public sealed class BridgeRuntimeTests : IAsyncDisposable
         connection.Notify(BPressed);
 
         Assert.Equal(ObcMessages.ButtonState(ObcButtons.ShiftDown, pressed: true), await NextButtonAsync(client));
-        await Eventually.TrueAsync(() => _events.OfType<ShiftSentEvent>().Any(), "the shift is reported as sent");
+        await Eventually.TrueAsync(() => _events.OfType<ButtonSentEvent>().Any(), "the shift is reported as sent");
         Assert.Contains(_events, e => e is ButtonChangedEvent);
     }
 

@@ -443,7 +443,7 @@ public sealed class StatusViewModelTests
 
         log.Add(new ActivityEntry(at, ActivityKind.Dropped, "B pressed → shift down", "Dropped: MyWhoosh not connected", "–"));
         log.Add(new ActivityEntry(at, ActivityKind.Debug, "OBC out", "01 01 01"));
-        log.Add(new ActivityEntry(at, ActivityKind.Shift, "Y pressed → shift up", "Sent", "1.2 ms"));
+        log.Add(new ActivityEntry(at, ActivityKind.Sent, "Y pressed → shift up", "Sent", "1.2 ms"));
         Assert.Empty(_status.Log);
         _dispatcher.RunAll();
 

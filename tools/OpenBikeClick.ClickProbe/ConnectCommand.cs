@@ -240,10 +240,10 @@ internal static class ConnectCommand
             }
         }
 
-        private static string Action(ShiftAction action) => action switch
+        private static string Action(ButtonAction action) => action switch
         {
-            ShiftAction.ShiftUp => "shift up",
-            ShiftAction.ShiftDown => "shift down",
+            ButtonAction.ShiftUp => "shift up",
+            ButtonAction.ShiftDown => "shift down",
             _ => "no action",
         };
 

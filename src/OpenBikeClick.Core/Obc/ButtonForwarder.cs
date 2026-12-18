@@ -4,15 +4,15 @@ using OpenBikeClick.Core.Input;
 namespace OpenBikeClick.Core.Obc;
 
 /// <summary>
-/// Connects a controller session to the OBC server: shift buttons become OBC button messages, and the
+/// Connects a controller session to the OBC server: assigned buttons become OBC button messages, and the
 /// session's readiness and battery become Device Status (FR-3, FR-18, design D9).
 /// </summary>
-public sealed class ShiftForwarder : IDisposable
+public sealed class ButtonForwarder : IDisposable
 {
     private readonly ControllerSession _session;
     private readonly ObcServer _server;
 
-    public ShiftForwarder(ControllerSession session, ObcServer server)
+    public ButtonForwarder(ControllerSession session, ObcServer server)
     {
         ArgumentNullException.ThrowIfNull(session);
         ArgumentNullException.ThrowIfNull(server);
@@ -24,11 +24,11 @@ public sealed class ShiftForwarder : IDisposable
         UpdateStatus();
     }
 
-    /// <summary>The OBC button for a shift action, or <c>null</c> when the action sends nothing.</summary>
-    public static byte? ButtonFor(ShiftAction action) => action switch
+    /// <summary>The OBC button for a button action, or <c>null</c> when the action sends nothing.</summary>
+    public static byte? ButtonFor(ButtonAction action) => action switch
     {
-        ShiftAction.ShiftUp => ObcButtons.ShiftUp,
-        ShiftAction.ShiftDown => ObcButtons.ShiftDown,
+        ButtonAction.ShiftUp => ObcButtons.ShiftUp,
+        ButtonAction.ShiftDown => ObcButtons.ShiftDown,
         _ => null,
     };
 
