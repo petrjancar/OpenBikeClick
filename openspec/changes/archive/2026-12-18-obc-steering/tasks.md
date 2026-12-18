@@ -20,7 +20,7 @@
   5. check the log: "Z pressed → steer left" and the others with "Sent" and a latency.
 
   Send back "ok", or what differs.
-- [ ] 3.2 Check that every commit builds and passes the tests with `git rebase --exec "dotnet build -c Release && dotnet test -c Release --no-build" origin/main`, and that the coverage gate passes. Open the pull request `feat(button-input): steer with z and a`, and verify `build-test`, `commit-messages` and `pr-title` pass.
+- [x] 3.2 Check that every commit builds and passes the tests with `git rebase --exec "dotnet build -c Release && dotnet test -c Release --no-build" origin/main`, and that the coverage gate passes. Open the pull request `feat(button-input): steer with z and a`, and verify `build-test`, `commit-messages` and `pr-title` pass.
 
 Outside the tracked tasks:
 

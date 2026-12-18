@@ -24,7 +24,7 @@ Each press of an assigned button SHALL be sent as an OBC button-state message wi
 - **THEN** the client receives no button-state message (test scenario 2)
 
 ### Requirement: App Info handling
-The server SHALL read the App Info message (`0x04`) from the client and keep the client's app ID, version and supported buttons for that connection only. When the client lists supported buttons and shift up (`0x01`) or shift down (`0x02`) is missing, the server SHALL warn "MyWhoosh did not report shift support" (FR-17). When the client lists supported buttons and steer left (`0x18`) or steer right (`0x19`) is missing, the server SHALL warn "MyWhoosh did not report steering support", and the log SHALL record "App Info without steering buttons" with the reported button IDs. Without App Info, or with a button count of 0, all buttons count as supported. A missing button is still sent.
+The server SHALL read the App Info message (`0x04`) and keep the client's app ID, version and supported buttons for that connection only. If the list leaves out shift up (`0x01`) or shift down (`0x02`), it SHALL warn "MyWhoosh did not report shift support" (FR-17); if it leaves out steer left (`0x18`) or steer right (`0x19`), it SHALL warn "MyWhoosh did not report steering support". Without App Info, or with an empty list, all buttons count as supported. A missing button is still sent.
 
 #### Scenario: App supports shifting
 - **WHEN** the client sends App Info listing buttons `0x01` and `0x02`

@@ -54,12 +54,16 @@ Every change of button state SHALL produce its events, without debouncing away l
 - **THEN** the system emits a press event for Y and a press event for B
 
 ### Requirement: Fixed button assignment
-For the right-hand Click V2, Y SHALL map to shift up and B SHALL map to shift down. A, Z and + SHALL map to no action (button assignment table in docs/poc-spec.md).
+For the right-hand Click V2, Y SHALL map to shift up, B to shift down, Z to steer left and A to steer right. + SHALL map to no action.
 
 #### Scenario: Shift buttons
 - **WHEN** Y is pressed, and later B is pressed
 - **THEN** the first press maps to shift up and the second to shift down (test scenario 1)
 
+#### Scenario: Steering buttons
+- **WHEN** Z is pressed, and later A is pressed
+- **THEN** the first press maps to steer left and the second to steer right
+
 #### Scenario: Other buttons
-- **WHEN** A, Z or + is pressed on the right-hand Click V2
-- **THEN** the press maps to no action and no shift is produced (test scenario 2)
+- **WHEN** + is pressed on the right-hand Click V2
+- **THEN** the press maps to no action and nothing is sent (test scenario 2)
