@@ -19,7 +19,7 @@
 
   Send back "ok", or what differs.
 - [x] 3.2 Developer step, with the controller and MyWhoosh connected: take the README screenshots again in both themes with `docs/images/make-screenshots.ps1` (CONTRIBUTING.md, Screenshots). Commit `docs: update the readme screenshots`.
-- [ ] 3.3 Check that every commit builds and passes the tests with `git rebase --exec "dotnet build -c Release && dotnet test -c Release --no-build" origin/main`, and that the coverage gate passes. Open the pull request `feat(status-ui): open mywhoosh from the status page`, and verify `build-test`, `commit-messages` and `pr-title` pass.
+- [x] 3.3 Check that every commit builds and passes the tests with `git rebase --exec "dotnet build -c Release && dotnet test -c Release --no-build" origin/main`, and that the coverage gate passes. Open the pull request `feat(status-ui): open mywhoosh from the status page`, and verify `build-test`, `commit-messages` and `pr-title` pass.
 
 Outside the tracked tasks:
 
