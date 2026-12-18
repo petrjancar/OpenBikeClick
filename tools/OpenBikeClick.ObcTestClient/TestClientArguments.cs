@@ -17,7 +17,7 @@ internal sealed record TestClientArguments
     public string AppVersion { get; init; } = "1.0";
 
     /// <summary>The buttons listed in App Info; empty means all.</summary>
-    public IReadOnlyList<byte> Buttons { get; init; } = [ObcButtons.ShiftUp, ObcButtons.ShiftDown];
+    public IReadOnlyList<byte> Buttons { get; init; } = [ObcButtons.ShiftUp, ObcButtons.ShiftDown, ObcButtons.SteerLeft, ObcButtons.SteerRight];
 
     public int Minutes { get; init; } = 10;
 
@@ -26,7 +26,7 @@ internal sealed record TestClientArguments
 
         Usage:
           ObcTestClient [--host H [--port P]] [--app-id X] [--app-version V]
-                        [--buttons all|01,02,...] [--minutes N]
+                        [--buttons all|01,02,18,19,...] [--minutes N]
 
           Without --host it looks for OpenBikeClick through mDNS for 5 s and connects to the
           first one it finds. It sends App Info, prints every message with a timestamp, and
@@ -37,7 +37,7 @@ internal sealed record TestClientArguments
             --port         server port (default 47811)
             --app-id       App Info app id (default obc-test-client)
             --app-version  App Info version (default 1.0)
-            --buttons      App Info button list: hex ids such as 01,02 (default), or all
+            --buttons      App Info button list: hex ids such as 01,02,18,19 (default), or all
 
           ObcTestClient --help
         """;

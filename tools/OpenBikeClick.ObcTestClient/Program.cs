@@ -90,6 +90,8 @@ static string ButtonName(byte button) => button switch
 {
     ObcButtons.ShiftUp => "shift up",
     ObcButtons.ShiftDown => "shift down",
+    ObcButtons.SteerLeft => "steer left",
+    ObcButtons.SteerRight => "steer right",
     _ => $"button {button:X2}",
 };
 

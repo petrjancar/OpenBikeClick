@@ -97,6 +97,8 @@ internal sealed class ServeMonitor : IAsyncDisposable
     {
         ObcButtons.ShiftUp => "shift up",
         ObcButtons.ShiftDown => "shift down",
+        ObcButtons.SteerLeft => "steer left",
+        ObcButtons.SteerRight => "steer right",
         _ => $"0x{button:X2}",
     };
 

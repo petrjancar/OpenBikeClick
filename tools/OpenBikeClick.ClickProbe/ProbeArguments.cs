@@ -59,13 +59,13 @@ internal sealed record ProbeArguments
           ClickProbe serve <address> [--port N] [--map BUTTON=ID]... [--fast-link] [--dump] [--minutes N]
               Connect as above and also run the OpenBikeControl server: it listens on --port
               (default 47811, or a free port when that one is taken), advertises itself through
-              mDNS and forwards Y (shift up) and B (shift down) to the connected client, such
-              as MyWhoosh or ObcTestClient. Every forwarded press and release prints its latency
+              mDNS and forwards Y (shift up), B (shift down), Z (steer left) and A (steer right)
+              to the connected client, such as MyWhoosh or ObcTestClient. Every forwarded press and release prints its latency
               or why it was dropped; the summary adds presses sent and dropped and the latency
               p50, p95 and max.
                 --map  forward a button as an OBC button ID, on press and release.
                        BUTTON is A, B, Y, Z or Plus; ID is two hex digits, for example
-                       --map A=18 --map Z=19 --map Plus=40. Y and B shift unless mapped.
+                       --map Plus=40 --map Y=10. Unmapped buttons keep the app's assignment.
 
           --dump  also print every advertisement, notification, indication, read and write as a
                   raw dump line, and write the lines to captures\<time>-<model>-<side>.log

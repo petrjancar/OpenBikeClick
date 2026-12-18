@@ -9,7 +9,7 @@ public sealed class ObcClientOptions
     public int Port { get; init; } = ObcServiceInfo.DefaultPreferredPort;
 
     /// <summary>What the client sends right after connecting; <c>null</c> sends nothing.</summary>
-    public ObcAppInfo? AppInfo { get; init; } = new("obc-test-client", "1.0", [ObcButtons.ShiftUp, ObcButtons.ShiftDown]);
+    public ObcAppInfo? AppInfo { get; init; } = new("obc-test-client", "1.0", [ObcButtons.ShiftUp, ObcButtons.ShiftDown, ObcButtons.SteerLeft, ObcButtons.SteerRight]);
 
     public TimeSpan BrowseDuration { get; init; } = TimeSpan.FromSeconds(5);
 

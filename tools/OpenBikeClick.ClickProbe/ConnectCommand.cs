@@ -244,6 +244,8 @@ internal static class ConnectCommand
         {
             ButtonAction.ShiftUp => "shift up",
             ButtonAction.ShiftDown => "shift down",
+            ButtonAction.SteerLeft => "steer left",
+            ButtonAction.SteerRight => "steer right",
             _ => "no action",
         };
 
