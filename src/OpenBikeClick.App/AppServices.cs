@@ -43,6 +43,8 @@ internal sealed class AppServices : IAsyncDisposable
 
     public DevicesViewModel Devices => _host.Services.GetRequiredService<DevicesViewModel>();
 
+    public ButtonsViewModel Buttons => _host.Services.GetRequiredService<ButtonsViewModel>();
+
     public SettingsViewModel Settings => _host.Services.GetRequiredService<SettingsViewModel>();
 
     public ActivityLog Log => _host.Services.GetRequiredService<ActivityLog>();
@@ -98,6 +100,7 @@ internal sealed class AppServices : IAsyncDisposable
         services.AddSingleton<IMyWhooshApp>(sp => new MyWhooshApp(sp.GetRequiredService<ILoggerFactory>().CreateLogger("OpenBikeClick.MyWhoosh")));
         services.AddSingleton<StatusViewModel>();
         services.AddSingleton<DevicesViewModel>();
+        services.AddSingleton(new ButtonsViewModel());
         // One request per start to the GitHub Releases API (update-notice design D2, D3); the client uses the system proxy.
         services.AddSingleton(_ => new HttpClient { Timeout = TimeSpan.FromSeconds(10) });
         services.AddSingleton<IReleaseFeed>(sp => new GitHubReleaseFeed(sp.GetRequiredService<HttpClient>(), Version));

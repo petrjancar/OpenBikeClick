@@ -12,11 +12,12 @@ using OpenBikeClick.Presentation;
 
 namespace OpenBikeClick.App;
 
-/// <summary>The window: a navigation pane with Status, Devices and Settings (layout A, design D9).</summary>
+/// <summary>The window: a navigation pane with Status, Devices, Buttons and Settings (layout A, design D9; buttons-page D1).</summary>
 public sealed partial class MainWindow : Window
 {
     public const string StatusTag = "status";
     public const string DevicesTag = "devices";
+    public const string ButtonsTag = "buttons";
     public const string SettingsTag = "settings";
 
     private readonly Dictionary<string, FrameworkElement> _pages = [];
@@ -59,6 +60,7 @@ public sealed partial class MainWindow : Window
     {
         _pages[StatusTag] = new StatusPage(services.Status);
         _pages[DevicesTag] = new DevicesPage(services.Devices);
+        _pages[ButtonsTag] = new ButtonsPage(services.Buttons);
         _pages[SettingsTag] = new SettingsPage(services.Settings);
         foreach (var page in _pages.Values)
         {

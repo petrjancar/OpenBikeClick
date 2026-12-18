@@ -4,8 +4,8 @@
 
 ## 2. Page
 
-- [ ] 2.1 Add `ButtonsViewModel` to the Presentation project (design D2). Write the tests first: there is one row for each of Y, Z, A, B and +, in that order; each row's label and detail line match the table of D2 for the action `ButtonAssignment.ActionFor` gives its button; every `ButtonAction` value has a name and a detail. Verify the new tests fail without the change and pass with it.
-- [ ] 2.2 Add `ButtonsPage.xaml` to the App project with the drawing and labels of the approved artboard (D3, D5, D6), in a `Viewbox` that only shrinks (D4). Add the Buttons item with its `PathIcon` after Devices in `MainWindow.xaml` (D1), and create the page in `MainWindow.Attach` and `AppServices`. Verify that the build has 0 warnings and all tests pass. Verify with UI Automation on the built app:
+- [x] 2.1 Add `ButtonsViewModel` to the Presentation project (design D2). Write the tests first: there is one row for each of Y, Z, A, B and +, in that order; each row's label and detail line match the table of D2 for the action `ButtonAssignment.ActionFor` gives its button; every `ButtonAction` value has a name and a detail. Verify the new tests fail without the change and pass with it.
+- [x] 2.2 Add `ButtonsPage.xaml` to the App project with the drawing and labels of the approved artboard (D3, D5, D6), in a `Viewbox` that only shrinks (D4). Add the Buttons item with its `PathIcon` after Devices in `MainWindow.xaml` (D1), and create the page in `MainWindow.Attach` and `AppServices`. Verify that the build has 0 warnings and all tests pass. Verify with UI Automation on the built app:
   - the Buttons item is in the pane after Devices and opens the page;
   - the drawing's name and the five labels are read in the order of D5;
   - at a window width of 640 the whole map is visible without a horizontal scroll bar.
