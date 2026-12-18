@@ -1,4 +1,5 @@
 using System.Collections.ObjectModel;
+using System.ComponentModel;
 using System.Globalization;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -15,6 +16,8 @@ public sealed class DeviceItem(ulong address, string name) : ObservableObject
     private bool _isSaved;
     private bool _isConnected;
     private bool _isConnecting;
+    private bool _isWaitingForConnect;
+    private bool _connectOnStartup = true;
 
     public ulong Address { get; } = address;
 
@@ -48,12 +51,29 @@ public sealed class DeviceItem(ulong address, string name) : ObservableObject
             if (SetProperty(ref _isSaved, value))
             {
                 OnPropertyChanged(nameof(CanConnect));
+                OnPropertyChanged(nameof(ShowsConnectOnStartup));
             }
         }
     }
 
-    /// <summary>Connect is offered for any controller but the remembered one, which the app connects by itself.</summary>
-    public bool CanConnect => !_isSaved;
+    /// <summary>The remembered controller while the app waits for the user to connect it (manual-connect design D4).</summary>
+    public bool IsWaitingForConnect
+    {
+        get => _isWaitingForConnect;
+        set
+        {
+            if (SetProperty(ref _isWaitingForConnect, value))
+            {
+                OnPropertyChanged(nameof(CanConnect));
+            }
+        }
+    }
+
+    /// <summary>
+    /// Connect is shown on every controller. It is enabled for any controller but the remembered one, and for the
+    /// remembered one only while the app waits for the user; otherwise the app connects it by itself.
+    /// </summary>
+    public bool CanConnect => !_isSaved || _isWaitingForConnect;
 
     /// <summary>The remembered controller while its link is being set up.</summary>
     public bool IsConnecting
@@ -66,6 +86,16 @@ public sealed class DeviceItem(ulong address, string name) : ObservableObject
     {
         get => _isConnected;
         set => SetProperty(ref _isConnected, value);
+    }
+
+    /// <summary>Only the remembered controller has the check box "Connect when the app starts".</summary>
+    public bool ShowsConnectOnStartup => _isSaved;
+
+    /// <summary>The check box "Connect when the app starts"; a change is saved at once by the page.</summary>
+    public bool ConnectOnStartup
+    {
+        get => _connectOnStartup;
+        set => SetProperty(ref _connectOnStartup, value);
     }
 }
 
@@ -106,7 +136,7 @@ public sealed class DevicesViewModel : ObservableObject, IDisposable
 
         if (settings.Current.Controller is { } saved)
         {
-            Items.Add(new DeviceItem(saved.Address, saved.Name));
+            Add(new DeviceItem(saved.Address, saved.Name));
         }
 
         RefreshMarks();
@@ -191,7 +221,7 @@ public sealed class DevicesViewModel : ObservableObject, IDisposable
         if (item is null)
         {
             item = new DeviceItem(controller.Address, controller.LocalName ?? "Zwift Click");
-            Items.Add(item);
+            Add(item);
             RefreshMarks();
         }
 
@@ -206,7 +236,12 @@ public sealed class DevicesViewModel : ObservableObject, IDisposable
             return;
         }
 
-        _settings.Update(s => s with { Controller = new RememberedController(item.Address, ControllerModel.ClickV2, ControllerSide.Right, item.Name) });
+        // Connecting the saved controller again keeps its "Connect when the app starts" (manual-connect design D1).
+        if (_settings.Current.Controller?.Address != item.Address)
+        {
+            _settings.Update(s => s with { Controller = new RememberedController(item.Address, ControllerModel.ClickV2, ControllerSide.Right, item.Name) });
+        }
+
         RefreshMarks();
         await _runtime.SetTargetAsync(item.Address).ConfigureAwait(true);
         RefreshMarks();
@@ -231,16 +266,38 @@ public sealed class DevicesViewModel : ObservableObject, IDisposable
         RefreshMarks();
     }
 
+    private void Add(DeviceItem item)
+    {
+        item.PropertyChanged += OnItemChanged;
+        Items.Add(item);
+    }
+
+    /// <summary>Saves a change of the remembered controller's "Connect when the app starts" at once; it applies at the next start.</summary>
+    private void OnItemChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName == nameof(DeviceItem.ConnectOnStartup)
+            && sender is DeviceItem item
+            && _settings.Current.Controller is { } saved
+            && saved.Address == item.Address
+            && saved.ConnectOnStartup != item.ConnectOnStartup)
+        {
+            _settings.Update(s => s with { Controller = saved with { ConnectOnStartup = item.ConnectOnStartup } });
+        }
+    }
+
     private void RefreshMarks()
     {
-        var saved = _settings.Current.Controller?.Address;
+        var saved = _settings.Current.Controller;
         var connected = _runtime.LinkState is ControllerLinkState.Ready or ControllerLinkState.HandshakeFailed ? _runtime.Target : null;
         var connecting = _runtime.LinkState == ControllerLinkState.Connecting ? _runtime.Target : null;
+        var waiting = _runtime.LinkState == ControllerLinkState.WaitingForConnect ? _runtime.Target : null;
         foreach (var item in Items)
         {
-            item.IsSaved = item.Address == saved;
+            item.IsSaved = item.Address == saved?.Address;
             item.IsConnected = item.Address == connected;
-            item.IsConnecting = item.Address == connecting && item.Address == saved;
+            item.IsConnecting = item.Address == connecting && item.IsSaved;
+            item.IsWaitingForConnect = item.Address == waiting && item.IsSaved;
+            item.ConnectOnStartup = item.IsSaved ? saved!.ConnectOnStartup : true;
         }
     }
 }

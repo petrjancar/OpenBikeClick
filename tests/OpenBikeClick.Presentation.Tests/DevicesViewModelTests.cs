@@ -113,7 +113,7 @@ public sealed class DevicesViewModelTests : IDisposable
     }
 
     [Fact]
-    public void Connect_button_hides_as_soon_as_connect_is_pressed()
+    public void Connect_button_is_disabled_as_soon_as_connect_is_pressed()
     {
         var devices = Create();
         devices.StartScan();
@@ -215,6 +215,83 @@ public sealed class DevicesViewModelTests : IDisposable
         Assert.Empty(_store.Saved);
     }
 
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void Saved_controller_shows_connect_on_startup_with_its_saved_value(bool connectOnStartup)
+    {
+        var devices = Create(remembered: Saved, connectOnStartup: connectOnStartup);
+        devices.StartScan();
+        Advertise(Other, 0x0A, -60);
+
+        Assert.Equal([true, false], devices.Items.Select(i => i.ShowsConnectOnStartup));
+        Assert.Equal(connectOnStartup, devices.Items[0].ConnectOnStartup);
+    }
+
+    [Fact]
+    public void Clearing_connect_on_startup_saves_it_at_once()
+    {
+        var devices = Create(remembered: Saved, rawDump: true);
+
+        devices.Items[0].ConnectOnStartup = false;
+
+        Assert.Equal(new AppSettings(new RememberedController(Saved, ControllerModel.ClickV2, ControllerSide.Right, "Zwift Click", ConnectOnStartup: false), RawDump: true), _store.Saved[^1]);
+        Assert.Empty(_runtime.Targets);
+
+        devices.Items[0].ConnectOnStartup = true;
+
+        Assert.True(_store.Saved[^1].Controller!.ConnectOnStartup);
+        Assert.Equal(2, _store.Saved.Count);
+    }
+
+    [Theory]
+    [InlineData(ControllerLinkState.WaitingForConnect, true)]
+    [InlineData(ControllerLinkState.Connecting, false)]
+    [InlineData(ControllerLinkState.Ready, false)]
+    [InlineData(ControllerLinkState.HandshakeFailed, false)]
+    [InlineData(ControllerLinkState.Asleep, false)]
+    [InlineData(ControllerLinkState.ConnectFailed, false)]
+    [InlineData(ControllerLinkState.Unavailable, false)]
+    public void Saved_controller_can_connect_only_while_the_app_waits(ControllerLinkState state, bool canConnect)
+    {
+        var devices = Create(remembered: Saved, connectOnStartup: false);
+        _runtime.Target = Saved;
+
+        _runtime.LinkState = state;
+        _runtime.Changed();
+
+        Assert.Equal(canConnect, devices.Items[0].CanConnect);
+    }
+
+    [Fact]
+    public async Task Connect_on_the_saved_controller_keeps_connect_on_startup_cleared()
+    {
+        var devices = Create(remembered: Saved, connectOnStartup: false);
+        _runtime.Target = Saved;
+        _runtime.LinkState = ControllerLinkState.WaitingForConnect;
+        _runtime.Changed();
+
+        await devices.ConnectCommand.ExecuteAsync(devices.Items[0]);
+
+        Assert.Equal([Saved], _runtime.Targets);
+        Assert.Empty(_store.Saved);
+        Assert.False(devices.Items[0].ConnectOnStartup);
+    }
+
+    [Fact]
+    public async Task Connect_on_another_controller_saves_it_with_connect_on_startup()
+    {
+        var devices = Create(remembered: Saved, connectOnStartup: false);
+        devices.StartScan();
+        Advertise(Other, 0x0A, -60);
+
+        await devices.ConnectCommand.ExecuteAsync(devices.Items[1]);
+
+        Assert.Equal(new RememberedController(Other, ControllerModel.ClickV2, ControllerSide.Right, "Zwift Click", ConnectOnStartup: true), _store.Saved[^1].Controller);
+        Assert.Equal([false, true], devices.Items.Select(i => i.ShowsConnectOnStartup));
+        Assert.True(devices.Items[1].ConnectOnStartup);
+    }
+
     [Fact]
     public void New_scan_clears_old_signal_strengths()
     {
@@ -228,9 +305,9 @@ public sealed class DevicesViewModelTests : IDisposable
         Assert.Equal("", devices.Items[0].RssiText);
     }
 
-    private DevicesViewModel Create(ulong? remembered = null, bool rawDump = false)
+    private DevicesViewModel Create(ulong? remembered = null, bool rawDump = false, bool connectOnStartup = true)
     {
-        var initial = new AppSettings(remembered is { } a ? new RememberedController(a, ControllerModel.ClickV2, ControllerSide.Right, "Zwift Click") : null, rawDump);
+        var initial = new AppSettings(remembered is { } a ? new RememberedController(a, ControllerModel.ClickV2, ControllerSide.Right, "Zwift Click", connectOnStartup) : null, rawDump);
         var settings = new SettingsService(_store, initial, new ActivityLog(new RecordingLogger()), _time);
         _devices = new DevicesViewModel(_runtime, settings, _dispatcher, _time);
         return _devices;

@@ -19,6 +19,8 @@ public sealed class StatusViewModel : ObservableObject
     public const string ChooseControllerLine = "Choose your Zwift Click V2 (right unit) to start.";
     public const string ChooseControllerAction = "Choose controller";
     public const string AsleepLine = "Press any button on it to wake it.";
+    public const string WaitingForConnectLine = "Press Connect when you are ready to ride.";
+    public const string ConnectAction = "Connect";
     public const string OpenMyWhooshLine = "On MyWhoosh's pairing screen, search for OpenBikeControl devices and accept OpenBikeClick.";
     public const string ConnectFailedMessage = ControllerSession.ConnectFailedMessage;
     public const string MyWhooshRunningHint = "MyWhoosh is running.";
@@ -52,6 +54,7 @@ public sealed class StatusViewModel : ObservableObject
         _time = time;
         Log = log;
         ChooseControllerCommand = new RelayCommand(actions.ShowDevices);
+        ConnectCommand = new AsyncRelayCommand(runtime.ConnectAsync);
         OpenMyWhooshCommand = new AsyncRelayCommand(OpenMyWhooshAsync, () => _myWhooshState == MyWhooshState.NotRunning);
         MessageActionCommand = new RelayCommand<MessageBarModel>(RunMessageAction);
         _controller = ControllerCardFor();
@@ -65,7 +68,14 @@ public sealed class StatusViewModel : ObservableObject
     public StatusCard Controller
     {
         get => _controller;
-        private set => SetProperty(ref _controller, value);
+        private set
+        {
+            if (SetProperty(ref _controller, value))
+            {
+                OnPropertyChanged(nameof(IsChooseControllerAction));
+                OnPropertyChanged(nameof(IsConnectAction));
+            }
+        }
     }
 
     public StatusCard MyWhoosh
@@ -92,6 +102,15 @@ public sealed class StatusViewModel : ObservableObject
     public ActivityList Log { get; }
 
     public IRelayCommand ChooseControllerCommand { get; }
+
+    /// <summary>The card's button is "Choose controller", shown while no controller is chosen.</summary>
+    public bool IsChooseControllerAction => _controller.Action == ChooseControllerAction;
+
+    /// <summary>The card's button is "Connect", shown while the app waits for a manual connect (manual-connect design D3).</summary>
+    public bool IsConnectAction => _controller.Action == ConnectAction;
+
+    /// <summary>Connects the remembered controller while the app waits for the user.</summary>
+    public IAsyncRelayCommand ConnectCommand { get; }
 
     /// <summary>Why "Open MyWhoosh" is disabled, shown next to it; empty while it is enabled.</summary>
     public string OpenMyWhooshHint => _myWhooshState switch
@@ -158,6 +177,7 @@ public sealed class StatusViewModel : ObservableObject
         return _runtime.LinkState switch
         {
             ControllerLinkState.NoController => new(CardTone.None, "No controller", ChooseControllerLine, "", Action: ChooseControllerAction),
+            ControllerLinkState.WaitingForConnect => new(CardTone.Idle, "Not connected", ControllerUnit, WaitingForConnectLine, Action: ConnectAction),
             ControllerLinkState.Unavailable when _runtime.Adapter == BluetoothAdapterState.Missing => new(CardTone.Error, "Unavailable", "No Bluetooth adapter", ""),
             ControllerLinkState.Unavailable => new(CardTone.Error, "Unavailable", ControllerUnit, "Bluetooth is off"),
             ControllerLinkState.Connecting => new(CardTone.Busy, "Connecting…", ControllerUnit, address),

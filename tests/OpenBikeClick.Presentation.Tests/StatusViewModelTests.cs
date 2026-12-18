@@ -102,6 +102,53 @@ public sealed class StatusViewModelTests
     }
 
     [Fact]
+    public void No_controller_shows_choose_controller_and_not_connect()
+    {
+        _runtime.Target = null;
+        Refresh();
+
+        Assert.True(_status.IsChooseControllerAction);
+        Assert.False(_status.IsConnectAction);
+    }
+
+    [Fact]
+    public void Waiting_for_a_manual_connect_offers_connect()
+    {
+        Set(ControllerLinkState.WaitingForConnect);
+
+        Assert.Equal(
+            new StatusCard(CardTone.Idle, "Not connected", Unit, "Press Connect when you are ready to ride.", Action: "Connect"),
+            _status.Controller);
+        Assert.True(_status.IsConnectAction);
+        Assert.False(_status.IsChooseControllerAction);
+    }
+
+    [Fact]
+    public async Task Connect_on_the_card_connects_the_controller()
+    {
+        Set(ControllerLinkState.WaitingForConnect);
+
+        await _status.ConnectCommand.ExecuteAsync(null);
+
+        Assert.Equal(1, _runtime.Connects);
+        Assert.Empty(_actions.Calls);
+    }
+
+    [Theory]
+    [InlineData(ControllerLinkState.Connecting)]
+    [InlineData(ControllerLinkState.Ready)]
+    [InlineData(ControllerLinkState.Asleep)]
+    [InlineData(ControllerLinkState.ConnectFailed)]
+    [InlineData(ControllerLinkState.Unavailable)]
+    public void Other_states_offer_no_card_action(ControllerLinkState state)
+    {
+        Set(state);
+
+        Assert.False(_status.IsConnectAction);
+        Assert.False(_status.IsChooseControllerAction);
+    }
+
+    [Fact]
     public void Handshake_failure_shows_connected_with_a_warning()
     {
         Set(ControllerLinkState.HandshakeFailed, battery: 80);

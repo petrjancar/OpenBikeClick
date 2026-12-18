@@ -97,7 +97,11 @@
                         Command="{x:Bind ViewModel.ChooseControllerCommand}"
                         Content="{x:Bind ViewModel.Controller.Action, Mode=OneWay}"
                         Style="{StaticResource AccentButtonStyle}"
-                        Visibility="{x:Bind local:Ui.Visible(ViewModel.Controller.HasAction), Mode=OneWay}" />
+                        Visibility="{x:Bind local:Ui.Visible(ViewModel.IsChooseControllerAction), Mode=OneWay}" />
+                    <Button
+                        Command="{x:Bind ViewModel.ConnectCommand}"
+                        Content="{x:Bind ViewModel.Controller.Action, Mode=OneWay}"
+                        Visibility="{x:Bind local:Ui.Visible(ViewModel.IsConnectAction), Mode=OneWay}" />
                 </StackPanel>
             </Border>
 
