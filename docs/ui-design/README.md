@@ -5,8 +5,8 @@
 Since 12 December 2026 the design is kept on a new design canvas, drawn from the app as it was then: the Status, Devices and Settings pages, each in the light and the dark theme. Later UI changes update this canvas first, and the developer approves the new version with the change.
 
 - **Canvas:** [OpenBikeClick UI](https://claude.ai/artifact/MhLZWnygS3jHU4gG5vV36f). The link opens only for the developer.
-- **Approved version:** `1797458211-474e`, on 2026-12-16, by the developer, with the change `open-mywhoosh` (the "Open MyWhoosh" button on the MyWhoosh card, always visible; disabled with the reason next to it while MyWhoosh runs or is not installed).
-- **Earlier versions:** `1797112651-f7c3`, on 2026-12-13, with the change `update-notice` (the update notice at the bottom of the window, the Updates section on Settings, and "Off" to the right of the switches); `1797111597-3db9`, on 2026-12-12, with the change `about-link` (the repository link in About).
+- **Approved version:** `1797610978-a7eb`, on 2026-12-18, by the developer, with the change `obc-steering` (steering rows in the log; the steering warning as a message bar and on the MyWhoosh card, alone and together with the shifting warning).
+- **Earlier versions:** `1797458211-474e`, on 2026-12-16, with the change `open-mywhoosh` (the "Open MyWhoosh" button on the MyWhoosh card, always visible; disabled with the reason next to it while MyWhoosh runs or is not installed); `1797112651-f7c3`, on 2026-12-13, with the change `update-notice` (the update notice at the bottom of the window, the Updates section on Settings, and "Off" to the right of the switches); `1797111597-3db9`, on 2026-12-12, with the change `about-link` (the repository link in About).
 - **Why a new canvas:** the milestone 3 artifact below could not be opened from the development tools any more. It stays the record of the first approval.
 
 ## Approved UI design (milestone 3)

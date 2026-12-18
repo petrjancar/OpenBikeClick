@@ -24,6 +24,7 @@ public sealed class ObcServerOptions
 public sealed class ObcServer : IAsyncDisposable
 {
     public const string NoShiftSupportWarning = "MyWhoosh did not report shift support";
+    public const string NoSteeringSupportWarning = "MyWhoosh did not report steering support";
 
     private readonly IObcListener _listener;
     private readonly IServiceAdvertiser _advertiser;
@@ -272,6 +273,11 @@ public sealed class ObcServer : IAsyncDisposable
                     if (!info.SupportsShifting)
                     {
                         Warning?.Invoke(this, NoShiftSupportWarning);
+                    }
+
+                    if (!info.SupportsSteering)
+                    {
+                        Warning?.Invoke(this, NoSteeringSupportWarning);
                     }
 
                     break;

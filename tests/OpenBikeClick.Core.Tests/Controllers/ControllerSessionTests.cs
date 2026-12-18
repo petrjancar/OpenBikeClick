@@ -83,9 +83,9 @@ public sealed class ControllerSessionTests : IAsyncDisposable
 
         Assert.Equal(
             [
-                new ControllerButtonEvent(new ButtonEvent(ClickV2Buttons.Y, ButtonEventKind.Press, _time.GetUtcNow()), ShiftAction.ShiftUp, _time.GetTimestamp()),
-                new ControllerButtonEvent(new ButtonEvent(ClickV2Buttons.Y, ButtonEventKind.Release, _time.GetUtcNow()), ShiftAction.ShiftUp, _time.GetTimestamp()),
-                new ControllerButtonEvent(new ButtonEvent(ClickV2Buttons.B, ButtonEventKind.Press, _time.GetUtcNow()), ShiftAction.ShiftDown, _time.GetTimestamp()),
+                new ControllerButtonEvent(new ButtonEvent(ClickV2Buttons.Y, ButtonEventKind.Press, _time.GetUtcNow()), ButtonAction.ShiftUp, _time.GetTimestamp()),
+                new ControllerButtonEvent(new ButtonEvent(ClickV2Buttons.Y, ButtonEventKind.Release, _time.GetUtcNow()), ButtonAction.ShiftUp, _time.GetTimestamp()),
+                new ControllerButtonEvent(new ButtonEvent(ClickV2Buttons.B, ButtonEventKind.Press, _time.GetUtcNow()), ButtonAction.ShiftDown, _time.GetTimestamp()),
             ],
             _buttons);
         Assert.Equal(_time.GetUtcNow(), session.LastButtonMessageAt);
@@ -139,7 +139,7 @@ public sealed class ControllerSessionTests : IAsyncDisposable
         connection.Notify(YPressed);
 
         Assert.Empty(result.ReceivedBytes);
-        Assert.Equal(ShiftAction.ShiftUp, Assert.Single(_buttons).Action);
+        Assert.Equal(ButtonAction.ShiftUp, Assert.Single(_buttons).Action);
     }
 
     [Fact]
@@ -588,7 +588,7 @@ public sealed class ControllerSessionTests : IAsyncDisposable
 
         Assert.Equal(new MalformedMessage("button message payload is not valid protobuf"), _messages[1].Message);
         Assert.Equal([0x23, 0x08, 0xBF], _messages[1].Data);
-        Assert.Equal(ShiftAction.ShiftUp, Assert.Single(_buttons).Action);
+        Assert.Equal(ButtonAction.ShiftUp, Assert.Single(_buttons).Action);
     }
 
     [Fact]
@@ -603,7 +603,7 @@ public sealed class ControllerSessionTests : IAsyncDisposable
         connection.Notify(AllReleased);
 
         Assert.Equal(
-            [(ClickV2Buttons.Y, ButtonEventKind.Press, ShiftAction.ShiftUp), (ClickV2Buttons.Y, ButtonEventKind.Release, ShiftAction.ShiftUp)],
+            [(ClickV2Buttons.Y, ButtonEventKind.Press, ButtonAction.ShiftUp), (ClickV2Buttons.Y, ButtonEventKind.Release, ButtonAction.ShiftUp)],
             _buttons.Select(b => (b.Event.Button, b.Event.Kind, b.Action)));
     }
 

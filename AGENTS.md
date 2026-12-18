@@ -1,6 +1,6 @@
 # Agent instructions
 
-OpenBikeClick is a Windows 11 desktop app (C#, .NET 10, WinUI 3) that reads a Zwift Click V2 controller over Bluetooth LE and sends shift up and shift down to MyWhoosh through the OpenBikeControl protocol. The proof of concept was completed with release v0.4.0; work since then is planned change by change.
+OpenBikeClick is a Windows 11 desktop app (C#, .NET 10, WinUI 3) that reads a Zwift Click V2 controller over Bluetooth LE and sends shifting and steering to MyWhoosh through the OpenBikeControl protocol. The proof of concept was completed with release v0.4.0; work since then is planned change by change.
 
 - What is built: [openspec/specs/](openspec/specs/). What is being built: the OpenSpec change the developer approved, in [openspec/changes/](openspec/changes/).
 - The POC record: [docs/poc-spec.md](docs/poc-spec.md). Its Deviations section still applies.

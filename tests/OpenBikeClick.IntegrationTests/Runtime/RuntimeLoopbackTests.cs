@@ -103,8 +103,8 @@ public sealed class RuntimeLoopbackTests : IAsyncDisposable
 
         Tap(controller, BPressed);
         Tap(controller, BPressed);
-        await Eventually.TrueAsync(() => _events.OfType<ShiftDroppedEvent>().Count() == 4, "the presses are dropped");
-        Assert.All(_events.OfType<ShiftDroppedEvent>(), d => Assert.Equal("no client connected", d.Dropped.Reason));
+        await Eventually.TrueAsync(() => _events.OfType<ButtonDroppedEvent>().Count() == 4, "the presses are dropped");
+        Assert.All(_events.OfType<ButtonDroppedEvent>(), d => Assert.Equal("no client connected", d.Dropped.Reason));
 
         var client = await ConnectClientAsync(1);
         Tap(controller, YPressed);
@@ -166,7 +166,7 @@ public sealed class RuntimeLoopbackTests : IAsyncDisposable
         {
             Host = "127.0.0.1",
             Port = _port,
-            AppInfo = new ObcAppInfo("obc-test-client", "1.0", [ObcButtons.ShiftUp, ObcButtons.ShiftDown]),
+            AppInfo = new ObcAppInfo("obc-test-client", "1.0", [ObcButtons.ShiftUp, ObcButtons.ShiftDown, ObcButtons.SteerLeft, ObcButtons.SteerRight]),
             RetryDelay = TimeSpan.FromMilliseconds(200),
         };
         var client = new RigClient(new ObcClient(new TcpObcConnector(), browser: null, options, TimeProvider.System));

@@ -33,7 +33,7 @@ public sealed record ConnectResult(ConnectOutcome Outcome, string Message, byte[
 
 /// <summary>A press or release with the action the fixed assignment gives it.</summary>
 /// <param name="ReceivedTimestamp">The <see cref="TimeProvider.GetTimestamp"/> value when the notification arrived, for latency (AC-2).</param>
-public sealed record ControllerButtonEvent(ButtonEvent Event, ShiftAction Action, long ReceivedTimestamp);
+public sealed record ControllerButtonEvent(ButtonEvent Event, ButtonAction Action, long ReceivedTimestamp);
 
 /// <summary>A decoded message from the async characteristic, with its raw bytes.</summary>
 public sealed record ReceivedMessage(DateTimeOffset ReceivedAt, byte[] Data, ClickMessage Message);

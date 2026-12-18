@@ -97,6 +97,8 @@ internal sealed class ServeMonitor : IAsyncDisposable
     {
         ObcButtons.ShiftUp => "shift up",
         ObcButtons.ShiftDown => "shift down",
+        ObcButtons.SteerLeft => "steer left",
+        ObcButtons.SteerRight => "steer right",
         _ => $"0x{button:X2}",
     };
 
@@ -104,10 +106,10 @@ internal sealed class ServeMonitor : IAsyncDisposable
 
     private static string Value(bool pressed) => pressed ? "pressed" : "released";
 
-    /// <summary>Like <see cref="ShiftForwarder"/>, except that a mapped button sends its mapped ID only.</summary>
+    /// <summary>Like <see cref="ButtonForwarder"/>, except that a mapped button sends its mapped ID only.</summary>
     private void OnButtonChanged(object? sender, ControllerButtonEvent buttonEvent)
     {
-        byte? button = _map.TryGetValue(buttonEvent.Event.Button, out var mapped) ? mapped : ShiftForwarder.ButtonFor(buttonEvent.Action);
+        byte? button = _map.TryGetValue(buttonEvent.Event.Button, out var mapped) ? mapped : ButtonForwarder.ButtonFor(buttonEvent.Action);
         if (button is { } id)
         {
             _server.SendButton(id, buttonEvent.Event.Kind == ButtonEventKind.Press, buttonEvent.ReceivedTimestamp);

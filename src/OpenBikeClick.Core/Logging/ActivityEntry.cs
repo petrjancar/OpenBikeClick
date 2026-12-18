@@ -5,10 +5,10 @@ public enum ActivityKind
 {
     Info,
 
-    /// <summary>A shift sent to MyWhoosh.</summary>
-    Shift,
+    /// <summary>A button message sent to MyWhoosh.</summary>
+    Sent,
 
-    /// <summary>A shift that could not be sent.</summary>
+    /// <summary>A button message that could not be sent.</summary>
     Dropped,
 
     Warning,

@@ -33,7 +33,7 @@ public sealed class ObcClientTests : IAsyncDisposable
 
         Assert.Equal(("127.0.0.1", 47811), await _connector.NextAttemptAsync());
         Assert.Equal("127.0.0.1:47811", await _connected.NextAsync());
-        Assert.Equal(ObcMessages.AppInfo(new ObcAppInfo("obc-test-client", "1.0", [0x01, 0x02])), await server.NextAsync());
+        Assert.Equal(ObcMessages.AppInfo(new ObcAppInfo("obc-test-client", "1.0", [0x01, 0x02, 0x18, 0x19])), await server.NextAsync());
         Assert.True((await _traffic.NextAsync()).Outgoing);
     }
 

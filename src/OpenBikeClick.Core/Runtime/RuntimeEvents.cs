@@ -49,11 +49,11 @@ public sealed record ClientDisconnectedEvent(DateTimeOffset At, ObcClientChange 
 
 public sealed record AppInfoEvent(DateTimeOffset At, ObcAppInfo AppInfo) : RuntimeEvent(At);
 
-/// <summary>A shift was sent to the client, with its latency (FR-19).</summary>
-public sealed record ShiftSentEvent(DateTimeOffset At, ObcButtonSent Sent) : RuntimeEvent(At);
+/// <summary>A button message was sent to the client, with its latency (FR-19).</summary>
+public sealed record ButtonSentEvent(DateTimeOffset At, ObcButtonSent Sent) : RuntimeEvent(At);
 
-/// <summary>A shift was not sent (FR-4).</summary>
-public sealed record ShiftDroppedEvent(DateTimeOffset At, ObcButtonDropped Dropped) : RuntimeEvent(At);
+/// <summary>A button message was not sent (FR-4).</summary>
+public sealed record ButtonDroppedEvent(DateTimeOffset At, ObcButtonDropped Dropped) : RuntimeEvent(At);
 
 /// <summary>OBC bytes in or out, for the debug log.</summary>
 public sealed record ObcTrafficEvent(DateTimeOffset At, ObcTraffic Traffic) : RuntimeEvent(At);

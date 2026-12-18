@@ -47,7 +47,7 @@ The Status page SHALL show the controller's state: connected, connecting, asleep
 - **THEN** the card shows "No controller", "Choose your Zwift Click V2 (right unit) to start." and a "Choose controller" button that opens the Devices page
 
 ### Requirement: MyWhoosh card
-The Status page SHALL show whether a client is connected or the app is waiting for MyWhoosh, the client's app ID and version once its App Info arrives, and the advertised name and the actual port (FR-23).
+The Status page SHALL show whether a client is connected or the app is waiting for MyWhoosh, the client's app ID and version once its App Info arrives, and the advertised name and the actual port (FR-23). When the App Info leaves out shifting or steering, the card SHALL show "Connected" in the caution tone, and say what is missing in place of the port line.
 
 #### Scenario: MyWhoosh connected
 - **WHEN** a client is connected and has sent App Info
@@ -57,19 +57,35 @@ The Status page SHALL show whether a client is connected or the app is waiting f
 - **WHEN** no client is connected
 - **THEN** the card shows "Waiting for MyWhoosh" and the advertised name and port
 
+#### Scenario: MyWhoosh without steering on the card
+- **WHEN** a client is connected and its App Info does not list steer left or steer right
+- **THEN** the card shows "Connected" in the caution tone, its app ID and version, and "Reported buttons do not include steer left or steer right"
+
+#### Scenario: MyWhoosh without shift buttons on the card
+- **WHEN** a client is connected and its App Info does not list shift up or shift down, but lists both steering buttons
+- **THEN** the card shows "Connected" in the caution tone and "Reported buttons do not include shift up or shift down"
+
+#### Scenario: MyWhoosh without shifting and steering on the card
+- **WHEN** a client is connected and its App Info lists neither shift buttons nor steering buttons
+- **THEN** the card shows "Connected" in the caution tone and "Reported buttons do not include shifting or steering"
+
 ### Requirement: Live log on the Status page
-The Status page SHALL show the live log, newest first, with time, event, details and, for each button message sent, its latency (FR-23). A press dropped because no client is connected SHALL read "Dropped: MyWhoosh not connected".
+The Status page SHALL show the live log, newest first, with time, event, details and, for each button message sent, its latency (FR-23). An event SHALL name the button and its action, such as "Y pressed → shift up" or "Z pressed → steer left". A press dropped because no client is connected SHALL read "Dropped: MyWhoosh not connected".
 
 #### Scenario: Shift shown with latency
 - **WHEN** the rider presses Y with MyWhoosh connected
 - **THEN** the log shows "Y pressed → shift up", "Sent" and the latency in milliseconds
+
+#### Scenario: Steering shown with latency
+- **WHEN** the rider presses and releases A with MyWhoosh connected
+- **THEN** the log shows "A pressed → steer right" and "A released → steer right", each with "Sent" and the latency in milliseconds
 
 #### Scenario: Press without MyWhoosh
 - **WHEN** the rider presses B with no client connected
 - **THEN** the log shows the press with "Dropped: MyWhoosh not connected" (test scenario 5)
 
 ### Requirement: Error and warning messages
-Each error and warning SHALL be shown as a message bar at the top of the Status page, in the spec's exact words, until its cause is gone. Errors come before warnings. The messages are "No Bluetooth adapter found", "Bluetooth is off", the connect failure, "Controller handshake failed", "Port X is in use" and "MyWhoosh did not report shift support".
+Each error and warning SHALL be shown as a message bar at the top of the Status page, in the spec's exact words, until its cause is gone. Errors come before warnings. The messages are "No Bluetooth adapter found", "Bluetooth is off", the connect failure, "Controller handshake failed", "Port X is in use", "MyWhoosh did not report shift support" and "MyWhoosh did not report steering support".
 
 #### Scenario: Bluetooth off
 - **WHEN** Bluetooth is turned off
@@ -86,6 +102,14 @@ Each error and warning SHALL be shown as a message bar at the top of the Status 
 #### Scenario: Cause gone
 - **WHEN** Bluetooth is turned on again
 - **THEN** the "Bluetooth is off" message bar disappears
+
+#### Scenario: MyWhoosh without steering
+- **WHEN** MyWhoosh connects with App Info that does not list steer left or steer right
+- **THEN** the message bar shows "MyWhoosh did not report steering support" with "Steering is still sent.", until the client disconnects
+
+#### Scenario: MyWhoosh without shifting and steering
+- **WHEN** MyWhoosh connects with App Info that lists neither the shift buttons nor the steering buttons
+- **THEN** two message bars show, "MyWhoosh did not report shift support" first and "MyWhoosh did not report steering support" second
 
 ### Requirement: Firewall hint
 When the server has been advertising for 2 minutes without any client connecting, the Status page SHALL show the hint to check that Windows Firewall allows OpenBikeClick on private networks. The hint SHALL disappear when a client connects.
