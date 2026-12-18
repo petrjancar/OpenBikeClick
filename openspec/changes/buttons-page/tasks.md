@@ -1,6 +1,6 @@
 ## 1. Design
 
-- [ ] 1.1 Update the design canvas with the Buttons page in the light and the dark theme, and with the Buttons item in the navigation pane of every page. Get the developer's approval and record the approved version in `docs/ui-design/README.md`. Commit `docs(status-ui): record the approved buttons page design`.
+- [x] 1.1 Update the design canvas with the Buttons page in the light and the dark theme, and with the Buttons item in the navigation pane of every page. Get the developer's approval and record the approved version in `docs/ui-design/README.md`. Commit `docs(status-ui): record the approved buttons page design`.
 
 ## 2. Page
 
