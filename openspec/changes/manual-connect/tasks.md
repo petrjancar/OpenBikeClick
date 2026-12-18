@@ -1,7 +1,7 @@
 ## 1. Version and design
 
 - [x] 1.1 Raise `VersionPrefix` in `src/OpenBikeClick.App/OpenBikeClick.App.csproj` to 0.6.1 and the example in `CONTRIBUTING.md` to `0.6.1-dev` (design D6). Verify that `.github/scripts/get-version.ps1` prints 0.6.1 and the build has 0 warnings. Commit `chore(distribution): set version 0.6.1`.
-- [ ] 1.2 Update the design canvas: the Devices page with the check box "Connect when the app starts" on the saved controller's card and Connect disabled next to "Connected", the same card waiting for a manual connect with Connect enabled, and the Status page waiting for a manual connect (design D3, D4), each in the light and the dark theme. Get the developer's approval and record the approved version in `docs/ui-design/README.md`. Commit `docs(status-ui): record the approved manual connect design`.
+- [x] 1.2 Update the design canvas: the Devices page with the check box "Connect when the app starts" on the saved controller's card and Connect disabled next to "Connected", the same card waiting for a manual connect with Connect enabled, and the Status page waiting for a manual connect (design D3, D4), each in the light and the dark theme. Get the developer's approval and record the approved version in `docs/ui-design/README.md`. Commit `docs(status-ui): record the approved manual connect design`.
 
 ## 2. Drawing fix
 
