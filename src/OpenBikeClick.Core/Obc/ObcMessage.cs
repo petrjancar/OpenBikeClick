@@ -28,6 +28,9 @@ public sealed record ObcAppInfo(string AppId, string AppVersion, IReadOnlyList<b
     /// <summary>Whether the app accepts both shift up and shift down.</summary>
     public bool SupportsShifting => Supports(ObcButtons.ShiftUp) && Supports(ObcButtons.ShiftDown);
 
+    /// <summary>Whether the app accepts both steer left and steer right.</summary>
+    public bool SupportsSteering => Supports(ObcButtons.SteerLeft) && Supports(ObcButtons.SteerRight);
+
     public bool Supports(byte button) => SupportsAllButtons || Buttons.Contains(button);
 
     public bool Equals(ObcAppInfo? other) =>

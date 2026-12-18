@@ -111,7 +111,7 @@ public sealed class ObcLoopbackTests
     public async Task App_info_with_shift_buttons_is_accepted()
     {
         await using var rig = await StartAsync();
-        var info = new ObcAppInfo("mywhoosh", "5.1.0", [0x01, 0x02, 0x10]);
+        var info = new ObcAppInfo("mywhoosh", "5.1.0", [0x01, 0x02, 0x10, 0x18, 0x19]);
 
         await rig.ConnectClientAsync(info);
 
@@ -127,6 +127,20 @@ public sealed class ObcLoopbackTests
         await rig.ConnectClientAsync(new ObcAppInfo("mywhoosh", "5.1.0", [0x10, 0x14]));
 
         Assert.Equal(ObcServer.NoShiftSupportWarning, await rig.Warnings.NextAsync());
+    }
+
+    [Fact]
+    public async Task App_info_without_steering_warns_and_steering_is_still_sent()
+    {
+        await using var rig = await StartAsync();
+        var client = await rig.ConnectClientAsync(new ObcAppInfo("mywhoosh", "5.1.0", [0x01, 0x02]));
+        await rig.AppInfos.NextAsync();
+
+        rig.Tap(APressed);
+
+        Assert.Equal(ObcServer.NoSteeringSupportWarning, await rig.Warnings.NextAsync());
+        Assert.Equal(new ObcButtonState(0x19, 1), await client.NextButtonAsync());
+        Assert.Equal(new ObcButtonState(0x19, 0), await client.NextButtonAsync());
     }
 
     [Fact]

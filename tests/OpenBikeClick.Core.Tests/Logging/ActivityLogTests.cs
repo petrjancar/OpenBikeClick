@@ -258,6 +258,16 @@ public sealed class ActivityLogTests
     }
 
     [Fact]
+    public void Missing_steering_support_lists_the_reported_buttons()
+    {
+        _log.Handle(new AppInfoEvent(At, new ObcAppInfo("other", "1", [0x01, 0x02, 0x18])));
+        _log.Handle(new ServerWarningEvent(At, ObcServer.NoSteeringSupportWarning));
+
+        Assert.Equal(new ActivityEntry(At, ActivityKind.Warning, "App Info without steering buttons", "Buttons: 01, 02, 18"), _entries[1]);
+        Assert.Equal(LogLevel.Warning, _logger.Entries[1].Level);
+    }
+
+    [Fact]
     public void Missing_shift_support_lists_the_reported_buttons()
     {
         _log.Handle(new ServerWarningEvent(At, ObcServer.NoShiftSupportWarning));

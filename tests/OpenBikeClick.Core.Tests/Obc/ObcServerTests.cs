@@ -282,10 +282,10 @@ public sealed class ObcServerTests : IAsyncDisposable
     }
 
     [Fact]
-    public async Task App_info_with_shift_buttons_is_kept_without_warning()
+    public async Task App_info_with_shift_and_steering_buttons_is_kept_without_warning()
     {
         var client = await StartedWithClientAsync();
-        var info = new ObcAppInfo("mywhoosh", "5.1.0", [0x01, 0x02, 0x10]);
+        var info = new ObcAppInfo("mywhoosh", "5.1.0", [0x01, 0x02, 0x10, 0x18, 0x19]);
 
         client.Send(ObcMessages.AppInfo(info));
 
@@ -299,9 +299,44 @@ public sealed class ObcServerTests : IAsyncDisposable
     {
         var client = await StartedWithClientAsync();
 
+        client.Send(ObcMessages.AppInfo(new ObcAppInfo("mywhoosh", "5.1.0", [0x10, 0x14, 0x18, 0x19])));
+
+        Assert.Equal(ObcServer.NoShiftSupportWarning, await _warnings.NextAsync());
+        Assert.False(_warnings.TryNext(out _));
+    }
+
+    [Fact]
+    public async Task App_info_without_steering_buttons_warns()
+    {
+        var client = await StartedWithClientAsync();
+
+        client.Send(ObcMessages.AppInfo(new ObcAppInfo("mywhoosh", "5.1.0", [0x01, 0x02, 0x18])));
+
+        Assert.Equal(ObcServer.NoSteeringSupportWarning, await _warnings.NextAsync());
+        Assert.False(_warnings.TryNext(out _));
+    }
+
+    [Fact]
+    public async Task App_info_without_shift_and_steering_buttons_warns_twice_shifting_first()
+    {
+        var client = await StartedWithClientAsync();
+
         client.Send(ObcMessages.AppInfo(new ObcAppInfo("mywhoosh", "5.1.0", [0x10, 0x14])));
 
         Assert.Equal(ObcServer.NoShiftSupportWarning, await _warnings.NextAsync());
+        Assert.Equal(ObcServer.NoSteeringSupportWarning, await _warnings.NextAsync());
+    }
+
+    [Fact]
+    public async Task App_info_without_a_button_list_gives_no_warning()
+    {
+        var client = await StartedWithClientAsync();
+        var info = new ObcAppInfo("mywhoosh", "5.1.0", []);
+
+        client.Send(ObcMessages.AppInfo(info));
+
+        Assert.Equal(info, await _appInfos.NextAsync());
+        Assert.False(_warnings.TryNext(out _));
     }
 
     [Fact]
@@ -363,7 +398,7 @@ public sealed class ObcServerTests : IAsyncDisposable
     {
         // Regression (9.5): MyWhoosh 5.7.0 sends a single 00 byte every 4 s, and each one was logged as a warning.
         var client = await StartedWithClientAsync();
-        var info = new ObcAppInfo("mywhoosh", "5.7.0", [ObcButtons.ShiftUp, ObcButtons.ShiftDown]);
+        var info = new ObcAppInfo("mywhoosh", "5.7.0", [ObcButtons.ShiftUp, ObcButtons.ShiftDown, ObcButtons.SteerLeft, ObcButtons.SteerRight]);
 
         client.Send([0x00]);
         client.Send([0x00]);

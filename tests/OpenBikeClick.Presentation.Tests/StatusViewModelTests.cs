@@ -207,7 +207,7 @@ public sealed class StatusViewModelTests
         Set(ControllerLinkState.ConnectFailed);
 
         Assert.Equal(
-            ["No Bluetooth adapter found", "", "Port 47811 is in use", "MyWhoosh did not report shift support", "MyWhoosh has not connected yet."],
+            ["No Bluetooth adapter found", "", "Port 47811 is in use", "MyWhoosh did not report shift support", "MyWhoosh did not report steering support", "MyWhoosh has not connected yet."],
             _status.Messages.Select(m => m.Title));
     }
 
@@ -223,7 +223,7 @@ public sealed class StatusViewModelTests
     public void Mywhoosh_connected_shows_app_id_and_version()
     {
         _runtime.IsClientConnected = true;
-        _runtime.ClientAppInfo = new ObcAppInfo("com.mywhoosh", "4.2.1", [0x01, 0x02]);
+        _runtime.ClientAppInfo = new ObcAppInfo("com.mywhoosh", "4.2.1", [0x01, 0x02, 0x18, 0x19]);
         Refresh();
 
         Assert.Equal(new StatusCard(CardTone.Ok, "Connected", "com.mywhoosh · version 4.2.1", Advertised), _status.MyWhoosh);
@@ -243,11 +243,63 @@ public sealed class StatusViewModelTests
     public void Client_without_shift_buttons_is_a_warning()
     {
         _runtime.IsClientConnected = true;
-        _runtime.ClientAppInfo = new ObcAppInfo("other", "1.0", [0x10, 0x11]);
+        _runtime.ClientAppInfo = new ObcAppInfo("other", "1.0", [0x10, 0x11, 0x18, 0x19]);
         Refresh();
 
         Assert.Equal(new StatusCard(CardTone.Warning, "Connected", "other · version 1.0", "Reported buttons do not include shift up or shift down"), _status.MyWhoosh);
         Assert.Equal([new MessageBarModel(MessageSeverity.Warning, "MyWhoosh did not report shift support", "Shifts are still sent.")], _status.Messages);
+    }
+
+    [Fact]
+    public void Client_without_steering_buttons_is_a_warning()
+    {
+        _runtime.IsClientConnected = true;
+        _runtime.ClientAppInfo = new ObcAppInfo("other", "1.0", [0x01, 0x02, 0x18]);
+        Refresh();
+
+        Assert.Equal(new StatusCard(CardTone.Warning, "Connected", "other · version 1.0", "Reported buttons do not include steer left or steer right"), _status.MyWhoosh);
+        Assert.Equal([new MessageBarModel(MessageSeverity.Warning, "MyWhoosh did not report steering support", "Steering is still sent.")], _status.Messages);
+    }
+
+    [Fact]
+    public void Client_without_shift_and_steering_buttons_shows_both_warnings()
+    {
+        _runtime.IsClientConnected = true;
+        _runtime.ClientAppInfo = new ObcAppInfo("other", "1.0", [0x10, 0x11]);
+        Refresh();
+
+        Assert.Equal(new StatusCard(CardTone.Warning, "Connected", "other · version 1.0", "Reported buttons do not include shifting or steering"), _status.MyWhoosh);
+        Assert.Equal(
+            [
+                new MessageBarModel(MessageSeverity.Warning, "MyWhoosh did not report shift support", "Shifts are still sent."),
+                new MessageBarModel(MessageSeverity.Warning, "MyWhoosh did not report steering support", "Steering is still sent."),
+            ],
+            _status.Messages);
+    }
+
+    [Fact]
+    public void Client_with_an_empty_button_list_is_ok()
+    {
+        _runtime.IsClientConnected = true;
+        _runtime.ClientAppInfo = new ObcAppInfo("other", "1.0", []);
+        Refresh();
+
+        Assert.Equal(CardTone.Ok, _status.MyWhoosh.Tone);
+        Assert.Empty(_status.Messages);
+    }
+
+    [Fact]
+    public void Steering_warning_goes_away_when_the_client_disconnects()
+    {
+        _runtime.IsClientConnected = true;
+        _runtime.ClientAppInfo = new ObcAppInfo("other", "1.0", [0x01, 0x02]);
+        Refresh();
+        _runtime.IsClientConnected = false;
+        _runtime.ClientAppInfo = null;
+        Refresh();
+
+        Assert.Equal(CardTone.Idle, _status.MyWhoosh.Tone);
+        Assert.Empty(_status.Messages);
     }
 
     [Fact]

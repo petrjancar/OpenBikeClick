@@ -83,6 +83,18 @@ public class ObcMessagesTests
         Assert.Equal(buttons.Length == 0, info.SupportsAllButtons);
     }
 
+    [Theory]
+    [InlineData(new byte[0], true)]
+    [InlineData(new byte[] { 0x18, 0x19 }, true)]
+    [InlineData(new byte[] { 0x01, 0x02, 0x19, 0x18 }, true)]
+    [InlineData(new byte[] { 0x01, 0x02, 0x18 }, false)]
+    [InlineData(new byte[] { 0x19 }, false)]
+    [InlineData(new byte[] { 0x01, 0x02 }, false)]
+    public void Steering_support_needs_both_buttons_or_an_empty_list(byte[] buttons, bool supportsSteering)
+    {
+        Assert.Equal(supportsSteering, new ObcAppInfo("app", "1", buttons).SupportsSteering);
+    }
+
     [Fact]
     public void App_infos_compare_by_content()
     {

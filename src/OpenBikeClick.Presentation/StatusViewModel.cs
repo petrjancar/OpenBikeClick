@@ -175,7 +175,9 @@ public sealed class StatusViewModel : ObservableObject
         {
             return _runtime.ClientAppInfo switch
             {
+                { SupportsShifting: false, SupportsSteering: false } info => new(CardTone.Warning, "Connected", $"{info.AppId} · version {info.AppVersion}", "Reported buttons do not include shifting or steering"),
                 { SupportsShifting: false } info => new(CardTone.Warning, "Connected", $"{info.AppId} · version {info.AppVersion}", "Reported buttons do not include shift up or shift down"),
+                { SupportsSteering: false } info => new(CardTone.Warning, "Connected", $"{info.AppId} · version {info.AppVersion}", "Reported buttons do not include steer left or steer right"),
                 { } info => new(CardTone.Ok, "Connected", $"{info.AppId} · version {info.AppVersion}", Port(listen)),
                 null => new(CardTone.Ok, "Connected", "Waiting for its App Info", Port(listen)),
             };
@@ -226,6 +228,11 @@ public sealed class StatusViewModel : ObservableObject
         if (_runtime.IsClientConnected && _runtime.ClientAppInfo is { SupportsShifting: false })
         {
             messages.Add(new(MessageSeverity.Warning, ObcServer.NoShiftSupportWarning, "Shifts are still sent."));
+        }
+
+        if (_runtime.IsClientConnected && _runtime.ClientAppInfo is { SupportsSteering: false })
+        {
+            messages.Add(new(MessageSeverity.Warning, ObcServer.NoSteeringSupportWarning, "Steering is still sent."));
         }
 
         if (_runtime.FirewallHintShown)

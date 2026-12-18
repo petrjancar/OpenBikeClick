@@ -93,7 +93,7 @@ internal sealed class LoopbackRig : IAsyncDisposable
         {
             Host = "127.0.0.1",
             Port = Listening.Port,
-            AppInfo = appInfo ?? new ObcAppInfo("obc-test-client", "1.0", [ObcButtons.ShiftUp, ObcButtons.ShiftDown]),
+            AppInfo = appInfo ?? new ObcAppInfo("obc-test-client", "1.0", [ObcButtons.ShiftUp, ObcButtons.ShiftDown, ObcButtons.SteerLeft, ObcButtons.SteerRight]),
             RetryDelay = retryDelay ?? TimeSpan.FromMilliseconds(200),
         };
         var client = new RigClient(new ObcClient(new TcpObcConnector(), browser: null, options, TimeProvider.System));

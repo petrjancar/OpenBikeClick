@@ -215,7 +215,7 @@ public sealed partial class ActivityLog(ILogger logger)
                 break;
 
             case ServerWarningEvent warning:
-                if (warning.Message == ObcServer.NoShiftSupportWarning)
+                if (warning.Message is ObcServer.NoShiftSupportWarning or ObcServer.NoSteeringSupportWarning)
                 {
                     ObcAppInfo? info;
                     lock (_gate)
@@ -223,7 +223,8 @@ public sealed partial class ActivityLog(ILogger logger)
                         info = _appInfo;
                     }
 
-                    yield return new(e.At, ActivityKind.Warning, "App Info without shift buttons", $"Buttons: {(info is null ? "unknown" : Buttons(info.Buttons))}");
+                    var missing = warning.Message == ObcServer.NoShiftSupportWarning ? "shift" : "steering";
+                    yield return new(e.At, ActivityKind.Warning, $"App Info without {missing} buttons", $"Buttons: {(info is null ? "unknown" : Buttons(info.Buttons))}");
                 }
                 else if (!PortInUse().IsMatch(warning.Message))
                 {
