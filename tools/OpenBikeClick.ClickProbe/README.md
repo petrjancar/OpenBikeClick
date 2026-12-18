@@ -52,7 +52,7 @@ What it prints, each line with a local timestamp:
 5. The handshake result:
    - "Handshake answered (…)" means it worked;
    - "Controller handshake failed; received: …" means it didn't. The probe keeps listening anyway, so the capture is still useful.
-6. Button events with the mapped action, for example `Y pressed -> shift up`, `A pressed -> no action`, `Y released`. Each event shows the time since the previous button message.
+6. Button events with the mapped action, for example `Y pressed -> shift up`, `Z pressed -> steer left`, `Plus pressed -> no action`, `Y released`. Each event shows the time since the previous button message.
 7. Battery, idle, vendor and unknown messages. Messages it cannot decode appear as "Ignored malformed message" with their hex.
 8. "Disconnected: link dropped after … without a button message", counted from the last button message or from the connect, whichever came later. The probe then waits for the controller to advertise again, prints "Controller advertising again … after the drop" and reconnects.
 9. With `--reset-after`, "Sent reset after … without a button message", counted the same way.
@@ -73,7 +73,7 @@ Options are those of `connect` except `--handshake` and `--reset-after`, plus:
 | Option | Meaning |
 |---|---|
 | `--port N` | Port to listen on, default 47811. When it is taken, the server uses a free port and prints "OBC warning: Port 47811 is in use". |
-| `--map BUTTON=ID` | Forward a button as the given OBC button ID, on press and on release. BUTTON is `A`, `B`, `Y`, `Z` or `Plus`; ID is two hex digits, with or without `0x`. Repeat it for each button, for example `--map A=18 --map Z=19 --map Plus=40`. Y and B shift unless they are mapped. |
+| `--map BUTTON=ID` | Forward a button as the given OBC button ID, on press and on release. BUTTON is `A`, `B`, `Y`, `Z` or `Plus`; ID is two hex digits, with or without `0x`. Repeat it for each button, for example `--map Plus=40 --map Y=10`. Unmapped buttons keep the app's assignment: Y and B shift, Z and A steer. |
 
 Windows may ask once whether ClickProbe may use the network: allow it for private networks, or the client cannot connect.
 
@@ -82,12 +82,12 @@ What it prints, in addition to the `connect` lines:
 1. "OBC server listening on port …, advertised as OpenBikeClick": the server is reachable and announced through mDNS.
 2. "OBC client connected from …", the client's App Info, and "OBC client … disconnected: …" with the reason. A new client replaces the one connected before.
 3. After each shift button event, `-> sent shift down pressed in 0.42 ms` with the time from the Bluetooth notification to the completed TCP write, or `-> dropped shift down pressed: no client connected` with the reason.
-4. "OBC warning: …" for problems the server survives, such as "MyWhoosh did not report shift support" when the client's App Info lists no shift buttons.
+4. "OBC warning: …" for problems the server survives, such as "MyWhoosh did not report shift support" or "MyWhoosh did not report steering support" when the client's App Info leaves those buttons out.
 5. In the summary: presses sent and dropped per button, and the latency p50, p95 and max over every message sent.
 
 With `--dump`, the capture also records every OBC message as a comment line, such as `# obc out 01 02 01`.
 
-With `--map`, the probe prints "Mapped buttons: A -> 0x18, …" after the server line, and each mapped event shows `-> sent 0x18 pressed in …` or why it was dropped. The button line above it still names the app's fixed assignment, for example `A pressed -> no action` or `Y pressed -> shift up`; only the `-> sent` line says what MyWhoosh received.
+With `--map`, the probe prints "Mapped buttons: A -> 0x18, …" after the server line, and each mapped event shows `-> sent 0x18 pressed in …` or why it was dropped. The button line above it still names the app's fixed assignment, for example `Plus pressed -> no action` or `Y pressed -> shift up`; only the `-> sent` line says what MyWhoosh received.
 
 ### Trying OBC actions in MyWhoosh
 
