@@ -69,6 +69,33 @@ internal sealed class RecordingActions : IAppActions
     public void OpenWebPage(Uri address) => Calls.Add($"web {address.AbsoluteUri}");
 }
 
+/// <summary>A MyWhoosh app whose state the test sets; <see cref="Become"/> reports a change as Windows would.</summary>
+internal sealed class FakeMyWhooshApp : IMyWhooshApp
+{
+    public event EventHandler? StateChanged;
+
+    public MyWhooshState State { get; private set; } = MyWhooshState.NotRunning;
+
+    public int Opened { get; private set; }
+
+    /// <summary>When set, OpenAsync waits for it, as the real app takes a moment to start.</summary>
+    public TaskCompletionSource<bool>? Gate { get; set; }
+
+    public bool CanStart { get; set; } = true;
+
+    public void Become(MyWhooshState state)
+    {
+        State = state;
+        StateChanged?.Invoke(this, EventArgs.Empty);
+    }
+
+    public Task<bool> OpenAsync()
+    {
+        Opened++;
+        return Gate?.Task ?? Task.FromResult(CanStart);
+    }
+}
+
 /// <summary>Holds posted work until the test runs it, to check view models wait for the UI thread.</summary>
 internal sealed class QueuedDispatcher : IUiDispatcher
 {
