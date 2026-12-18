@@ -29,6 +29,8 @@ public sealed class ButtonForwarder : IDisposable
     {
         ButtonAction.ShiftUp => ObcButtons.ShiftUp,
         ButtonAction.ShiftDown => ObcButtons.ShiftDown,
+        ButtonAction.SteerLeft => ObcButtons.SteerLeft,
+        ButtonAction.SteerRight => ObcButtons.SteerRight,
         _ => null,
     };
 

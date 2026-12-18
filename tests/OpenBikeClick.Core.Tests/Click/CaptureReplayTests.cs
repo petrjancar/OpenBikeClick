@@ -36,8 +36,8 @@ public class CaptureReplayTests
     [Theory]
     [InlineData(ClickV2Buttons.Y, ButtonAction.ShiftUp)]
     [InlineData(ClickV2Buttons.B, ButtonAction.ShiftDown)]
-    [InlineData(ClickV2Buttons.A, ButtonAction.None)]
-    [InlineData(ClickV2Buttons.Z, ButtonAction.None)]
+    [InlineData(ClickV2Buttons.A, ButtonAction.SteerRight)]
+    [InlineData(ClickV2Buttons.Z, ButtonAction.SteerLeft)]
     [InlineData(ClickV2Buttons.Plus, ButtonAction.None)]
     public void Each_right_unit_button_maps_to_its_action(ClickV2Buttons button, ButtonAction action)
     {

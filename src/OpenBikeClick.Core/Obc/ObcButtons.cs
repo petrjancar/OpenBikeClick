@@ -5,6 +5,8 @@ public static class ObcButtons
 {
     public const byte ShiftUp = 0x01;
     public const byte ShiftDown = 0x02;
+    public const byte SteerLeft = 0x18;
+    public const byte SteerRight = 0x19;
 }
 
 /// <summary>OpenBikeControl message type bytes.</summary>

@@ -35,7 +35,9 @@ public sealed class ButtonForwarderTests : IAsyncDisposable
     [Theory]
     [InlineData(ButtonAction.ShiftUp, ObcButtons.ShiftUp)]
     [InlineData(ButtonAction.ShiftDown, ObcButtons.ShiftDown)]
-    public void Shift_actions_map_to_obc_buttons(ButtonAction action, byte button) => Assert.Equal(button, ButtonForwarder.ButtonFor(action));
+    [InlineData(ButtonAction.SteerLeft, ObcButtons.SteerLeft)]
+    [InlineData(ButtonAction.SteerRight, ObcButtons.SteerRight)]
+    public void Actions_map_to_obc_buttons(ButtonAction action, byte button) => Assert.Equal(button, ButtonForwarder.ButtonFor(action));
 
     [Fact]
     public void No_action_maps_to_no_button() => Assert.Null(ButtonForwarder.ButtonFor(ButtonAction.None));
@@ -64,11 +66,45 @@ public sealed class ButtonForwarderTests : IAsyncDisposable
     }
 
     [Theory]
-    [InlineData("23 08 EF FF FF FF 0F")]
-    [InlineData("23 08 FF FE FF FF 0F")]
-    [InlineData("23 08 FF DF FF FF 0F")]
-    public async Task Other_buttons_send_nothing(string pressed)
+    [InlineData("23 08 FF FE FF FF 0F", "01 18 01", "01 18 00")]
+    [InlineData("23 08 EF FF FF FF 0F", "01 19 01", "01 19 00")]
+    public async Task Z_and_a_steer_left_and_right(string pressed, string press, string release)
     {
+        var (controller, client) = await ConnectBothAsync();
+        await NextAsync(client);
+
+        controller.Notify(Hex.Parse(pressed));
+        controller.Notify(Hex.Parse("23 08 FF FF FF FF 0F"));
+
+        Assert.Equal(press, await NextAsync(client));
+        Assert.Equal(release, await NextAsync(client));
+    }
+
+    [Fact]
+    public async Task Held_z_sends_one_press_and_one_release()
+    {
+        var (controller, client) = await ConnectBothAsync();
+        await NextAsync(client);
+
+        controller.Notify(Hex.Parse("23 08 FF FE FF FF 0F"));
+        for (var i = 0; i < 30; i++)
+        {
+            _time.Advance(TimeSpan.FromMilliseconds(100));
+            controller.Notify(Hex.Parse("23 08 FF FE FF FF 0F"));
+        }
+
+        controller.Notify(Hex.Parse("23 08 FF FF FF FF 0F"));
+        controller.Notify(Hex.Parse("23 08 DF FF FF FF 0F"));
+
+        Assert.Equal("01 18 01", await NextAsync(client));
+        Assert.Equal("01 18 00", await NextAsync(client));
+        Assert.Equal("01 02 01", await NextAsync(client));
+    }
+
+    [Fact]
+    public async Task Plus_sends_nothing()
+    {
+        const string pressed = "23 08 FF DF FF FF 0F";
         var (controller, client) = await ConnectBothAsync();
         await NextAsync(client);
 

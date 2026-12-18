@@ -43,6 +43,41 @@ public sealed class ActivityLogTests
     }
 
     [Fact]
+    public void Steering_rows_name_the_controller_button_and_the_latency()
+    {
+        _log.Handle(Button(ClickV2Buttons.Z, ButtonEventKind.Press, ButtonAction.SteerLeft));
+        _log.Handle(new ButtonSentEvent(At, new ObcButtonSent(ObcButtons.SteerLeft, true, TimeSpan.FromMicroseconds(400))));
+        _log.Handle(Button(ClickV2Buttons.A, ButtonEventKind.Release, ButtonAction.SteerRight));
+        _log.Handle(new ButtonSentEvent(At, new ObcButtonSent(ObcButtons.SteerRight, false, TimeSpan.FromMicroseconds(500))));
+
+        Assert.Equal(
+            [
+                new ActivityEntry(At, ActivityKind.Sent, "Z pressed → steer left", "Sent", "0.4 ms"),
+                new ActivityEntry(At, ActivityKind.Sent, "A released → steer right", "Sent", "0.5 ms"),
+            ],
+            _entries);
+    }
+
+    [Fact]
+    public void Dropped_steering_reads_mywhoosh_not_connected()
+    {
+        _log.Handle(Button(ClickV2Buttons.A, ButtonEventKind.Press, ButtonAction.SteerRight));
+        _log.Handle(new ButtonDroppedEvent(At, new ObcButtonDropped(ObcButtons.SteerRight, true, "no client connected")));
+
+        Assert.Equal(new ActivityEntry(At, ActivityKind.Dropped, "A pressed → steer right", "Dropped: MyWhoosh not connected", "–"), Assert.Single(_entries));
+    }
+
+    [Theory]
+    [InlineData(ObcButtons.SteerLeft, true, "Steer left pressed")]
+    [InlineData(ObcButtons.SteerRight, false, "Steer right released")]
+    public void Unmatched_steering_message_names_the_obc_action(byte button, bool pressed, string expected)
+    {
+        _log.Handle(new ButtonDroppedEvent(At, new ObcButtonDropped(button, pressed, "write to the client failed")));
+
+        Assert.Equal(expected, Assert.Single(_entries).Event);
+    }
+
+    [Fact]
     public void Dropped_press_reads_mywhoosh_not_connected()
     {
         _log.Handle(Button(ClickV2Buttons.B, ButtonEventKind.Press, ButtonAction.ShiftDown));
@@ -74,13 +109,13 @@ public sealed class ActivityLogTests
     [Fact]
     public void Button_without_an_action_reads_no_action()
     {
-        _log.Handle(Button(ClickV2Buttons.A, ButtonEventKind.Press, ButtonAction.None));
-        _log.Handle(Button(ClickV2Buttons.A, ButtonEventKind.Release, ButtonAction.None));
+        _log.Handle(Button(ClickV2Buttons.Plus, ButtonEventKind.Press, ButtonAction.None));
+        _log.Handle(Button(ClickV2Buttons.Plus, ButtonEventKind.Release, ButtonAction.None));
 
         Assert.Equal(
             [
-                new ActivityEntry(At, ActivityKind.Info, "A pressed", "No action", "–"),
-                new ActivityEntry(At, ActivityKind.Info, "A released", "No action", "–"),
+                new ActivityEntry(At, ActivityKind.Info, "Plus pressed", "No action", "–"),
+                new ActivityEntry(At, ActivityKind.Info, "Plus released", "No action", "–"),
             ],
             _entries);
     }

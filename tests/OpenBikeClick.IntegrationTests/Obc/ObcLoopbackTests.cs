@@ -24,13 +24,26 @@ public sealed class ObcLoopbackTests
     }
 
     [Fact]
-    public async Task A_z_and_plus_send_nothing()
+    public async Task Z_and_a_reach_the_client_as_steer_left_and_right()
     {
         await using var rig = await StartAsync();
         var client = await rig.ConnectClientAsync();
 
-        rig.Tap(APressed);
         rig.Tap(ZPressed);
+        rig.Tap(APressed);
+
+        Assert.Equal(new ObcButtonState(0x18, 1), await client.NextButtonAsync());
+        Assert.Equal(new ObcButtonState(0x18, 0), await client.NextButtonAsync());
+        Assert.Equal(new ObcButtonState(0x19, 1), await client.NextButtonAsync());
+        Assert.Equal(new ObcButtonState(0x19, 0), await client.NextButtonAsync());
+    }
+
+    [Fact]
+    public async Task Plus_sends_nothing()
+    {
+        await using var rig = await StartAsync();
+        var client = await rig.ConnectClientAsync();
+
         rig.Tap(PlusPressed);
         rig.Tap(BPressed);
 

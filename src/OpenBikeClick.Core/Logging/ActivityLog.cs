@@ -69,11 +69,23 @@ public sealed partial class ActivityLog(ILogger logger)
     {
         ButtonAction.ShiftUp => "shift up",
         ButtonAction.ShiftDown => "shift down",
+        ButtonAction.SteerLeft => "steer left",
+        ButtonAction.SteerRight => "steer right",
         _ => "",
     };
 
-    private static string ObcButtonName(byte button, bool pressed) =>
-        $"{(button == ObcButtons.ShiftUp ? "Shift up" : button == ObcButtons.ShiftDown ? "Shift down" : $"Button {button:X2}")} {(pressed ? "pressed" : "released")}";
+    private static string ObcButtonName(byte button, bool pressed)
+    {
+        var name = button switch
+        {
+            ObcButtons.ShiftUp => "Shift up",
+            ObcButtons.ShiftDown => "Shift down",
+            ObcButtons.SteerLeft => "Steer left",
+            ObcButtons.SteerRight => "Steer right",
+            _ => $"Button {button:X2}",
+        };
+        return $"{name} {(pressed ? "pressed" : "released")}";
+    }
 
     private static string Buttons(IReadOnlyList<byte> buttons) =>
         buttons.Count == 0 ? "none" : string.Join(", ", buttons.Select(b => b.ToString("X2", CultureInfo.InvariantCulture)));
