@@ -15,7 +15,7 @@
 
 ## 3. Check and pull request
 
-- [ ] 3.1 Developer step. Start the built app, open Buttons and compare the page with the canvas, in the light and the dark theme. Make the window as narrow as it goes and check that the whole map is still there. Send back "ok", or what differs.
+- [x] 3.1 Developer step. Start the built app, open Buttons and compare the page with the canvas, in the light and the dark theme. Make the window as narrow as it goes and check that the whole map is still there. Send back "ok", or what differs.
 - [ ] 3.2 Check that every commit builds and passes the tests with `git rebase --exec "dotnet build -c Release && dotnet test -c Release --no-build" origin/main`, and that the coverage gate passes. Open the pull request `feat(status-ui): show the button map on a buttons page`, and verify `build-test`, `commit-messages` and `pr-title` pass.
 
 ## Workflow follow-up
