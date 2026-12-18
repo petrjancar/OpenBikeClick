@@ -20,7 +20,7 @@ dotnet run --project src/OpenBikeClick.App -c Release
 
 The build treats warnings as errors. Tests run on the Microsoft Testing Platform (set in `global.json`) with xUnit v3. `tests/OpenBikeClick.IntegrationTests` use real loopback sockets but no Bluetooth hardware.
 
-A local build shows the version from `src/OpenBikeClick.App/OpenBikeClick.App.csproj` with `-dev`, for example `0.5.1-dev`.
+A local build shows the version from `src/OpenBikeClick.App/OpenBikeClick.App.csproj` with `-dev`, for example `0.6.0-dev`.
 
 ### Coverage
 
