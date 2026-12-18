@@ -2,8 +2,11 @@ using OpenBikeClick.Core.Controllers;
 
 namespace OpenBikeClick.Core.Settings;
 
-/// <summary>The controller the app reconnects to on startup (FR-9).</summary>
-public sealed record RememberedController(ulong Address, ControllerModel Model, ControllerSide Side, string Name)
+/// <summary>
+/// The controller the app reconnects to (FR-9). With <paramref name="ConnectOnStartup"/> off the app waits for the user
+/// before the first connect after it starts (manual-connect design D1).
+/// </summary>
+public sealed record RememberedController(ulong Address, ControllerModel Model, ControllerSide Side, string Name, bool ConnectOnStartup = true)
 {
     /// <summary>Only a right-hand Click V2 can be remembered (FR-7).</summary>
     public bool IsSupported => Model == ControllerModel.ClickV2 && Side == ControllerSide.Right;

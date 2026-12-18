@@ -9,7 +9,7 @@
 
 ## 3. Setting
 
-- [ ] 3.1 Write the tests first (design D1): `RememberedController` connects on startup by default; `JsonSettingsStore` saves and reads `connectOnStartup` both true and false; a file whose controller has no `connectOnStartup` reads as true, keeping the address, model, name, raw dump and update switches. Verify the new tests fail without the change, then add the field and verify they pass. Commit `feat(settings): remember whether to connect on startup`.
+- [x] 3.1 Write the tests first (design D1): `RememberedController` connects on startup by default; `JsonSettingsStore` saves and reads `connectOnStartup` both true and false; a file whose controller has no `connectOnStartup` reads as true, keeping the address, model, name, raw dump and update switches. Verify the new tests fail without the change, then add the field and verify they pass. Commit `feat(settings): remember whether to connect on startup`.
 
 ## 4. Waiting for the user
 

@@ -83,6 +83,37 @@ public sealed class JsonSettingsStoreTests : IDisposable
     }
 
     [Fact]
+    public void Remembered_controller_connects_on_startup_by_default()
+    {
+        Assert.True(Right.ConnectOnStartup);
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void Connect_on_startup_round_trips(bool connectOnStartup)
+    {
+        var store = new JsonSettingsStore(_folder);
+
+        store.Save(new AppSettings(Right with { ConnectOnStartup = connectOnStartup }, RawDump: false));
+        var load = new JsonSettingsStore(_folder).Load();
+
+        Assert.Equal(new AppSettings(Right with { ConnectOnStartup = connectOnStartup }, false), load.Settings);
+        Assert.Contains(connectOnStartup ? "\"connectOnStartup\": true" : "\"connectOnStartup\": false", File.ReadAllText(store.FilePath), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Older_file_without_connect_on_startup_connects_on_startup()
+    {
+        Write("""{ "controller": { "address": "F4:C4:59:3F:09:94", "model": "ClickV2", "side": "Right", "name": "Zwift Click" }, "rawDump": true, "checkForUpdates": false, "includePrereleases": true }""");
+
+        var load = new JsonSettingsStore(_folder).Load();
+
+        Assert.Equal(new AppSettings(Right with { ConnectOnStartup = true }, RawDump: true, CheckForUpdates: false, IncludePrereleases: true), load.Settings);
+        Assert.Null(load.Warning);
+    }
+
+    [Fact]
     public void Forgotten_controller_is_saved_as_none()
     {
         var store = new JsonSettingsStore(_folder);
