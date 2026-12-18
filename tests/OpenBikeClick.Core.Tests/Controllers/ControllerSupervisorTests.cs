@@ -345,6 +345,125 @@ public sealed class ControllerSupervisorTests : IAsyncDisposable
             presses.Select(p => (p.Event.Kind, p.Action)));
     }
 
+    [Fact]
+    public async Task Waiting_for_the_user_does_not_scan()
+    {
+        _transport.AdvertiseOnScan.Add(Right);
+        _transport.AddConnection(Right);
+
+        await _supervisor.StartAsync(Right, waitForUser: true, TestContext.Current.CancellationToken);
+        await Task.Delay(20, TestContext.Current.CancellationToken);
+
+        Assert.Equal(ControllerLinkState.WaitingForConnect, _supervisor.State);
+        Assert.True(_supervisor.IsWaitingForUser);
+        Assert.Equal(Right, _supervisor.Target);
+        Assert.DoesNotContain("scan start", _transport.Log);
+        Assert.Equal([ControllerLinkState.WaitingForConnect], _states);
+    }
+
+    [Fact]
+    public async Task Connect_after_waiting_connects_when_the_controller_advertises()
+    {
+        _transport.AddConnection(Right);
+        await _supervisor.StartAsync(Right, waitForUser: true, TestContext.Current.CancellationToken);
+
+        await _supervisor.ConnectAsync();
+        Assert.Equal(ControllerLinkState.Connecting, _supervisor.State);
+        Assert.False(_supervisor.IsWaitingForUser);
+        await ScanStartsAsync(1);
+        _transport.Advertise(FakeTransport.ZwiftAdvertisement(Right, 0x0A));
+
+        await ReachAsync(ControllerLinkState.Ready);
+        Assert.Equal([ControllerLinkState.WaitingForConnect, ControllerLinkState.Connecting, ControllerLinkState.Ready], _states);
+    }
+
+    [Fact]
+    public async Task After_a_manual_connect_a_drop_reconnects_by_itself()
+    {
+        var first = _transport.AddConnection(Right);
+        _transport.AddConnection(Right);
+        _transport.AdvertiseOnScan.Add(Right);
+        await _supervisor.StartAsync(Right, waitForUser: true, TestContext.Current.CancellationToken);
+        await _supervisor.ConnectAsync();
+        await ReachAsync(ControllerLinkState.Ready);
+
+        first.Drop();
+
+        await Eventually.TrueAsync(() => _transport.Log.Count(l => l == $"connect {Right:X}") == 2, "it reconnects");
+        await ReachAsync(ControllerLinkState.Ready);
+    }
+
+    [Fact]
+    public async Task Waiting_without_a_target_shows_no_controller()
+    {
+        await _supervisor.StartAsync(null, waitForUser: true, TestContext.Current.CancellationToken);
+
+        Assert.Equal(ControllerLinkState.NoController, _supervisor.State);
+    }
+
+    [Fact]
+    public async Task Connect_without_a_target_does_nothing()
+    {
+        await _supervisor.StartAsync(null, waitForUser: true, TestContext.Current.CancellationToken);
+
+        await _supervisor.ConnectAsync();
+
+        Assert.Equal(ControllerLinkState.NoController, _supervisor.State);
+        Assert.DoesNotContain("scan start", _transport.Log);
+    }
+
+    [Fact]
+    public async Task Bluetooth_off_and_on_while_waiting_keeps_waiting()
+    {
+        _transport.AdvertiseOnScan.Add(Right);
+        _transport.AddConnection(Right);
+        await _supervisor.StartAsync(Right, waitForUser: true, TestContext.Current.CancellationToken);
+
+        _adapter.Set(BluetoothAdapterState.Off);
+        await ReachAsync(ControllerLinkState.Unavailable);
+        _adapter.Set(BluetoothAdapterState.On);
+        await ReachAsync(ControllerLinkState.WaitingForConnect);
+        await Task.Delay(20, TestContext.Current.CancellationToken);
+
+        Assert.Equal(ControllerLinkState.WaitingForConnect, _supervisor.State);
+        Assert.DoesNotContain("scan start", _transport.Log);
+    }
+
+    [Fact]
+    public async Task Waiting_with_bluetooth_off_shows_unavailable()
+    {
+        _adapter.Set(BluetoothAdapterState.Off);
+
+        await _supervisor.StartAsync(Right, waitForUser: true, TestContext.Current.CancellationToken);
+
+        Assert.Equal(ControllerLinkState.Unavailable, _supervisor.State);
+    }
+
+    [Fact]
+    public async Task New_target_while_waiting_connects_at_once()
+    {
+        _transport.AdvertiseOnScan.Add(Other);
+        _transport.AddConnection(Other);
+        await _supervisor.StartAsync(Right, waitForUser: true, TestContext.Current.CancellationToken);
+
+        await _supervisor.SetTargetAsync(Other);
+
+        await ReachAsync(ControllerLinkState.Ready);
+        Assert.Equal(Other, _supervisor.Target);
+        Assert.False(_supervisor.IsWaitingForUser);
+    }
+
+    [Fact]
+    public async Task Forgetting_while_waiting_shows_no_controller()
+    {
+        await _supervisor.StartAsync(Right, waitForUser: true, TestContext.Current.CancellationToken);
+
+        await _supervisor.SetTargetAsync(null);
+
+        Assert.Equal(ControllerLinkState.NoController, _supervisor.State);
+        Assert.False(_supervisor.IsWaitingForUser);
+    }
+
     private int ConnectAttempts() => _transport.Log.Count(l => l.StartsWith("connect ", StringComparison.Ordinal));
 
     private Task ReachAsync(ControllerLinkState state) =>

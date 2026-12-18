@@ -131,7 +131,9 @@ internal sealed class AppServices : IAsyncDisposable
             _ = Task.Run(() => updates.CheckAsync(current, stopping), stopping);
         }
 
-        await Runtime.StartAsync(SettingsService.Current.Controller?.Address, CancellationToken.None).ConfigureAwait(true);
+        // With "Connect when the app starts" cleared the runtime waits for Connect (manual-connect design D2).
+        var controller = SettingsService.Current.Controller;
+        await Runtime.StartAsync(controller?.Address, waitForUser: controller is { ConnectOnStartup: false }, CancellationToken.None).ConfigureAwait(true);
     }
 
     public async ValueTask DisposeAsync()
