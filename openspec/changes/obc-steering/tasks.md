@@ -1,6 +1,6 @@
 ## 1. Design
 
-- [ ] 1.1 Add two steering rows to the sample log of the Status page on the design canvas, and the steering warning alone and with the shifting warning (design D3, D6), and get the developer's approval. Record the approved version in `docs/ui-design/README.md`. Commit `docs(status-ui): record the approved steering design`.
+- [x] 1.1 Add two steering rows to the sample log of the Status page on the design canvas, and the steering warning alone and with the shifting warning (design D3, D6), and get the developer's approval. Record the approved version in `docs/ui-design/README.md`. Commit `docs(status-ui): record the approved steering design`.
 
 ## 2. Steering
 
