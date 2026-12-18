@@ -5,7 +5,7 @@
 
 ## 2. Drawing fix
 
-- [ ] 2.1 Take screenshots of the Buttons page in the light and the dark theme with the built app, and check that they show the step at both ends of the + tab. Then grow the body's outline rectangle in `ButtonsPage.xaml` so that its stroke is centred on the body's edge (design D5), take the screenshots again and verify that the outline runs smoothly into the tab, and that the build has 0 warnings and all tests pass. Commit `fix(status-ui): smooth the controller outline at the + tab`.
+- [x] 2.1 Take screenshots of the Buttons page in the light and the dark theme with the built app, and check that they show the step at both ends of the + tab. Then grow the body's outline rectangle in `ButtonsPage.xaml` so that its stroke is centred on the body's edge (design D5), take the screenshots again and verify that the outline runs smoothly into the tab, and that the build has 0 warnings and all tests pass. Commit `fix(status-ui): smooth the controller outline at the + tab`.
 
 ## 3. Setting
 
