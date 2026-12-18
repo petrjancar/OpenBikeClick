@@ -11,7 +11,7 @@
   - at a window width of 640 the whole map is visible without a horizontal scroll bar.
 
   Commit 2.1 and 2.2 together as `feat(status-ui): show the button map on a buttons page`.
-- [ ] 2.3 Mention the Buttons page in README.md, in Features and where Limitations names the fixed assignment. Commit `docs: mention the buttons page`.
+- [x] 2.3 Mention the Buttons page in README.md, in Features and where Limitations names the fixed assignment. Commit `docs: mention the buttons page`.
 
 ## 3. Check and pull request
 

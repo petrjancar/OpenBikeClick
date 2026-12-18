@@ -59,7 +59,7 @@ To see the update notice without a newer release, start the app with an older ve
 Before merging one:
 
 - All checks must pass. A new SDK or analyzer can turn up warnings, which fail the build here; fix them in a separate pull request, or close the update and wait for the next one.
-- For the `windows-app-sdk` group, also run the app and look at the Status, Devices and Settings pages: CI builds the UI but does not look at it.
+- For the `windows-app-sdk` group, also run the app and look at the Status, Devices, Buttons and Settings pages: CI builds the UI but does not look at it.
 - If a package shipped in the installer changes its licence, the installer build fails. The update then waits until the licence is checked against the rules in [AGENTS.md](AGENTS.md).
 - When the branch is out of date with `main`, comment `@dependabot rebase` on the pull request instead of using "Update branch", so that the history stays without merge commits and Dependabot keeps maintaining it.
 
