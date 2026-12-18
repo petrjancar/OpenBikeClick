@@ -18,6 +18,7 @@ Shift gears in MyWhoosh with a Zwift Click V2. OpenBikeClick is a small Windows 
 - **No pairing in Windows.** The app finds the controller itself and remembers it.
 - **MyWhoosh finds the app by itself** when it searches for OpenBikeControl devices. MyWhoosh must run on the same PC.
 - **Reconnects by itself** when the controller wakes from sleep, after the PC wakes up, when Bluetooth is turned off and on again, and when MyWhoosh restarts.
+- **Connects when you want:** clear **Connect when the app starts** under the saved controller on **Devices**, and the app leaves the controller free until you press **Connect**. From then on it reconnects by itself.
 - **Shows what is happening:** the state of the controller (with its battery level) and of MyWhoosh, and a log of every press and how long it took to pass on.
 
 ## Download and install
@@ -32,7 +33,7 @@ You need Windows 11 (x64) with Bluetooth LE. Nothing else has to be installed, a
 ## Connect
 
 1. Open the app and go to **Devices**. Press **Scan**, then press any button on the right-hand Click V2 to wake it.
-2. Press **Connect** next to it. The app remembers it and reconnects by itself from then on.
+2. Press **Connect** next to it. The app remembers it and reconnects by itself from then on, also each time the app starts. To connect only when you are ready to ride, clear **Connect when the app starts** under it; the app then starts with **Connect** on the **Status** page.
 3. Open MyWhoosh; if you installed it from the Microsoft Store, **Open MyWhoosh** on the **Status** page starts it. On its device pairing screen, press the button that searches for OpenBikeControl devices; when MyWhoosh finds OpenBikeClick and asks whether to connect, answer yes. MyWhoosh asks for this each time it starts. The **Status** page shows when it has connected.
 
 Do not pair the controller in Windows, MyWhoosh, Zwift or Zwift Companion: it accepts one connection at a time.

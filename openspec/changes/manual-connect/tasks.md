@@ -18,7 +18,7 @@
 ## 5. Status and Devices pages
 
 - [x] 5.1 Write the tests first (design D3, D4): in `WaitingForConnect` the controller card shows the tone Idle, "Not connected", "Zwift Click V2 · right unit", "Press Connect when you are ready to ride." and the action "Connect", and the action calls `ConnectAsync`; "No controller" still runs "Choose controller"; the saved device item shows the check box with its saved value and no other item does; changing it saves the settings at once; the saved item's Connect is enabled only in `WaitingForConnect`; Connect on the saved item keeps its box cleared, while Connect on another item saves that controller ticked. Verify the new tests fail without the change, then implement them in the view models, `StatusPage.xaml` and `DevicesPage.xaml`, and verify they pass. Verify with UI Automation on the built app, with a settings file whose controller has the box cleared: the Status card reads as in D3 and its Connect is enabled; the Devices card has the box cleared and Connect enabled. Commit `feat(status-ui): connect the controller by hand`.
-- [ ] 5.2 Describe the check box in README.md: in Features, and where the README says that the app reconnects on startup. Commit `docs: describe connecting by hand`.
+- [x] 5.2 Describe the check box in README.md: in Features, and where the README says that the app reconnects on startup. Commit `docs: describe connecting by hand`.
 
 ## 6. Check and pull request
 
