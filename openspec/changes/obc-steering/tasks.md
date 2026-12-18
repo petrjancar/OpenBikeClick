@@ -12,7 +12,7 @@
 
 ## 3. Check and pull request
 
-- [ ] 3.1 Developer step. Close OpenBikeClick if it runs, start the built app, connect the controller and MyWhoosh, and start a free ride. Then:
+- [x] 3.1 Developer step. Close OpenBikeClick if it runs, start the built app, connect the controller and MyWhoosh, and start a free ride. Then:
   1. press Z, then A: the rider steers left, then right;
   2. hold Z for about 3 seconds: the rider keeps steering left until you let go;
   3. press Y and B: shifting still works;
