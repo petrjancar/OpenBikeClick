@@ -51,13 +51,15 @@ internal sealed class AppServices : IAsyncDisposable
 
     public SettingsService SettingsService => _host.Services.GetRequiredService<SettingsService>();
 
+    public NotificationAreaController NotificationArea => _host.Services.GetRequiredService<NotificationAreaController>();
+
     public UpdateNoticeViewModel UpdateNotice => _host.Services.GetRequiredService<UpdateNoticeViewModel>();
 
     private UpdateService Updates => _host.Services.GetRequiredService<UpdateService>();
 
     private ILogger UpdateLogger => _host.Services.GetRequiredService<ILoggerFactory>().CreateLogger("OpenBikeClick.Updates");
 
-    public static AppServices Create(DispatcherQueue dispatcher, IAppActions actions)
+    public static AppServices Create(DispatcherQueue dispatcher, IAppActions actions, INotificationAreaIcon icon)
     {
         var builder = Host.CreateEmptyApplicationBuilder(new HostApplicationBuilderSettings { ContentRootPath = AppContext.BaseDirectory });
         builder.Logging.SetMinimumLevel(LogLevel.Debug);
@@ -67,6 +69,8 @@ internal sealed class AppServices : IAsyncDisposable
         services.AddSingleton(TimeProvider.System);
         services.AddSingleton<IUiDispatcher>(new QueueDispatcher(dispatcher));
         services.AddSingleton(actions);
+        services.AddSingleton(icon);
+        services.AddSingleton<NotificationAreaController>();
         services.AddSingleton<ISettingsStore>(new JsonSettingsStore(DataFolder));
         services.AddSingleton<IControllerTransport, WinRtControllerTransport>();
         services.AddSingleton<IBluetoothAdapterMonitor, WinRtBluetoothAdapterMonitor>();
@@ -198,5 +202,5 @@ internal sealed class AppActions(MainWindow window) : IAppActions
 
     public void ShowWindow() => window.BringToFront();
 
-    public void Quit() => window.Close();
+    public void Quit() => window.Quit();
 }

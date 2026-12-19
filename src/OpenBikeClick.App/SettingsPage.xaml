@@ -16,6 +16,31 @@
         <StackPanel Padding="24,16,24,24" Spacing="8">
             <TextBlock Style="{StaticResource TitleTextBlockStyle}" Text="Settings" />
 
+            <TextBlock Margin="0,8,0,0" Style="{StaticResource BodyStrongTextBlockStyle}" Text="General" />
+            <Border Style="{StaticResource Card}">
+                <Grid ColumnSpacing="16">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <StackPanel Spacing="2">
+                        <TextBlock Text="Keep running when the window is closed" TextWrapping="Wrap" />
+                        <TextBlock
+                            Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                            Style="{StaticResource CaptionTextBlockStyle}"
+                            Text="The close button hides the window, and OpenBikeClick keeps running as an icon next to the clock. To quit, right-click the icon."
+                            TextWrapping="Wrap" />
+                    </StackPanel>
+                    <ToggleSwitch
+                        Grid.Column="1"
+                        MinWidth="0"
+                        AutomationProperties.Name="Keep running when the window is closed"
+                        OffContent="Off"
+                        OnContent="On"
+                        IsOn="{x:Bind ViewModel.KeepRunningWhenClosed, Mode=TwoWay}" />
+                </Grid>
+            </Border>
+
             <TextBlock Margin="0,8,0,0" Style="{StaticResource BodyStrongTextBlockStyle}" Text="Logging" />
             <Border Style="{StaticResource Card}">
                 <Grid ColumnSpacing="16">

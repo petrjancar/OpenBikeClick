@@ -1,9 +1,7 @@
-using System.Diagnostics;
 using Microsoft.UI.Dispatching;
 using Microsoft.UI.Xaml;
 using Microsoft.Windows.AppLifecycle;
 using Windows.Win32;
-using Windows.Win32.Foundation;
 
 namespace OpenBikeClick.App;
 
@@ -43,21 +41,10 @@ public static class Program
 
     private static void RedirectToFirst(AppInstance first)
     {
+        // A just-started process may take the foreground. It passes this right on, because only the first instance can
+        // show its window, which may be hidden (tray-icon design D5).
+        PInvoke.AllowSetForegroundWindow(first.ProcessId);
         var activation = AppInstance.GetCurrent().GetActivatedEventArgs();
         Task.Run(() => first.RedirectActivationToAsync(activation).AsTask()).Wait(TimeSpan.FromSeconds(5));
-
-        try
-        {
-            using var process = Process.GetProcessById((int)first.ProcessId);
-            if (process.MainWindowHandle != 0)
-            {
-                // A just-started process may give the foreground away; the first instance also activates itself.
-                PInvoke.SetForegroundWindow(new HWND(process.MainWindowHandle));
-            }
-        }
-        catch (ArgumentException)
-        {
-            // The first instance has just exited.
-        }
     }
 }
