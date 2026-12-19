@@ -115,8 +115,14 @@ internal sealed class AppServices : IAsyncDisposable
             sp.GetRequiredService<UpdateNoticeViewModel>(),
             sp.GetRequiredService<IUiDispatcher>(),
             sp.GetRequiredService<ILoggerFactory>().CreateLogger("OpenBikeClick.Updates")));
+        services.AddSingleton<IStartupEntry, RegistryStartupEntry>();
+        services.AddSingleton(sp => new StartupSwitch(
+            sp.GetRequiredService<IStartupEntry>(),
+            Environment.ProcessPath ?? throw new InvalidOperationException("The app's own path is not known."),
+            sp.GetRequiredService<ActivityLog>(),
+            sp.GetRequiredService<TimeProvider>()));
         services.AddSingleton(sp => new SettingsViewModel(
-            sp.GetRequiredService<SettingsService>(), sp.GetRequiredService<ActivityLog>(), LogFolder, Version, sp.GetRequiredService<IAppActions>()));
+            sp.GetRequiredService<SettingsService>(), sp.GetRequiredService<ActivityLog>(), LogFolder, Version, sp.GetRequiredService<IAppActions>(), sp.GetRequiredService<StartupSwitch>()));
 
         var app = new AppServices(builder.Build());
         app.Log.Attach(app.Runtime);

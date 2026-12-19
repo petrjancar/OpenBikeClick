@@ -12,6 +12,7 @@ public sealed class SettingsViewModelTests
 
     private readonly FakeSettingsStore _store = new();
     private readonly FakeTimeProvider _time = new();
+    private readonly FakeStartupEntry _startup = new();
     private readonly RecordingActions _actions = new();
     private readonly ActivityLog _log = new(new RecordingLogger());
     private readonly List<ActivityEntry> _entries = [];
@@ -51,7 +52,7 @@ public sealed class SettingsViewModelTests
     public void Update_switches_show_the_saved_settings()
     {
         var settings = new SettingsViewModel(
-            new SettingsService(_store, new AppSettings(null, false, CheckForUpdates: false, IncludePrereleases: true), _log, _time), _log, Folder, "1.0.0", _actions);
+            new SettingsService(_store, new AppSettings(null, false, CheckForUpdates: false, IncludePrereleases: true), _log, _time), _log, Folder, "1.0.0", _actions, Startup());
 
         Assert.False(settings.CheckForUpdates);
         Assert.True(settings.IncludePrereleases);
@@ -93,7 +94,7 @@ public sealed class SettingsViewModelTests
     public void Keep_running_when_closed_shows_the_saved_setting(bool saved)
     {
         var settings = new SettingsViewModel(
-            new SettingsService(_store, new AppSettings(null, false, KeepRunningWhenClosed: saved), _log, _time), _log, Folder, "1.0.0", _actions);
+            new SettingsService(_store, new AppSettings(null, false, KeepRunningWhenClosed: saved), _log, _time), _log, Folder, "1.0.0", _actions, Startup());
 
         Assert.Equal(saved, settings.KeepRunningWhenClosed);
     }
@@ -111,6 +112,61 @@ public sealed class SettingsViewModelTests
         Assert.Equal(new AppSettings(null, false, KeepRunningWhenClosed: true), Assert.Single(_store.Saved));
         Assert.Equal([nameof(SettingsViewModel.KeepRunningWhenClosed)], changed);
         Assert.True(settings.KeepRunningWhenClosed);
+    }
+
+    [Fact]
+    public void Start_with_windows_is_off_at_first_and_is_not_kept_in_the_settings()
+    {
+        var settings = Create(rawDump: false);
+        Assert.False(settings.StartWithWindows);
+        var changed = new List<string?>();
+        settings.PropertyChanged += (_, e) => changed.Add(e.PropertyName);
+
+        settings.StartWithWindows = true;
+        settings.StartWithWindows = true;
+
+        Assert.True(settings.StartWithWindows);
+        Assert.NotNull(_startup.Command);
+        Assert.Equal([nameof(SettingsViewModel.StartWithWindows)], changed);
+        Assert.Empty(_store.Saved);
+
+        settings.StartWithWindows = false;
+
+        Assert.False(settings.StartWithWindows);
+        Assert.Null(_startup.Command);
+    }
+
+    [Fact]
+    public void Refreshing_picks_up_a_change_made_in_windows()
+    {
+        var settings = Create(rawDump: false);
+        settings.StartWithWindows = true;
+        var changed = new List<string?>();
+        settings.PropertyChanged += (_, e) => changed.Add(e.PropertyName);
+
+        settings.Refresh();
+        Assert.Empty(changed);
+
+        _startup.Approval = [3, 0, 0, 0];
+        settings.Refresh();
+
+        Assert.False(settings.StartWithWindows);
+        Assert.Equal([nameof(SettingsViewModel.StartWithWindows)], changed);
+    }
+
+    [Fact]
+    public void Refused_start_with_windows_puts_the_switch_back()
+    {
+        var settings = Create(rawDump: false);
+        _startup.Refusal = new UnauthorizedAccessException("denied");
+        var changed = new List<string?>();
+        settings.PropertyChanged += (_, e) => changed.Add(e.PropertyName);
+
+        settings.StartWithWindows = true;
+
+        Assert.False(settings.StartWithWindows);
+        Assert.Equal([nameof(SettingsViewModel.StartWithWindows)], changed);
+        Assert.Contains(_entries, e => e is { Kind: ActivityKind.Warning, Event: "Start with Windows could not be changed" });
     }
 
     [Fact]
@@ -163,6 +219,8 @@ public sealed class SettingsViewModelTests
         Assert.Equal([$"web https://{settings.RepositoryAddress}"], _actions.Calls);
     }
 
+    private StartupSwitch Startup() => new(_startup, @"C:\OpenBikeClick\OpenBikeClick.exe", _log, _time);
+
     private SettingsViewModel Create(bool rawDump) =>
-        new(new SettingsService(_store, new AppSettings(null, rawDump), _log, _time), _log, Folder, "1.0.0", _actions);
+        new(new SettingsService(_store, new AppSettings(null, rawDump), _log, _time), _log, Folder, "1.0.0", _actions, Startup());
 }
