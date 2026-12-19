@@ -1,6 +1,6 @@
 ## 1. Design
 
-- [ ] 1.1 Record the canvas version the developer approved (the switch "Start with Windows" in General, in both themes) in `docs/ui-design/README.md`. Verify that the recorded version is the one that was approved. Commit `docs(status-ui): record the approved start with windows design`.
+- [x] 1.1 Record the canvas version the developer approved (the switch "Start with Windows" in General, in both themes) in `docs/ui-design/README.md`. Verify that the recorded version is the one that was approved. Commit `docs(status-ui): record the approved start with windows design`.
 
 ## 2. Switch
 
