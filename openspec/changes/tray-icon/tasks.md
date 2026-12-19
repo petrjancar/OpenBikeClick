@@ -1,6 +1,6 @@
 ## 1. Version and design
 
-- [ ] 1.1 Raise `VersionPrefix` in `src/OpenBikeClick.App/OpenBikeClick.App.csproj` to 0.7.1 and the example in `CONTRIBUTING.md` to `0.7.1-dev` (design D7). Verify that `.github/scripts/get-version.ps1` prints 0.7.1 and the build has 0 warnings. Commit `chore(distribution): set version 0.7.1`.
+- [x] 1.1 Raise `VersionPrefix` in `src/OpenBikeClick.App/OpenBikeClick.App.csproj` to 0.7.1 and the example in `CONTRIBUTING.md` to `0.7.1-dev` (design D7). Verify that `.github/scripts/get-version.ps1` prints 0.7.1 and the build has 0 warnings. Commit `chore(distribution): set version 0.7.1`.
 - [ ] 1.2 Record the canvas version the developer approved (the General section on Settings, the icon and its menu, in both themes) in `docs/ui-design/README.md`. Verify that the recorded version is the one that was approved. Commit `docs(status-ui): record the approved notification area design`.
 
 ## 2. Setting
