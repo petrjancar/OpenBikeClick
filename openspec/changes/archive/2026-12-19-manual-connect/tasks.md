@@ -22,7 +22,7 @@
 
 ## 6. Check and pull request
 
-- [ ] 6.1 Developer step. Close OpenBikeClick if it runs, start the built app with your Zwift Click V2, and then:
+- [x] 6.1 Developer step. Close OpenBikeClick if it runs, start the built app with your Zwift Click V2, and then:
   1. on Devices, check that the saved controller's card shows "Connect when the app starts" ticked and Connect disabled next to "Connected";
   2. clear it, close the app and start it again: Status shows "Not connected" with Connect, and pressing a button on the controller does not connect it;
   3. press Connect on Status, then a button on the controller: it connects, and Y and B shift in MyWhoosh;
@@ -31,7 +31,7 @@
   6. open Buttons and check that the outline runs smoothly into the + tab in your theme.
 
   Send back "ok", or what differs.
-- [ ] 6.2 Check that every commit builds and passes the tests with `git rebase --exec "dotnet build -c Release && dotnet test -c Release --no-build" origin/main`, and that the coverage gate passes. Open the pull request `feat(connection-recovery): connect the controller by hand`, and verify `build-test`, `commit-messages` and `pr-title` pass.
+- [x] 6.2 Check that every commit builds and passes the tests with `git rebase --exec "dotnet build -c Release && dotnet test -c Release --no-build" origin/main`, and that the coverage gate passes. Open the pull request `feat(connection-recovery): connect the controller by hand`, and verify `build-test`, `commit-messages` and `pr-title` pass.
 
 ## Workflow follow-up
 

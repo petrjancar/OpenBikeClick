@@ -32,7 +32,7 @@ Only one instance of the app SHALL run. A second launch SHALL bring the first wi
 - **THEN** the first window is activated and no second process keeps running (test scenario 11)
 
 ### Requirement: Controller card
-The Status page SHALL show the controller's state: connected, connecting, asleep, not connected, no controller chosen, or unavailable. It SHALL also show its name and model, battery level and address when known (FR-23).
+The Status page SHALL show the controller's state: connected, connecting, asleep, not connected, waiting for a manual connect, no controller chosen, or unavailable. It SHALL also show its name and model, battery level and address when known (FR-23).
 
 #### Scenario: Riding
 - **WHEN** the controller is connected with 80 % battery
@@ -45,6 +45,14 @@ The Status page SHALL show the controller's state: connected, connecting, asleep
 #### Scenario: No controller chosen
 - **WHEN** no controller is remembered
 - **THEN** the card shows "No controller", "Choose your Zwift Click V2 (right unit) to start." and a "Choose controller" button that opens the Devices page
+
+#### Scenario: Waiting for a manual connect
+- **WHEN** the app has started with a remembered controller whose "Connect when the app starts" box is cleared, and the user has not connected it yet
+- **THEN** the card shows "Not connected", "Zwift Click V2 · right unit", "Press Connect when you are ready to ride." and a "Connect" button
+
+#### Scenario: Connect from the Status page
+- **WHEN** the card waits for a manual connect and the user presses "Connect"
+- **THEN** the card shows "Connecting…" and the controller is connected once it advertises
 
 ### Requirement: MyWhoosh card
 The Status page SHALL show whether a client is connected or the app is waiting for MyWhoosh, the client's app ID and version once its App Info arrives, and the advertised name and the actual port (FR-23). When the App Info leaves out shifting or steering, the card SHALL show "Connected" in the caution tone, and say what is missing in place of the port line.
@@ -123,7 +131,7 @@ When the server has been advertising for 2 minutes without any client connecting
 - **THEN** the hint disappears
 
 ### Requirement: Device list
-The Devices page SHALL list the right-hand Click V2 units found by a scan, mark the remembered one, and offer Scan, Connect and Forget (FR-24). It SHALL never list a left-hand Click V2 or another controller. It SHALL say that the controller must not be paired in another app (FR-13).
+The Devices page SHALL list the right-hand Click V2 units found by a scan, mark the remembered one, and offer Scan, Connect and Forget (FR-24). The remembered one SHALL also offer the check box "Connect when the app starts". It SHALL never list a left-hand Click V2 or another controller. It SHALL say that the controller must not be paired in another app (FR-13).
 
 #### Scenario: Scan finds controllers
 - **WHEN** the user scans and two right-hand Click V2 units advertise
@@ -140,6 +148,18 @@ The Devices page SHALL list the right-hand Click V2 units found by a scan, mark 
 #### Scenario: Nothing found
 - **WHEN** a scan has found no right-hand Click V2
 - **THEN** the page shows "No controllers found yet" and "Press any button on your Zwift Click V2 to wake it. It shows up here within a few seconds."
+
+#### Scenario: Remembered controller's check box
+- **WHEN** the Devices page lists the remembered controller
+- **THEN** its card shows the check box "Connect when the app starts" with its saved value, and no other card shows it
+
+#### Scenario: Remembered controller already connected
+- **WHEN** the app is connecting or connected to the remembered controller
+- **THEN** its Connect button stays visible and is disabled
+
+#### Scenario: Remembered controller waiting for a manual connect
+- **WHEN** the app waits for a manual connect and the user presses Connect on the remembered controller's card
+- **THEN** the button is disabled, the card shows "Connecting…", and the controller is connected once it advertises
 
 ### Requirement: Settings page
 The Settings page SHALL offer the raw BLE dump switch, show the log folder path as text, and show the app version. An Updates section SHALL offer the two update switches with accessible names and say what the check sends. Its About section SHALL also show a link labelled with the repository address, `github.com/petrjancar/OpenBikeClick`, that opens https://github.com/petrjancar/OpenBikeClick in the default browser. The link SHALL be reachable with the keyboard and have an accessible name.
