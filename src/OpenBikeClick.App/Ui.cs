@@ -1,7 +1,6 @@
 using System.Globalization;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
-using Microsoft.UI.Xaml.Media;
 using OpenBikeClick.Presentation;
 
 namespace OpenBikeClick.App;
@@ -19,14 +18,4 @@ internal static class Ui
         MessageSeverity.Warning => InfoBarSeverity.Warning,
         _ => InfoBarSeverity.Informational,
     };
-
-    public static Brush ToneBrush(CardTone tone) => (Brush)Application.Current.Resources[tone switch
-    {
-        CardTone.Ok => "SystemFillColorSuccessBrush",
-        CardTone.Busy => "AccentFillColorDefaultBrush",
-        CardTone.Warning => "SystemFillColorCautionBrush",
-        CardTone.Error => "SystemFillColorCriticalBrush",
-        CardTone.Idle => "SystemFillColorNeutralBrush",
-        _ => "ControlStrongStrokeColorDisabledBrush",
-    }];
 }

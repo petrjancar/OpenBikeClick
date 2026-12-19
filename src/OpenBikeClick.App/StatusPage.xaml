@@ -14,6 +14,31 @@
             <Setter Property="CornerRadius" Value="8" />
             <Setter Property="Padding" Value="16" />
         </Style>
+
+        <!--  The dot of each state. ThemeResource keeps its colour right when Windows switches between light and dark.  -->
+        <Style x:Key="Dot" TargetType="Ellipse">
+            <Setter Property="Width" Value="10" />
+            <Setter Property="Height" Value="10" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+        <Style x:Key="OkDot" BasedOn="{StaticResource Dot}" TargetType="Ellipse">
+            <Setter Property="Fill" Value="{ThemeResource SystemFillColorSuccessBrush}" />
+        </Style>
+        <Style x:Key="BusyDot" BasedOn="{StaticResource Dot}" TargetType="Ellipse">
+            <Setter Property="Fill" Value="{ThemeResource AccentFillColorDefaultBrush}" />
+        </Style>
+        <Style x:Key="WarningDot" BasedOn="{StaticResource Dot}" TargetType="Ellipse">
+            <Setter Property="Fill" Value="{ThemeResource SystemFillColorCautionBrush}" />
+        </Style>
+        <Style x:Key="ErrorDot" BasedOn="{StaticResource Dot}" TargetType="Ellipse">
+            <Setter Property="Fill" Value="{ThemeResource SystemFillColorCriticalBrush}" />
+        </Style>
+        <Style x:Key="IdleDot" BasedOn="{StaticResource Dot}" TargetType="Ellipse">
+            <Setter Property="Fill" Value="{ThemeResource SystemFillColorNeutralBrush}" />
+        </Style>
+        <Style x:Key="NoneDot" BasedOn="{StaticResource Dot}" TargetType="Ellipse">
+            <Setter Property="Fill" Value="{ThemeResource ControlStrongStrokeColorDisabledBrush}" />
+        </Style>
     </UserControl.Resources>
     <Grid Padding="24,16,24,24" RowSpacing="12">
         <VisualStateManager.VisualStateGroups>
@@ -83,7 +108,7 @@
                 <StackPanel Spacing="6">
                     <TextBlock Style="{StaticResource BodyStrongTextBlockStyle}" Text="Controller" />
                     <StackPanel Orientation="Horizontal" Spacing="8">
-                        <Ellipse Width="10" Height="10" VerticalAlignment="Center" Fill="{x:Bind local:Ui.ToneBrush(ViewModel.Controller.Tone), Mode=OneWay}" />
+                        <Ellipse Style="{x:Bind DotStyle(ViewModel.Controller.Tone), Mode=OneWay}" />
                         <TextBlock Style="{StaticResource SubtitleTextBlockStyle}" Text="{x:Bind ViewModel.Controller.State, Mode=OneWay}" />
                     </StackPanel>
                     <TextBlock Text="{x:Bind ViewModel.Controller.Line1, Mode=OneWay}" TextWrapping="Wrap" />
@@ -109,7 +134,7 @@
                 <StackPanel Spacing="6">
                     <TextBlock Style="{StaticResource BodyStrongTextBlockStyle}" Text="MyWhoosh" />
                     <StackPanel Orientation="Horizontal" Spacing="8">
-                        <Ellipse Width="10" Height="10" VerticalAlignment="Center" Fill="{x:Bind local:Ui.ToneBrush(ViewModel.MyWhoosh.Tone), Mode=OneWay}" />
+                        <Ellipse Style="{x:Bind DotStyle(ViewModel.MyWhoosh.Tone), Mode=OneWay}" />
                         <TextBlock Style="{StaticResource SubtitleTextBlockStyle}" Text="{x:Bind ViewModel.MyWhoosh.State, Mode=OneWay}" />
                     </StackPanel>
                     <TextBlock Text="{x:Bind ViewModel.MyWhoosh.Line1, Mode=OneWay}" TextWrapping="Wrap" />
