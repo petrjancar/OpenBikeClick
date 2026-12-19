@@ -29,7 +29,7 @@
                             <TextBlock
                                 Foreground="{ThemeResource TextFillColorSecondaryBrush}"
                                 Style="{StaticResource CaptionTextBlockStyle}"
-                                Text="The close button hides the window, and OpenBikeClick keeps running as an icon next to the clock. To quit, right-click the icon."
+                                Text="The close button hides the window, and OpenBikeClick keeps running in the notification area."
                                 TextWrapping="Wrap" />
                         </StackPanel>
                         <ToggleSwitch
@@ -50,7 +50,7 @@
                             <TextBlock
                                 Foreground="{ThemeResource TextFillColorSecondaryBrush}"
                                 Style="{StaticResource CaptionTextBlockStyle}"
-                                Text="Starts OpenBikeClick when you sign in. With the switch above on, only the icon next to the clock appears, without the window."
+                                Text="Starts when you sign in."
                                 TextWrapping="Wrap" />
                         </StackPanel>
                         <ToggleSwitch
@@ -76,7 +76,7 @@
                         <TextBlock
                             Foreground="{ThemeResource TextFillColorSecondaryBrush}"
                             Style="{StaticResource CaptionTextBlockStyle}"
-                            Text="Write every message from the controller to the log file as hex. Turn on only when reporting a problem."
+                            Text="Turn on only when reporting a problem."
                             TextWrapping="Wrap" />
                     </StackPanel>
                     <ToggleSwitch
@@ -146,11 +146,6 @@
                             OnContent="On"
                             IsOn="{x:Bind ViewModel.IncludePrereleases, Mode=TwoWay}" />
                     </Grid>
-                    <TextBlock
-                        Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                        Style="{StaticResource CaptionTextBlockStyle}"
-                        Text="Nothing about your PC, controller or rides is sent. A new version is never downloaded or installed by the app."
-                        TextWrapping="Wrap" />
                 </StackPanel>
             </Border>
 

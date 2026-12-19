@@ -7,6 +7,7 @@ A rider has to start OpenBikeClick before every ride. The developer asked for an
 - The **General** section of Settings gets a second switch, "Start with Windows", off by default. Nothing starts by itself until the rider turns it on.
 - With it on, Windows starts OpenBikeClick when the rider signs in. When "Keep running when the window is closed" is on too, only the icon next to the clock appears; otherwise the window opens as after a start by hand.
 - The switch shows what Windows will do. When the rider turns OpenBikeClick off under Startup apps in Windows Settings or Task Manager, the switch shows Off, and turning it on in the app allows the start again.
+- The captions on the Settings page get shorter, as the developer asked after trying the switch. The line about what the update check sends goes; the README still says it.
 - The uninstaller removes the entry. Installing a newer version keeps it.
 - The design canvas shows the new switch in both themes. `docs/ui-design/README.md` records the approved version.
 
@@ -20,7 +21,7 @@ Not in this change: the version number. Release 1.0.0 follows in its own pull re
 
 ### Modified Capabilities
 
-- `status-ui`: the General section of the Settings page gets the second switch.
+- `status-ui`: the General section of the Settings page gets the second switch; the Updates section no longer says what the check sends.
 - `distribution`: uninstalling also removes the entry that starts the app with Windows, and an upgrade keeps it.
 
 ## Impact
