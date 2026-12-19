@@ -17,7 +17,7 @@ While "Keep running when the window is closed" is on, the app SHALL show one ico
 - **THEN** the icon disappears, and closing the window quits the app
 
 #### Scenario: App started with the switch on
-- **WHEN** the app starts with the switch saved as on
+- **WHEN** the user starts the app with the switch saved as on
 - **THEN** the window opens and the icon is in the notification area
 
 #### Scenario: Taskbar restarted

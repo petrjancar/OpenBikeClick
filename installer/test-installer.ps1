@@ -45,12 +45,28 @@ $uninstaller = Join-Path $installDir 'unins000.exe'
 $shortcut = Join-Path ([Environment]::GetFolderPath('Programs')) 'OpenBikeClick.lnk'
 $dataDir = Join-Path $env:LOCALAPPDATA 'OpenBikeClick'
 $marker = Join-Path $dataDir 'installer-check.txt'
+# "Start with Windows": the command Windows runs, and its note that the user turned it on or off.
+$startupKeys = @(
+    Get-SourceValue 'src/OpenBikeClick.App/RegistryStartupEntry.cs' 'RunKey = @"([^"]+)"'
+    Get-SourceValue 'src/OpenBikeClick.App/RegistryStartupEntry.cs' 'ApprovalKey = @"([^"]+)"'
+) | ForEach-Object { "HKCU:\$_" }
+$startupName = Get-SourceValue 'src/OpenBikeClick.App/RegistryStartupEntry.cs' 'ValueName = "([^"]+)"'
 $uninstallKeys = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall'
 
 function Get-AppEntry {
     @(Get-ChildItem -Path $uninstallKeys -ErrorAction SilentlyContinue |
             ForEach-Object { Get-ItemProperty -LiteralPath $_.PSPath } |
             Where-Object { $_.PSChildName -eq "${appId}_is1" -or $_.DisplayName -like 'OpenBikeClick*' })
+}
+
+function Get-StartupValue {
+    # One string per value: the pipeline would take the binary value apart into its bytes.
+    @(foreach ($key in $startupKeys) {
+            $value = (Get-Item -LiteralPath $key -ErrorAction SilentlyContinue)?.GetValue($startupName)
+            if ($null -ne $value) {
+                $value -join ','
+            }
+        })
 }
 
 function Assert([bool] $Condition, [string] $What) {
@@ -80,6 +96,9 @@ foreach ($existing in $installDir, $dataDir, $shortcut) {
 if ((Get-AppEntry).Count -gt 0) {
     throw 'OpenBikeClick is installed for this Windows user. The check would remove it; run it in CI or in a clean Windows account.'
 }
+if ((Get-StartupValue).Count -gt 0) {
+    throw 'OpenBikeClick starts with Windows for this user. The check would change that; run it in CI or in a clean Windows account.'
+}
 
 Write-Host '1. Install'
 Assert ((Invoke-Silently $setupPath) -eq 0) 'the installer succeeds'
@@ -92,13 +111,23 @@ Assert ($entries.Count -eq 1 -and $entries[0].DisplayVersion -eq $Version) "Wind
 foreach ($file in 'LICENSE.txt', 'THIRD-PARTY-NOTICES.txt', 'licences') {
     Assert (Test-Path -LiteralPath (Join-Path $installDir $file)) "$file is installed"
 }
+Assert ((Get-StartupValue).Count -eq 0) 'Windows does not start the app'
 
 Write-Host '2. Install again over it'
 New-Item -ItemType Directory -Path $dataDir | Out-Null
 Set-Content -LiteralPath $marker -Value 'kept'
+foreach ($key in $startupKeys) {
+    if (-not (Test-Path -LiteralPath $key)) {
+        New-Item -Path $key -Force | Out-Null
+    }
+}
+Set-ItemProperty -LiteralPath $startupKeys[0] -Name $startupName -Value "`"$exe`" --startup"
+Set-ItemProperty -LiteralPath $startupKeys[1] -Name $startupName -Value ([byte[]] (2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)) -Type Binary
+$startup = Get-StartupValue
 Assert ((Invoke-Silently $setupPath) -eq 0) 'the installer succeeds'
 Assert ((Get-AppEntry).Count -eq 1) 'Windows still lists the app once'
 Assert (Test-Path -LiteralPath $marker) 'the settings folder is kept'
+Assert ($startup.Count -eq 2 -and (Get-StartupValue) -join '|' -eq ($startup -join '|')) 'Windows still starts the app as before'
 
 Write-Host '3. Install and uninstall while the app is running'
 $before = (Get-Item -LiteralPath $uninstaller).LastWriteTimeUtc
@@ -122,6 +151,7 @@ while ((Test-Path -LiteralPath $installDir) -and [DateTime]::UtcNow -lt $deadlin
 Assert (-not (Test-Path -LiteralPath $installDir)) 'the app folder is gone'
 Assert (-not (Test-Path -LiteralPath $shortcut)) 'the Start menu shortcut is gone'
 Assert ((Get-AppEntry).Count -eq 0) 'Windows no longer lists the app'
+Assert ((Get-StartupValue).Count -eq 0) 'Windows no longer starts the app'
 Assert (Test-Path -LiteralPath $marker) 'the settings folder is kept'
 Remove-Item -LiteralPath $dataDir -Recurse -Force
 

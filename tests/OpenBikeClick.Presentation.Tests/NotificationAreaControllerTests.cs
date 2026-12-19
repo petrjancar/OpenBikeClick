@@ -128,6 +128,20 @@ public sealed class NotificationAreaControllerTests
         Assert.False(area.ShouldHideOnClose());
     }
 
+    [Theory]
+    [InlineData(true, true, false, true)]
+    [InlineData(false, true, false, false)]
+    [InlineData(true, false, false, false)]
+    [InlineData(true, true, true, false)]
+    public void App_starts_hidden_only_when_windows_starts_it_and_the_icon_is_there(bool startedByWindows, bool keepRunning, bool refused, bool hidden)
+    {
+        _icon.Refused = refused;
+        using var area = Create(keepRunning, out _);
+        area.Start();
+
+        Assert.Equal(hidden, area.ShouldStartHidden(startedByWindows));
+    }
+
     [Fact]
     public void Open_shows_the_window_and_quit_quits()
     {

@@ -5,8 +5,9 @@ using OpenBikeClick.Core.Logging;
 namespace OpenBikeClick.Presentation;
 
 /// <summary>
-/// The Settings page: the keep running switch, the raw BLE dump switch, the log folder, the update switches, the version
-/// and the repository link (FR-14, winui-app design D8, about-link design D1, update-notice design D6, tray-icon design D1).
+/// The Settings page: the keep running and start with Windows switches, the raw BLE dump switch, the log folder, the update switches, the version
+/// and the repository link (FR-14, winui-app design D8, about-link design D1, update-notice design D6, tray-icon design D1,
+/// start-with-windows design D2).
 /// </summary>
 public sealed class SettingsViewModel : ObservableObject
 {
@@ -15,16 +16,21 @@ public sealed class SettingsViewModel : ObservableObject
 
     private readonly SettingsService _settings;
     private readonly ActivityLog _log;
+    private readonly StartupSwitch _startup;
+    private bool _startWithWindows;
 
-    public SettingsViewModel(SettingsService settings, ActivityLog log, string logFolder, string version, IAppActions actions)
+    public SettingsViewModel(SettingsService settings, ActivityLog log, string logFolder, string version, IAppActions actions, StartupSwitch startup)
     {
         ArgumentNullException.ThrowIfNull(settings);
         ArgumentNullException.ThrowIfNull(log);
         ArgumentNullException.ThrowIfNull(logFolder);
         ArgumentNullException.ThrowIfNull(version);
         ArgumentNullException.ThrowIfNull(actions);
+        ArgumentNullException.ThrowIfNull(startup);
         _settings = settings;
         _log = log;
+        _startup = startup;
+        _startWithWindows = startup.IsOn;
         LogFolder = logFolder;
         Version = version;
         OpenLogFolderCommand = new RelayCommand(() => actions.OpenFolder(LogFolder));
@@ -45,6 +51,25 @@ public sealed class SettingsViewModel : ObservableObject
             }
         }
     }
+
+    /// <summary>Starting the app when the user signs in: Windows keeps it, not the settings file.</summary>
+    public bool StartWithWindows
+    {
+        get => _startWithWindows;
+        set
+        {
+            if (value != _startWithWindows)
+            {
+                // Read back, and reported also when nothing changed, so that a refused change puts the switch back.
+                _startup.Set(value);
+                _startWithWindows = _startup.IsOn;
+                OnPropertyChanged();
+            }
+        }
+    }
+
+    /// <summary>Takes over what the user changed in Windows Settings since the page was last shown.</summary>
+    public void Refresh() => SetProperty(ref _startWithWindows, _startup.IsOn, nameof(StartWithWindows));
 
     /// <summary>The raw BLE dump switch: saved at once and applied without a restart.</summary>
     public bool RawDump

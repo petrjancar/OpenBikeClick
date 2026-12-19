@@ -24,8 +24,11 @@ public partial class App : Application
         _window.Attach(_services);
         _window.Closed += OnClosed;
         _instance.Activated += (_, _) => _window.DispatcherQueue.TryEnqueue(_window.BringToFront);
-        _window.Activate();
         _services.NotificationArea.Start();
+        if (!_services.NotificationArea.ShouldStartHidden(Program.StartedByWindows))
+        {
+            _window.Activate();
+        }
 
         try
         {

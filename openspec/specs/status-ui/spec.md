@@ -166,7 +166,7 @@ The Devices page SHALL list the right-hand Click V2 units found by a scan, mark 
 - **THEN** the button is disabled, the card shows "Connecting…", and the controller is connected once it advertises
 
 ### Requirement: Settings page
-The Settings page SHALL offer the raw BLE dump switch, show the log folder path as text, and show the app version. An Updates section SHALL offer the two update switches with accessible names and say what the check sends. Its About section SHALL also show a link labelled with the repository address, `github.com/petrjancar/OpenBikeClick`, that opens https://github.com/petrjancar/OpenBikeClick in the default browser. The link SHALL be reachable with the keyboard and have an accessible name.
+The Settings page SHALL offer the raw BLE dump switch, show the log folder path as text, and show the app version. An Updates section SHALL offer the two update switches with accessible names. Its About section SHALL also show a link labelled with the repository address, `github.com/petrjancar/OpenBikeClick`, that opens https://github.com/petrjancar/OpenBikeClick in the default browser. The link SHALL be reachable with the keyboard and have an accessible name.
 
 #### Scenario: Settings page opened
 - **WHEN** the user opens the Settings page
@@ -246,8 +246,8 @@ The Buttons page SHALL show a drawing of the right-hand Zwift Click V2 with a la
 - **THEN** it reads the drawing as one image named "Right-hand Zwift Click V2 with the buttons Y, Z, A, B and +", then each label with its detail line, in the order Y, Z, A, B, +
 
 ### Requirement: General section on the Settings page
-The Settings page SHALL start with a General section with the switch "Keep running when the window is closed". The switch SHALL have an accessible name, and the section SHALL say that the app then runs as an icon next to the clock and how to quit it.
+The Settings page SHALL start with a General section with the switches "Keep running when the window is closed" and "Start with Windows", in this order. Both SHALL have accessible names. The section SHALL say that the app keeps running in the notification area, and that it starts when the user signs in.
 
 #### Scenario: General section shown
 - **WHEN** the user opens the Settings page
-- **THEN** the General section is the first one and shows "Keep running when the window is closed" in its saved state
+- **THEN** the General section is the first one and shows "Keep running when the window is closed" in its saved state and "Start with Windows" as Windows has it

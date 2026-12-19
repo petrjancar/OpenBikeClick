@@ -81,6 +81,43 @@ internal sealed class RecordingActions : IAppActions
     public void Quit() => Calls.Add("quit");
 }
 
+/// <summary>Windows' startup entry of the app, kept in memory.</summary>
+internal sealed class FakeStartupEntry : IStartupEntry
+{
+    public string? Command { get; set; }
+
+    public byte[]? Approval { get; set; }
+
+    /// <summary>When set, Windows refuses every change with it.</summary>
+    public Exception? Refusal { get; set; }
+
+    public Exception? ReadFailure { get; set; }
+
+    public string? ReadCommand() => ReadFailure is { } failure ? throw failure : Command;
+
+    public byte[]? ReadApproval() => ReadFailure is { } failure ? throw failure : Approval;
+
+    public void WriteCommand(string? command)
+    {
+        ThrowIfRefused();
+        Command = command;
+    }
+
+    public void RemoveApproval()
+    {
+        ThrowIfRefused();
+        Approval = null;
+    }
+
+    private void ThrowIfRefused()
+    {
+        if (Refusal is { } refusal)
+        {
+            throw refusal;
+        }
+    }
+}
+
 /// <summary>A notification area that refuses the icon when the test says so.</summary>
 internal sealed class FakeNotificationAreaIcon : INotificationAreaIcon
 {
