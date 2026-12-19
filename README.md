@@ -12,16 +12,11 @@ Shift gears in MyWhoosh with a Zwift Click V2. OpenBikeClick is a small Windows 
 
 ## Features
 
-- **Y shifts up, B shifts down** on the right-hand Zwift Click V2. Each press is one shift, and quick presses are neither lost nor doubled.
-- **Z steers left, A steers right** in a MyWhoosh ride, for as long as you hold the button.
-- **Shows the button map:** the **Buttons** page has a picture of the controller with what each button does.
-- **No pairing in Windows.** The app finds the controller itself and remembers it.
-- **MyWhoosh finds the app by itself** when it searches for OpenBikeControl devices. MyWhoosh must run on the same PC.
-- **Reconnects by itself** when the controller wakes from sleep, after the PC wakes up, when Bluetooth is turned off and on again, and when MyWhoosh restarts.
-- **Connects when you want:** clear **Connect when the app starts** under the saved controller on **Devices**, and the app leaves the controller free until you press **Connect**. From then on it reconnects by itself.
-- **Keeps running without its window:** turn on **Keep running when the window is closed** in **Settings**, and the close button hides the window while the app goes on as an icon next to the clock. Click the icon to open the window; right-click it for **Open** and **Quit**. Windows may put the icon behind the arrow for hidden icons; drag it from there to the taskbar to keep it in view.
-- **Starts with Windows** if you want: turn on **Start with Windows** in **Settings**. With **Keep running when the window is closed** on as well, only the icon appears after you sign in. The app then also connects the controller at each sign-in; to leave it free for another app, clear **Connect when the app starts**.
-- **Shows what is happening:** the state of the controller (with its battery level) and of MyWhoosh, and a log of every press and how long it took to pass on.
+- **Y and B shift** up and down, **Z and A steer** left and right, on the right-hand Zwift Click V2.
+- **Finds the controller by itself** and remembers it; there is no pairing in Windows.
+- **Reconnects by itself** when the controller wakes up, the PC wakes up or MyWhoosh restarts.
+- **Shows what is happening:** the controller with its battery level, MyWhoosh on the same PC, and every press.
+- **Runs in the background** if you want, as an icon in the notification area, and starts with Windows. Both are in **Settings** and off at first.
 
 ## Download and install
 
@@ -51,10 +46,8 @@ In **Settings**, **Updates**, you can turn the check off, or include pre-release
 ## Limitations
 
 - Only the right-hand Zwift Click V2 is supported, with the fixed assignment above, also shown on the **Buttons** page. The + button does nothing. The left-hand unit, the Click V1, Zwift Play and Zwift Ride do not appear in **Devices**.
-- Only MyWhoosh on the same PC is supported and tested. The controller does not vibrate when you shift.
-- Steering moves the rider across the road; it does not choose the direction at a junction, which MyWhoosh does not offer to OpenBikeControl devices yet. If MyWhoosh stops listing steering, the **Status** page shows "MyWhoosh did not report steering support"; the app still sends it.
+- Steering moves the rider across the road; it does not choose the direction at a junction, which MyWhoosh does not offer to OpenBikeControl devices yet.
 - After about a minute without a press the controller goes to sleep, and the Status page shows it as **Asleep**. Press any button to wake it; that press does not shift or steer, and the app reconnects within a few seconds.
-- One MyWhoosh at a time: a new connection replaces the previous one.
 
 ## Privacy
 
