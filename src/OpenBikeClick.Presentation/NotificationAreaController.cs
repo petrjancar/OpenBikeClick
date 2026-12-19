@@ -39,6 +39,12 @@ public sealed class NotificationAreaController : IDisposable
     /// </summary>
     public bool ShouldHideOnClose() => !_disposed && _settings.Current.KeepRunningWhenClosed && _icon.Show();
 
+    /// <summary>
+    /// Whether the app shows only its icon after it has started: when Windows started it and closing the window would
+    /// hide it too (start-with-windows design D3).
+    /// </summary>
+    public bool ShouldStartHidden(bool startedByWindows) => startedByWindows && ShouldHideOnClose();
+
     /// <summary>Removes the icon; on the UI thread.</summary>
     public void Dispose()
     {

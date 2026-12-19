@@ -31,6 +31,7 @@ internal sealed class NotificationAreaIcon : INotificationAreaIcon, IDisposable
     private readonly uint _taskbarCreated;
     private readonly HWND _window;
     private HICON _picture;
+    private bool _wanted;
     private bool _shown;
 
     public NotificationAreaIcon(string iconPath)
@@ -53,6 +54,8 @@ internal sealed class NotificationAreaIcon : INotificationAreaIcon, IDisposable
             return false;
         }
 
+        _wanted = true;
+
         // Modifying fails when the icon is not there, for example after Explorer has stopped.
         _shown = (_shown && Notify(NOTIFY_ICON_MESSAGE.NIM_MODIFY)) || Add();
         return _shown;
@@ -60,6 +63,7 @@ internal sealed class NotificationAreaIcon : INotificationAreaIcon, IDisposable
 
     public void Hide()
     {
+        _wanted = false;
         if (_shown)
         {
             _shown = false;
@@ -162,9 +166,9 @@ internal sealed class NotificationAreaIcon : INotificationAreaIcon, IDisposable
             return new LRESULT(0);
         }
 
-        if (message == _taskbarCreated && _shown)
+        if (message == _taskbarCreated && _wanted)
         {
-            // Explorer has restarted and knows nothing about the icon.
+            // Explorer has restarted and knows nothing about the icon, or has only now started after the sign-in.
             _shown = Add();
         }
         else if (message == PInvoke.WM_DPICHANGED && _shown)

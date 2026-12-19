@@ -74,6 +74,15 @@ public sealed partial class MainWindow : Window
         ShowPage(StatusTag);
         AttachUpdateNotice(services.UpdateNotice);
 
+        // The rider may come back from Windows Settings, where "Start with Windows" can be turned off too.
+        Activated += (_, e) =>
+        {
+            if (e.WindowActivationState != WindowActivationState.Deactivated)
+            {
+                services.Settings.Refresh();
+            }
+        };
+
         // The close button, Alt+F4 and the taskbar's Close window hide the window while the icon is shown (tray-icon D2).
         AppWindow.Closing += (_, e) =>
         {

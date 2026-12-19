@@ -1,6 +1,7 @@
 using Microsoft.UI.Dispatching;
 using Microsoft.UI.Xaml;
 using Microsoft.Windows.AppLifecycle;
+using OpenBikeClick.Presentation;
 using Windows.Win32;
 
 namespace OpenBikeClick.App;
@@ -19,6 +20,9 @@ public static class Program
     /// </summary>
     public const string RunningMutexName = "OpenBikeClick.Running";
 
+    /// <summary>True when Windows started the app at sign-in, not the user.</summary>
+    public static bool StartedByWindows { get; } = StartupSwitch.IsStartedByWindows(Environment.GetCommandLineArgs().Skip(1));
+
     [STAThread]
     public static int Main()
     {
@@ -26,7 +30,12 @@ public static class Program
         var instance = AppInstance.FindOrRegisterForKey(InstanceKey);
         if (!instance.IsCurrent)
         {
-            RedirectToFirst(instance);
+            // The user did not ask for the window when Windows starts the app a second time.
+            if (!StartedByWindows)
+            {
+                RedirectToFirst(instance);
+            }
+
             return 0;
         }
 
