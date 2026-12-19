@@ -99,7 +99,7 @@ Running an installer when OpenBikeClick is already installed SHALL replace the i
 - **THEN** the app is version 1.3.0, reconnects to the remembered controller, and is listed once in Windows Settings
 
 ### Requirement: Running app
-When the app is running, the installer and the uninstaller SHALL ask the user to close it and SHALL change nothing until it is closed or the user cancels. They SHALL NOT close the app themselves, because a ride may be in progress.
+When the app is running, the installer and the uninstaller SHALL ask the user to close it and SHALL change nothing until it is closed or the user cancels. They SHALL NOT close the app themselves, because a ride may be in progress. The question SHALL say how to quit the app when its window is closed and only its icon next to the clock is left.
 
 #### Scenario: Upgrade during a ride
 - **WHEN** the user runs the installer while the app is running
@@ -108,6 +108,10 @@ When the app is running, the installer and the uninstaller SHALL ask the user to
 #### Scenario: Cancelled
 - **WHEN** the user cancels at that question
 - **THEN** the installed version is unchanged
+
+#### Scenario: App running without its window
+- **WHEN** the user runs the installer or the uninstaller while the app runs with its window hidden
+- **THEN** the question says to right-click the icon next to the clock and choose Quit, and after that the user can continue
 
 ### Requirement: Uninstalling
 The installer SHALL register an uninstaller in Windows (FR-27). Uninstalling SHALL remove the app's files, the Start menu shortcut and the Windows app entry, and SHALL keep the settings and logs in `%LocalAppData%\OpenBikeClick`.

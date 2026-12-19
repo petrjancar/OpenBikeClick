@@ -18,18 +18,22 @@ The app SHALL show one WinUI 3 window in native Fluent design with a Mica backdr
 - **THEN** the navigation pane shows icons only and the Controller and MyWhoosh cards stack
 
 ### Requirement: Closing the window exits the app
-Closing the window SHALL stop the controller link, withdraw the advertisement, stop the OBC server and end the process (FR-22).
+While "Keep running when the window is closed" is off, which is the default, closing the window SHALL stop the controller link, withdraw the advertisement, stop the OBC server and end the process (FR-22). While it is on, closing the window hides it, as the `notification-area` capability describes.
 
 #### Scenario: Window closed
-- **WHEN** the user closes the window while the controller and MyWhoosh are connected
+- **WHEN** "Keep running when the window is closed" is off and the user closes the window while the controller and MyWhoosh are connected
 - **THEN** the process ends, and MyWhoosh sees the connection closed
 
 ### Requirement: Single instance
-Only one instance of the app SHALL run. A second launch SHALL bring the first window to the front and exit without starting a second server (FR-21).
+Only one instance of the app SHALL run. A second launch SHALL bring the first window to the front, also when it is hidden, and exit without starting a second server (FR-21).
 
 #### Scenario: Second launch
 - **WHEN** the app is running and the user starts it again
 - **THEN** the first window is activated and no second process keeps running (test scenario 11)
+
+#### Scenario: Second launch while the window is hidden
+- **WHEN** the app runs with its window hidden and the user starts it again from the Start menu
+- **THEN** the hidden window opens in front, and no second process keeps running
 
 ### Requirement: Controller card
 The Status page SHALL show the controller's state: connected, connecting, asleep, not connected, waiting for a manual connect, no controller chosen, or unavailable. It SHALL also show its name and model, battery level and address when known (FR-23).
@@ -240,3 +244,10 @@ The Buttons page SHALL show a drawing of the right-hand Zwift Click V2 with a la
 #### Scenario: Page read by a screen reader
 - **WHEN** a screen reader reads the Buttons page
 - **THEN** it reads the drawing as one image named "Right-hand Zwift Click V2 with the buttons Y, Z, A, B and +", then each label with its detail line, in the order Y, Z, A, B, +
+
+### Requirement: General section on the Settings page
+The Settings page SHALL start with a General section with the switch "Keep running when the window is closed". The switch SHALL have an accessible name, and the section SHALL say that the app then runs as an icon next to the clock and how to quit it.
+
+#### Scenario: General section shown
+- **WHEN** the user opens the Settings page
+- **THEN** the General section is the first one and shows "Keep running when the window is closed" in its saved state

@@ -19,7 +19,7 @@
 
 ## 5. Check and pull request
 
-- [ ] 5.1 Developer step. Start the built app with your Zwift Click V2 and MyWhoosh, and then:
+- [x] 5.1 Developer step. Start the built app with your Zwift Click V2 and MyWhoosh, and then:
   1. close the window with the switch off: the app quits as before;
   2. start it again, turn on "Keep running when the window is closed" in Settings, and find the icon next to the clock or behind the arrow;
   3. close the window during a ride: Y, B, Z and A still work in MyWhoosh;
@@ -30,7 +30,7 @@
   8. with the window hidden, sign out of Windows: nothing blocks the sign-out.
 
   Send back "ok", or what differs.
-- [ ] 5.2 Check that every commit builds and passes the tests with `git rebase --exec "dotnet build -c Release && dotnet test -c Release --no-build" origin/main`, and that the coverage gate passes. Open the pull request `feat(notification-area): keep running next to the clock`, and verify that `build-test`, `commit-messages` and `pr-title` pass.
+- [x] 5.2 Check that every commit builds and passes the tests with `git rebase --exec "dotnet build -c Release && dotnet test -c Release --no-build" origin/main`, and that the coverage gate passes. Open the pull request `feat(notification-area): keep running next to the clock`, and verify that `build-test`, `commit-messages` and `pr-title` pass.
 
 ## Workflow follow-up
 
