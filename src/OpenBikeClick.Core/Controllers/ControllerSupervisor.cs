@@ -22,6 +22,9 @@ public enum ControllerLinkState
 
     /// <summary>The last connect failed; waiting before the next attempt.</summary>
     ConnectFailed,
+
+    /// <summary>A controller is chosen, and the app waits for the user before the first connect (manual-connect design D2).</summary>
+    WaitingForConnect,
 }
 
 /// <summary>
@@ -43,6 +46,7 @@ public sealed class ControllerSupervisor : IAsyncDisposable
     private readonly Lock _gate = new();
 
     private ulong? _target;
+    private bool _waitForUser;
     private bool _started;
     private bool _disposed;
     private int _generation;
@@ -107,25 +111,51 @@ public sealed class ControllerSupervisor : IAsyncDisposable
 
     public BluetoothAdapterState Adapter => _adapter.State;
 
+    /// <summary>True while the app waits for the user before connecting <see cref="Target"/>.</summary>
+    public bool IsWaitingForUser
+    {
+        get
+        {
+            lock (_gate)
+            {
+                return _waitForUser;
+            }
+        }
+    }
+
     /// <summary>Reads the adapter and starts keeping <paramref name="target"/> connected.</summary>
-    public async Task StartAsync(ulong? target, CancellationToken cancellationToken)
+    public Task StartAsync(ulong? target, CancellationToken cancellationToken) => StartAsync(target, waitForUser: false, cancellationToken);
+
+    /// <summary>Connects the chosen controller after <see cref="StartAsync(ulong?, bool, CancellationToken)"/> waited for the user.</summary>
+    public Task ConnectAsync() => SetTargetAsync(Target);
+
+    /// <summary>
+    /// Reads the adapter and starts keeping <paramref name="target"/> connected, or with <paramref name="waitForUser"/>
+    /// waits for <see cref="ConnectAsync"/> first.
+    /// </summary>
+    public async Task StartAsync(ulong? target, bool waitForUser, CancellationToken cancellationToken)
     {
         await _adapter.StartAsync(cancellationToken).ConfigureAwait(false);
         lock (_gate)
         {
             _target = target;
+            _waitForUser = waitForUser;
             _started = true;
         }
 
         await RestartAsync().ConfigureAwait(false);
     }
 
-    /// <summary>Chooses another controller (connect) or none (forget); the current link is closed first (FR-8).</summary>
+    /// <summary>
+    /// Chooses another controller (connect) or none (forget); the current link is closed first (FR-8). Either ends a wait
+    /// for the user.
+    /// </summary>
     public Task SetTargetAsync(ulong? address)
     {
         lock (_gate)
         {
             _target = address;
+            _waitForUser = false;
         }
 
         return RestartAsync();
@@ -200,11 +230,13 @@ public sealed class ControllerSupervisor : IAsyncDisposable
 
             ulong? target;
             bool started;
+            bool waitForUser;
             int generation;
             lock (_gate)
             {
                 target = _target;
                 started = _started;
+                waitForUser = _waitForUser;
                 generation = _generation;
             }
 
@@ -217,6 +249,12 @@ public sealed class ControllerSupervisor : IAsyncDisposable
             if (_adapter.State != BluetoothAdapterState.On)
             {
                 SetState(ControllerLinkState.Unavailable);
+                return;
+            }
+
+            if (waitForUser)
+            {
+                SetState(ControllerLinkState.WaitingForConnect);
                 return;
             }
 

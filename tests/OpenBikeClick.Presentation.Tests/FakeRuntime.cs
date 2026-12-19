@@ -52,6 +52,14 @@ internal sealed class FakeRuntime : IBridgeRuntime
         Target = address;
     }
 
+    public int Connects { get; private set; }
+
+    public Task ConnectAsync()
+    {
+        Connects++;
+        return Task.CompletedTask;
+    }
+
     public void Retry() => Retries++;
 }
 

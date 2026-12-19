@@ -72,7 +72,7 @@ public sealed class JsonSettingsStore(string folder) : ISettingsStore
             return new SettingsLoad(new AppSettings(null, file.RawDump, file.CheckForUpdates, file.IncludePrereleases), $"The settings name a controller with an invalid address \"{file.Controller.Address}\"; no controller is remembered.");
         }
 
-        var controller = new RememberedController(address, file.Controller.Model, file.Controller.Side, file.Controller.Name ?? "");
+        var controller = new RememberedController(address, file.Controller.Model, file.Controller.Side, file.Controller.Name ?? "", file.Controller.ConnectOnStartup);
         if (!controller.IsSupported)
         {
             return new SettingsLoad(new AppSettings(null, file.RawDump, file.CheckForUpdates, file.IncludePrereleases), $"The settings name a controller that is not a right-hand Click V2 ({file.Controller.Model} {file.Controller.Side}); no controller is remembered.");
@@ -89,7 +89,7 @@ public sealed class JsonSettingsStore(string folder) : ISettingsStore
         var file = new SettingsFile
         {
             Controller = settings.Controller is { } c
-                ? new ControllerEntry { Address = BluetoothAddress.Format(c.Address), Model = c.Model, Side = c.Side, Name = c.Name }
+                ? new ControllerEntry { Address = BluetoothAddress.Format(c.Address), Model = c.Model, Side = c.Side, Name = c.Name, ConnectOnStartup = c.ConnectOnStartup }
                 : null,
             RawDump = settings.RawDump,
             CheckForUpdates = settings.CheckForUpdates,
@@ -149,5 +149,8 @@ public sealed class JsonSettingsStore(string folder) : ISettingsStore
         public ControllerSide Side { get; set; }
 
         public string? Name { get; set; }
+
+        /// <summary>True when the file does not mention it, as in files of older versions (manual-connect design D1).</summary>
+        public bool ConnectOnStartup { get; set; } = true;
     }
 }

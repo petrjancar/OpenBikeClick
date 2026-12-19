@@ -72,8 +72,10 @@
                             <Rectangle Width="30" Height="48" RadiusX="7" RadiusY="7" Fill="{ThemeResource ControllerFootBrush}" Stroke="{ThemeResource ControllerEdgeBrush}" StrokeThickness="2" />
                             <Line X1="1" Y1="31" X2="29" Y2="31" Stroke="{ThemeResource ControllerFootStepBrush}" StrokeThickness="1.5" />
                         </Canvas>
-                        <Rectangle Canvas.Left="179.15" Canvas.Top="64.15" Width="201.7" Height="201.7" RadiusX="72" RadiusY="72" Fill="Transparent" Stroke="{ThemeResource ControllerEdgeBrush}" StrokeThickness="4">
-                            <Rectangle.RenderTransform><RotateTransform Angle="45" CenterX="100.85" CenterY="100.85" /></Rectangle.RenderTransform>
+                        <!-- A Rectangle's stroke lies inside its bounds and a Path's is centred on its edge, so the outline grows 2 px
+                             per side to sit centred on the body like the tab's outline (manual-connect design D5). -->
+                        <Rectangle Canvas.Left="177.15" Canvas.Top="62.15" Width="205.7" Height="205.7" RadiusX="74" RadiusY="74" Fill="Transparent" Stroke="{ThemeResource ControllerEdgeBrush}" StrokeThickness="4">
+                            <Rectangle.RenderTransform><RotateTransform Angle="45" CenterX="102.85" CenterY="102.85" /></Rectangle.RenderTransform>
                         </Rectangle>
                         <Path Data="M225,252.6 Q242.8,270.4 242.8,279 Q242.8,296 259.8,296 H300.2 Q317.2,296 317.2,279 Q317.2,270.4 335,252.6 Z" Stroke="{ThemeResource ControllerEdgeBrush}" StrokeThickness="4" />
                         <Rectangle Canvas.Left="179.15" Canvas.Top="64.15" Width="201.7" Height="201.7" RadiusX="72" RadiusY="72" Fill="{ThemeResource ControllerBodyBrush}">

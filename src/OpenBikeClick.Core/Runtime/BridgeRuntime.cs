@@ -158,7 +158,13 @@ public sealed class BridgeRuntime : IBridgeRuntime, IAsyncDisposable
     private DateTimeOffset Now => _time.GetUtcNow();
 
     /// <summary>Starts the OBC server and keeps <paramref name="target"/> connected.</summary>
-    public async Task StartAsync(ulong? target, CancellationToken cancellationToken)
+    public Task StartAsync(ulong? target, CancellationToken cancellationToken) => StartAsync(target, waitForUser: false, cancellationToken);
+
+    /// <summary>
+    /// Starts the OBC server and keeps <paramref name="target"/> connected, or with <paramref name="waitForUser"/> waits for
+    /// <see cref="ConnectAsync"/> before the first connect (manual-connect design D2).
+    /// </summary>
+    public async Task StartAsync(ulong? target, bool waitForUser, CancellationToken cancellationToken)
     {
         await _lifecycle.WaitAsync(cancellationToken).ConfigureAwait(false);
         try
@@ -171,7 +177,7 @@ public sealed class BridgeRuntime : IBridgeRuntime, IAsyncDisposable
 
             _running = true;
             await StartServerAsync(cancellationToken).ConfigureAwait(false);
-            await _supervisor.StartAsync(target, cancellationToken).ConfigureAwait(false);
+            await _supervisor.StartAsync(target, waitForUser, cancellationToken).ConfigureAwait(false);
         }
         finally
         {
@@ -181,6 +187,9 @@ public sealed class BridgeRuntime : IBridgeRuntime, IAsyncDisposable
 
     /// <summary>Connects another controller, or forgets it with <c>null</c>.</summary>
     public Task SetTargetAsync(ulong? address) => _supervisor.SetTargetAsync(address);
+
+    /// <summary>Connects the chosen controller while the runtime waits for the user.</summary>
+    public Task ConnectAsync() => _supervisor.ConnectAsync();
 
     /// <summary>"Try again" after a failed connect.</summary>
     public void Retry() => _supervisor.Retry();
@@ -221,7 +230,8 @@ public sealed class BridgeRuntime : IBridgeRuntime, IAsyncDisposable
             _suspended = false;
             Raise(new PowerEvent(Now, Suspending: false));
             await StartServerAsync(CancellationToken.None).ConfigureAwait(false);
-            await _supervisor.StartAsync(_supervisor.Target, CancellationToken.None).ConfigureAwait(false);
+            // Before the first manual connect the wait goes on; after it the controller reconnects as usual.
+            await _supervisor.StartAsync(_supervisor.Target, _supervisor.IsWaitingForUser, CancellationToken.None).ConfigureAwait(false);
         }
         finally
         {

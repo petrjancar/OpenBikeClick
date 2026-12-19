@@ -158,6 +158,66 @@ public sealed class BridgeRuntimeTests : IAsyncDisposable
     }
 
     [Fact]
+    public async Task Waiting_for_the_user_starts_the_server_without_connecting()
+    {
+        _transport.AdvertiseOnScan.Add(Right);
+        _transport.AddConnection(Right);
+
+        await _runtime.StartAsync(Right, waitForUser: true, TestContext.Current.CancellationToken);
+
+        Assert.NotNull(_runtime.ServerPort);
+        Assert.Equal(ControllerLinkState.WaitingForConnect, _runtime.LinkState);
+        Assert.Equal(Right, _runtime.Target);
+        Assert.DoesNotContain("scan start", _transport.Log);
+    }
+
+    [Fact]
+    public async Task Connect_after_waiting_connects_the_controller()
+    {
+        _transport.AdvertiseOnScan.Add(Right);
+        _transport.AddConnection(Right);
+        await _runtime.StartAsync(Right, waitForUser: true, TestContext.Current.CancellationToken);
+
+        await _runtime.ConnectAsync();
+
+        await ReachAsync(ControllerLinkState.Ready);
+    }
+
+    [Fact]
+    public async Task Resume_before_the_first_connect_keeps_waiting()
+    {
+        _transport.AdvertiseOnScan.Add(Right);
+        _transport.AddConnection(Right);
+        await _runtime.StartAsync(Right, waitForUser: true, TestContext.Current.CancellationToken);
+
+        await _runtime.SuspendAsync();
+        await _runtime.ResumeAsync();
+
+        Assert.Equal(2, _servers.Count);
+        Assert.NotNull(_runtime.ServerPort);
+        Assert.Equal(ControllerLinkState.WaitingForConnect, _runtime.LinkState);
+        Assert.Equal(Right, _runtime.Target);
+        Assert.DoesNotContain("scan start", _transport.Log);
+    }
+
+    [Fact]
+    public async Task Resume_after_a_manual_connect_reconnects()
+    {
+        _transport.AdvertiseOnScan.Add(Right);
+        _transport.AddConnection(Right);
+        _transport.AddConnection(Right);
+        await _runtime.StartAsync(Right, waitForUser: true, TestContext.Current.CancellationToken);
+        await _runtime.ConnectAsync();
+        await ReachAsync(ControllerLinkState.Ready);
+
+        await _runtime.SuspendAsync();
+        await _runtime.ResumeAsync();
+
+        await ReachAsync(ControllerLinkState.Ready);
+        Assert.Equal(2, _transport.Log.Count(l => l == $"connect {Right:X}"));
+    }
+
+    [Fact]
     public async Task Second_resume_is_ignored()
     {
         _transport.AddConnection(Right);

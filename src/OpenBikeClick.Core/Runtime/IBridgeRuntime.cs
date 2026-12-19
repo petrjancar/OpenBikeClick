@@ -35,6 +35,9 @@ public interface IBridgeRuntime
     /// <summary>Connects another controller, or forgets it with <c>null</c>.</summary>
     Task SetTargetAsync(ulong? address);
 
+    /// <summary>Connects the chosen controller while the runtime waits for the user (manual-connect design D2).</summary>
+    Task ConnectAsync();
+
     /// <summary>"Try again" after a failed connect.</summary>
     void Retry();
 }
