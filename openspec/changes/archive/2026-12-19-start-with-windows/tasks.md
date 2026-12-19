@@ -11,7 +11,7 @@
 
 ## 3. Installer
 
-- [ ] 3.1 Extend `installer/test-installer.ps1` first: a first install creates no `Run` value; an existing one survives an install over it; uninstalling removes it and its `StartupApproved` value. Then add the `[Registry]` entries (design D5). Verify that the installer builds locally and that the check passes in CI, because it must not run for a Windows user who has the app installed. Commit `feat(distribution): remove the startup entry when uninstalling`.
+- [x] 3.1 Extend `installer/test-installer.ps1` first: a first install creates no `Run` value; an existing one survives an install over it; uninstalling removes it and its `StartupApproved` value. Then add the `[Registry]` entries (design D5). Verify that the installer builds locally and that the check passes in CI, because it must not run for a Windows user who has the app installed. Commit `feat(distribution): remove the startup entry when uninstalling`.
 
 ## 4. Check and pull request
 
@@ -23,7 +23,7 @@
   5. turn the switch off, sign out and in: the app does not start.
 
   Send back "ok", or what differs.
-- [ ] 4.2 Check that every commit builds and passes the tests with `git rebase --exec "dotnet build -c Release && dotnet test -c Release --no-build" origin/main`, and that the coverage gate passes. Open the pull request `feat(start-with-windows): start the app with windows`, and verify that `build-test`, `commit-messages` and `pr-title` pass.
+- [x] 4.2 Check that every commit builds and passes the tests with `git rebase --exec "dotnet build -c Release && dotnet test -c Release --no-build" origin/main`, and that the coverage gate passes. Open the pull request `feat(start-with-windows): start the app with windows`, and verify that `build-test`, `commit-messages` and `pr-title` pass.
 
 ## Workflow follow-up
 

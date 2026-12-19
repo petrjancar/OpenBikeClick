@@ -21,6 +21,7 @@ Not in this change: the version number. Release 1.0.0 follows in its own pull re
 
 ### Modified Capabilities
 
+- `notification-area`: the window opens at the start when the user starts the app; `start-with-windows` covers a start by Windows.
 - `status-ui`: the General section of the Settings page gets the second switch; the Updates section no longer says what the check sends.
 - `distribution`: uninstalling also removes the entry that starts the app with Windows, and an upgrade keeps it.
 
