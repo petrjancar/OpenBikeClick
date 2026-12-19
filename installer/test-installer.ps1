@@ -60,8 +60,13 @@ function Get-AppEntry {
 }
 
 function Get-StartupValue {
-    @($startupKeys | ForEach-Object { (Get-Item -LiteralPath $_ -ErrorAction SilentlyContinue)?.GetValue($startupName) } |
-            Where-Object { $null -ne $_ } | ForEach-Object { "$_" })
+    # One string per value: the pipeline would take the binary value apart into its bytes.
+    @(foreach ($key in $startupKeys) {
+            $value = (Get-Item -LiteralPath $key -ErrorAction SilentlyContinue)?.GetValue($startupName)
+            if ($null -ne $value) {
+                $value -join ','
+            }
+        })
 }
 
 function Assert([bool] $Condition, [string] $What) {
