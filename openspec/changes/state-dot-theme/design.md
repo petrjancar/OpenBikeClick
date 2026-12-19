@@ -12,4 +12,4 @@
 
 ### D2. How it is tested
 
-The colours exist only in the WinUI project, which has no unit tests, as with the caption buttons (`caption-buttons`). The regression check is a temporary build that switches the theme of the window's content while the state stays the same, and reads the colour of the dots from the picture of the window. It runs first without the fix, where it must fail. The developer then checks the real switch of Windows.
+The colours exist only in the WinUI project, which has no unit tests, as with the caption buttons (`caption-buttons`). The regression check is a temporary build that switches the theme of the window's content while the state stays the same, and compares the colour of both dots with the theme's own brush, for every tone and in both directions. It runs first without the fix, where it must fail. The developer then checks the real switch of Windows.

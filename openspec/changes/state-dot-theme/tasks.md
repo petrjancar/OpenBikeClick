@@ -1,6 +1,6 @@
 ## 1. Fix
 
-- [ ] 1.1 Reproduce the fault with the temporary build of design D2: after the switch the dots keep the old theme's colour. Then replace `Ui.ToneBrush` with one style per tone (design D1) and verify that the same check passes in both directions, that every tone still has its colour, and that the build has 0 warnings and all tests pass. Commit `fix(status-ui): match the state dots to the theme`.
+- [x] 1.1 Reproduce the fault with the temporary build of design D2: after the switch the dots keep the old theme's colour. Then replace `Ui.ToneBrush` with one style per tone (design D1) and verify that the same check passes in both directions, that every tone still has its colour, and that the build has 0 warnings and all tests pass. Commit `fix(status-ui): match the state dots to the theme`.
 
 ## 2. Check and pull request
 
