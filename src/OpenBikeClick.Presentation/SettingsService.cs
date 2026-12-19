@@ -9,6 +9,9 @@ public sealed class SettingsService(ISettingsStore store, AppSettings initial, A
     private readonly Lock _gate = new();
     private AppSettings _current = initial ?? throw new ArgumentNullException(nameof(initial));
 
+    /// <summary>Raised after every <see cref="Update"/>, on the thread that called it.</summary>
+    public event EventHandler? Changed;
+
     public AppSettings Current
     {
         get
@@ -39,5 +42,7 @@ public sealed class SettingsService(ISettingsStore store, AppSettings initial, A
         {
             log.Add(new ActivityEntry(time.GetUtcNow(), ActivityKind.Warning, "Settings could not be saved", exception.Message));
         }
+
+        Changed?.Invoke(this, EventArgs.Empty);
     }
 }

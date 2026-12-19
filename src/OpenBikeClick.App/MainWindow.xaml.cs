@@ -21,6 +21,10 @@ public sealed partial class MainWindow : Window
     public const string SettingsTag = "settings";
 
     private readonly Dictionary<string, FrameworkElement> _pages = [];
+    private bool _quitting;
+
+    /// <summary>The icon of the window, the taskbar button and the notification area.</summary>
+    public static string IconPath => Path.Combine(AppContext.BaseDirectory, "Assets", "AppIcon.ico");
 
     public MainWindow()
     {
@@ -40,9 +44,8 @@ public sealed partial class MainWindow : Window
         }
 
         // The taskbar and Alt+Tab take the .ico; the title bar draws the SVG so it stays sharp at any scale.
-        var assets = Path.Combine(AppContext.BaseDirectory, "Assets");
-        AppWindow.SetIcon(Path.Combine(assets, "AppIcon.ico"));
-        TitleBarIcon.Source = new SvgImageSource(new Uri(Path.Combine(assets, "AppIcon.svg")));
+        AppWindow.SetIcon(IconPath);
+        TitleBarIcon.Source = new SvgImageSource(new Uri(Path.ChangeExtension(IconPath, ".svg")));
 
         // AppWindow sizes are physical pixels; the design sizes are effective pixels. The default is wide enough
         // for the two-column Status page, whose breakpoint (960) applies to the content, not the outer frame.
@@ -70,6 +73,23 @@ public sealed partial class MainWindow : Window
 
         ShowPage(StatusTag);
         AttachUpdateNotice(services.UpdateNotice);
+
+        // The close button, Alt+F4 and the taskbar's Close window hide the window while the icon is shown (tray-icon D2).
+        AppWindow.Closing += (_, e) =>
+        {
+            if (!_quitting && services.NotificationArea.ShouldHideOnClose())
+            {
+                e.Cancel = true;
+                AppWindow.Hide();
+            }
+        };
+    }
+
+    /// <summary>Closes the window and so ends the app, also when closing it would only hide it.</summary>
+    public void Quit()
+    {
+        _quitting = true;
+        Close();
     }
 
     /// <summary>
@@ -135,9 +155,13 @@ public sealed partial class MainWindow : Window
         }
     }
 
-    /// <summary>Shows the window again when a second launch was redirected here (FR-21).</summary>
+    /// <summary>
+    /// Shows the window again, also when it is hidden or minimized: after a second launch (FR-21) or a click on the
+    /// notification area icon.
+    /// </summary>
     public void BringToFront()
     {
+        AppWindow.Show();
         if (AppWindow.Presenter is OverlappedPresenter { State: OverlappedPresenterState.Minimized } presenter)
         {
             presenter.Restore();

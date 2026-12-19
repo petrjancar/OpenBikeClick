@@ -19,6 +19,7 @@ Shift gears in MyWhoosh with a Zwift Click V2. OpenBikeClick is a small Windows 
 - **MyWhoosh finds the app by itself** when it searches for OpenBikeControl devices. MyWhoosh must run on the same PC.
 - **Reconnects by itself** when the controller wakes from sleep, after the PC wakes up, when Bluetooth is turned off and on again, and when MyWhoosh restarts.
 - **Connects when you want:** clear **Connect when the app starts** under the saved controller on **Devices**, and the app leaves the controller free until you press **Connect**. From then on it reconnects by itself.
+- **Keeps running without its window:** turn on **Keep running when the window is closed** in **Settings**, and the close button hides the window while the app goes on as an icon next to the clock. Click the icon to open the window; right-click it for **Open** and **Quit**. Windows may put the icon behind the arrow for hidden icons; drag it from there to the taskbar to keep it in view.
 - **Shows what is happening:** the state of the controller (with its battery level) and of MyWhoosh, and a log of every press and how long it took to pass on.
 
 ## Download and install
@@ -40,7 +41,7 @@ Do not pair the controller in Windows, MyWhoosh, Zwift or Zwift Companion: it ac
 
 ## Update and uninstall
 
-**Update:** when a new version is out, the app shows a notice at the bottom of its window; **View release** opens its page. Close the app and run the installer of the new version. Your settings are kept. The app never downloads or installs anything itself.
+**Update:** when a new version is out, the app shows a notice at the bottom of its window; **View release** opens its page. Close the app and run the installer of the new version; if the app runs as an icon next to the clock, right-click the icon and choose **Quit**. Your settings are kept. The app never downloads or installs anything itself.
 
 In **Settings**, **Updates**, you can turn the check off, or include pre-releases: early versions for riders who want to try them, which may be less tested. All versions are on the [releases](https://github.com/petrjancar/OpenBikeClick/releases) page.
 

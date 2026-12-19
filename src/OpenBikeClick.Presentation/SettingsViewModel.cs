@@ -5,8 +5,8 @@ using OpenBikeClick.Core.Logging;
 namespace OpenBikeClick.Presentation;
 
 /// <summary>
-/// The Settings page: the raw BLE dump switch, the log folder, the update switches, the version and the
-/// repository link (FR-14, winui-app design D8, about-link design D1, update-notice design D6).
+/// The Settings page: the keep running switch, the raw BLE dump switch, the log folder, the update switches, the version
+/// and the repository link (FR-14, winui-app design D8, about-link design D1, update-notice design D6, tray-icon design D1).
 /// </summary>
 public sealed class SettingsViewModel : ObservableObject
 {
@@ -30,6 +30,20 @@ public sealed class SettingsViewModel : ObservableObject
         OpenLogFolderCommand = new RelayCommand(() => actions.OpenFolder(LogFolder));
         OpenRepositoryCommand = new RelayCommand(() => actions.OpenWebPage(new Uri($"https://{RepositoryAddress}")));
         _log.RawDump = settings.Current.RawDump;
+    }
+
+    /// <summary>Keeping the app running when its window is closed: saved at once and applied without a restart.</summary>
+    public bool KeepRunningWhenClosed
+    {
+        get => _settings.Current.KeepRunningWhenClosed;
+        set
+        {
+            if (value != KeepRunningWhenClosed)
+            {
+                _settings.Update(s => s with { KeepRunningWhenClosed = value });
+                OnPropertyChanged();
+            }
+        }
     }
 
     /// <summary>The raw BLE dump switch: saved at once and applied without a restart.</summary>

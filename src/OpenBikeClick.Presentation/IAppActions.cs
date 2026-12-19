@@ -14,4 +14,10 @@ public interface IAppActions
 
     /// <summary>Opens a web page in the default browser.</summary>
     void OpenWebPage(Uri address);
+
+    /// <summary>Shows the window when it is hidden or minimized, and brings it to the front.</summary>
+    void ShowWindow();
+
+    /// <summary>Ends the app, also when closing the window would only hide it.</summary>
+    void Quit();
 }

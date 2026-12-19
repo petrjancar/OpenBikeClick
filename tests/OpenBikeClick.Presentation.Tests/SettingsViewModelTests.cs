@@ -87,6 +87,32 @@ public sealed class SettingsViewModelTests
         Assert.True(settings.IncludePrereleases);
     }
 
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void Keep_running_when_closed_shows_the_saved_setting(bool saved)
+    {
+        var settings = new SettingsViewModel(
+            new SettingsService(_store, new AppSettings(null, false, KeepRunningWhenClosed: saved), _log, _time), _log, Folder, "1.0.0", _actions);
+
+        Assert.Equal(saved, settings.KeepRunningWhenClosed);
+    }
+
+    [Fact]
+    public void Keeping_the_app_running_when_closed_saves_it_at_once()
+    {
+        var settings = Create(rawDump: false);
+        var changed = new List<string?>();
+        settings.PropertyChanged += (_, e) => changed.Add(e.PropertyName);
+
+        settings.KeepRunningWhenClosed = true;
+        settings.KeepRunningWhenClosed = true;
+
+        Assert.Equal(new AppSettings(null, false, KeepRunningWhenClosed: true), Assert.Single(_store.Saved));
+        Assert.Equal([nameof(SettingsViewModel.KeepRunningWhenClosed)], changed);
+        Assert.True(settings.KeepRunningWhenClosed);
+    }
+
     [Fact]
     public void Setting_the_same_value_saves_nothing()
     {
