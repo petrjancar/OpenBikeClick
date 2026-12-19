@@ -15,7 +15,7 @@
 
 ## 4. Installer
 
-- [ ] 4.1 Override the two messages in `installer/OpenBikeClick.iss` (design D6). Verify that the installer builds and that its message shows the new text while the app runs, without installing anything (choose Cancel). Commit `feat(distribution): say how to quit the app from its icon`.
+- [x] 4.1 Override the two messages in `installer/OpenBikeClick.iss` (design D6). Verify that the installer builds and that its message shows the new text while the app runs, without installing anything (choose Cancel). Commit `feat(distribution): say how to quit the app from its icon`.
 
 ## 5. Check and pull request
 

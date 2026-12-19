@@ -40,6 +40,11 @@ UninstallDisplayIcon={app}\{#AppName}.exe
 Compression=lzma2/max
 SolidCompression=yes
 
+[Messages]
+; The app may run with its window closed (Settings, "Keep running when the window is closed"), so say how to quit it.
+SetupAppRunningError=%1 is running. Close its window. If only its icon is left next to the clock, right-click the icon and choose Quit.%n%nThen click OK to continue, or Cancel to exit.
+UninstallAppRunningError=%1 is running. Close its window. If only its icon is left next to the clock, right-click the icon and choose Quit.%n%nThen click OK to continue, or Cancel to exit.
+
 [Files]
 ; ignoreversion: an older version must replace all files of a newer one, not only the files with a lower version.
 Source: "{#PublishDir}\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
