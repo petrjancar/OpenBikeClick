@@ -4,8 +4,8 @@
 
 ## 2. Check and pull request
 
-- [ ] 2.1 Developer step. Start the built app with Windows apps in light mode, connect the Zwift Click V2 and MyWhoosh, and open the Status page. Switch Windows to dark mode (Settings, Personalization, Colors, "Choose your app mode") and back. Both dots should have the same green each time, lighter in dark mode. Send back "ok", or a screenshot of what looks wrong.
-- [ ] 2.2 Check that every commit builds and passes the tests with `git rebase --exec "dotnet build -c Release && dotnet test -c Release --no-build" origin/main`. Open the pull request `fix(status-ui): match the state dots to the theme`, and verify that `build-test`, `commit-messages` and `pr-title` pass.
+- [x] 2.1 Developer step. Start the built app with Windows apps in light mode, connect the Zwift Click V2 and MyWhoosh, and open the Status page. Switch Windows to dark mode (Settings, Personalization, Colors, "Choose your app mode") and back. Both dots should have the same green each time, lighter in dark mode. Send back "ok", or a screenshot of what looks wrong.
+- [x] 2.2 Check that every commit builds and passes the tests with `git rebase --exec "dotnet build -c Release && dotnet test -c Release --no-build" origin/main`. Open the pull request `fix(status-ui): match the state dots to the theme`, and verify that `build-test`, `commit-messages` and `pr-title` pass.
 
 ## Workflow follow-up
 
