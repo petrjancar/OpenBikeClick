@@ -28,14 +28,14 @@ The icon is there only while the switch is on. *Alternative:* an icon for every 
 
 ### D2. `NotificationAreaController` in Presentation decides
 
-A new interface `INotificationAreaIcon` has `bool Show()`, `void Hide()` and the events `OpenRequested` and `QuitRequested`. `NotificationAreaController` takes it, `SettingsService` and `IAppActions`, which gains `ShowWindow()` and `Quit()`:
+A new interface `INotificationAreaIcon` has `bool Show()`, which also checks that an icon shown earlier is still there, `void Hide()` and the events `OpenRequested` and `QuitRequested`. `NotificationAreaController` takes it, `SettingsService`, `IUiDispatcher` and `IAppActions`, which gains `ShowWindow()` and `Quit()`:
 
 | Event | Result |
 |---|---|
 | App starts, or the setting changes | on → `Show()`, off → `Hide()` |
 | `OpenRequested` | `IAppActions.ShowWindow()` |
 | `QuitRequested` | `IAppActions.Quit()` |
-| The window is being closed: `bool ShouldHideOnClose()` | true only when the setting is on and the icon is shown; when it is not shown, `Show()` is tried once more first |
+| The window is being closed: `bool ShouldHideOnClose()` | true only when the setting is on and `Show()`, called once more, says that the icon is there |
 
 `SettingsService` gets a `Changed` event, raised after `Update`, so the controller does not depend on the Settings page.
 

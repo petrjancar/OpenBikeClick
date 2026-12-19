@@ -75,6 +75,38 @@ internal sealed class RecordingActions : IAppActions
     public void OpenFolder(string path) => Calls.Add($"folder {path}");
 
     public void OpenWebPage(Uri address) => Calls.Add($"web {address.AbsoluteUri}");
+
+    public void ShowWindow() => Calls.Add("show window");
+
+    public void Quit() => Calls.Add("quit");
+}
+
+/// <summary>A notification area that refuses the icon when the test says so.</summary>
+internal sealed class FakeNotificationAreaIcon : INotificationAreaIcon
+{
+    public event EventHandler? OpenRequested;
+
+    public event EventHandler? QuitRequested;
+
+    /// <summary>When set, Windows refuses the icon.</summary>
+    public bool Refused { get; set; }
+
+    public bool IsShown { get; private set; }
+
+    public int ShowCalls { get; private set; }
+
+    public bool Show()
+    {
+        ShowCalls++;
+        IsShown = !Refused;
+        return IsShown;
+    }
+
+    public void Hide() => IsShown = false;
+
+    public void ChooseOpen() => OpenRequested?.Invoke(this, EventArgs.Empty);
+
+    public void ChooseQuit() => QuitRequested?.Invoke(this, EventArgs.Empty);
 }
 
 /// <summary>A MyWhoosh app whose state the test sets; <see cref="Become"/> reports a change as Windows would.</summary>

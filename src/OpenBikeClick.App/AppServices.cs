@@ -195,4 +195,8 @@ internal sealed class AppActions(MainWindow window) : IAppActions
     }
 
     public void OpenWebPage(Uri address) => _ = Windows.System.Launcher.LaunchUriAsync(address);
+
+    public void ShowWindow() => window.BringToFront();
+
+    public void Quit() => window.Close();
 }
