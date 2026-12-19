@@ -14,11 +14,17 @@ public sealed record RememberedController(ulong Address, ControllerModel Model, 
 
 /// <summary>
 /// Everything the app keeps between runs (FR-25, winui-app design D6), with the update switches
-/// (update-notice design D6).
+/// (update-notice design D6). With <paramref name="KeepRunningWhenClosed"/> on, closing the window hides it and the
+/// app stays in the notification area (tray-icon design D1).
 /// </summary>
-public sealed record AppSettings(RememberedController? Controller, bool RawDump, bool CheckForUpdates = true, bool IncludePrereleases = false)
+public sealed record AppSettings(
+    RememberedController? Controller,
+    bool RawDump,
+    bool CheckForUpdates = true,
+    bool IncludePrereleases = false,
+    bool KeepRunningWhenClosed = false)
 {
-    /// <summary>No controller, raw dump off, update checks on, pre-releases off.</summary>
+    /// <summary>No controller, raw dump off, update checks on, pre-releases off, closing the window quits.</summary>
     public static AppSettings Default { get; } = new(null, false);
 }
 

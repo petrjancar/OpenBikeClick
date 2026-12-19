@@ -114,6 +114,50 @@ public sealed class JsonSettingsStoreTests : IDisposable
     }
 
     [Fact]
+    public void Closing_the_window_quits_the_app_by_default()
+    {
+        Assert.False(AppSettings.Default.KeepRunningWhenClosed);
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void Keep_running_when_closed_round_trips(bool keepRunning)
+    {
+        var store = new JsonSettingsStore(_folder);
+
+        store.Save(new AppSettings(Right, RawDump: false, KeepRunningWhenClosed: keepRunning));
+        var load = new JsonSettingsStore(_folder).Load();
+
+        Assert.Equal(new AppSettings(Right, false, KeepRunningWhenClosed: keepRunning), load.Settings);
+        Assert.Contains(keepRunning ? "\"keepRunningWhenClosed\": true" : "\"keepRunningWhenClosed\": false", File.ReadAllText(store.FilePath), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Older_file_without_keep_running_reads_it_as_off_and_keeps_the_rest()
+    {
+        Write("""{ "controller": { "address": "F4:C4:59:3F:09:94", "model": "ClickV2", "side": "Right", "name": "Zwift Click" }, "rawDump": true, "checkForUpdates": false, "includePrereleases": true }""");
+
+        var load = new JsonSettingsStore(_folder).Load();
+
+        Assert.Equal(new AppSettings(Right, RawDump: true, CheckForUpdates: false, IncludePrereleases: true, KeepRunningWhenClosed: false), load.Settings);
+        Assert.Null(load.Warning);
+    }
+
+    [Theory]
+    [InlineData("nonsense", "Right")]
+    [InlineData("F4:C4:59:92:51:88", "Left")]
+    public void Keep_running_is_kept_when_the_controller_is_dropped(string address, string side)
+    {
+        Write($$"""{ "controller": { "address": "{{address}}", "model": "ClickV2", "side": "{{side}}" }, "keepRunningWhenClosed": true }""");
+
+        var load = new JsonSettingsStore(_folder).Load();
+
+        Assert.Equal(new AppSettings(null, RawDump: false, KeepRunningWhenClosed: true), load.Settings);
+        Assert.NotNull(load.Warning);
+    }
+
+    [Fact]
     public void Forgotten_controller_is_saved_as_none()
     {
         var store = new JsonSettingsStore(_folder);

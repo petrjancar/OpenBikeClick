@@ -62,23 +62,24 @@ public sealed class JsonSettingsStore(string folder) : ISettingsStore
             return Damaged("the file is empty");
         }
 
+        var settings = new AppSettings(null, file.RawDump, file.CheckForUpdates, file.IncludePrereleases, file.KeepRunningWhenClosed);
         if (file.Controller is null)
         {
-            return new SettingsLoad(new AppSettings(null, file.RawDump, file.CheckForUpdates, file.IncludePrereleases), null);
+            return new SettingsLoad(settings, null);
         }
 
         if (!BluetoothAddress.TryParse(file.Controller.Address, out var address))
         {
-            return new SettingsLoad(new AppSettings(null, file.RawDump, file.CheckForUpdates, file.IncludePrereleases), $"The settings name a controller with an invalid address \"{file.Controller.Address}\"; no controller is remembered.");
+            return new SettingsLoad(settings, $"The settings name a controller with an invalid address \"{file.Controller.Address}\"; no controller is remembered.");
         }
 
         var controller = new RememberedController(address, file.Controller.Model, file.Controller.Side, file.Controller.Name ?? "", file.Controller.ConnectOnStartup);
         if (!controller.IsSupported)
         {
-            return new SettingsLoad(new AppSettings(null, file.RawDump, file.CheckForUpdates, file.IncludePrereleases), $"The settings name a controller that is not a right-hand Click V2 ({file.Controller.Model} {file.Controller.Side}); no controller is remembered.");
+            return new SettingsLoad(settings, $"The settings name a controller that is not a right-hand Click V2 ({file.Controller.Model} {file.Controller.Side}); no controller is remembered.");
         }
 
-        return new SettingsLoad(new AppSettings(controller, file.RawDump, file.CheckForUpdates, file.IncludePrereleases), null);
+        return new SettingsLoad(settings with { Controller = controller }, null);
     }
 
     public void Save(AppSettings settings)
@@ -94,6 +95,7 @@ public sealed class JsonSettingsStore(string folder) : ISettingsStore
             RawDump = settings.RawDump,
             CheckForUpdates = settings.CheckForUpdates,
             IncludePrereleases = settings.IncludePrereleases,
+            KeepRunningWhenClosed = settings.KeepRunningWhenClosed,
         };
 
         using (var stream = new FileStream(TempPath, FileMode.Create, FileAccess.Write, FileShare.None))
@@ -138,6 +140,9 @@ public sealed class JsonSettingsStore(string folder) : ISettingsStore
         public bool CheckForUpdates { get; set; } = true;
 
         public bool IncludePrereleases { get; set; }
+
+        /// <summary>False when the file does not mention it, as in files of older versions (tray-icon design D1).</summary>
+        public bool KeepRunningWhenClosed { get; set; }
     }
 
     private sealed class ControllerEntry

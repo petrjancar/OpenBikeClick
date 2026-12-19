@@ -5,7 +5,7 @@
 
 ## 2. Setting
 
-- [ ] 2.1 Write the tests first (design D1): the switch is off by default; `JsonSettingsStore` saves and reads `keepRunningWhenClosed` both true and false; a file without it reads as off and keeps the controller, raw dump and update switches; a damaged file gives off. Verify that they fail without the change, then add the field and verify that they pass. Commit `feat(settings): remember whether to keep running when closed`.
+- [x] 2.1 Write the tests first (design D1): the switch is off by default; `JsonSettingsStore` saves and reads `keepRunningWhenClosed` both true and false; a file without it reads as off and keeps the controller, raw dump and update switches; a damaged file gives off. Verify that they fail without the change, then add the field and verify that they pass. Commit `feat(settings): remember whether to keep running when closed`.
 
 ## 3. Icon
 
